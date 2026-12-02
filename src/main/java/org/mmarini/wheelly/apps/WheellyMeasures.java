@@ -437,7 +437,7 @@ public class WheellyMeasures {
                 .add(String.valueOf(rightStepDownPower))
                 .toString();
         // Wait for status
-        return readStatus().subscribeOn(Schedulers.io())
+        return readStatus().subscribeOn(Schedulers.computation())
                 .firstElement()
                 .toSingle()
                 .flatMap(status -> {
@@ -446,7 +446,7 @@ public class WheellyMeasures {
                                 logger.atError().log("{}", err);
                                 return Single.error(new IllegalArgumentException(err));
                             }
-                            Single<List<Status>> r = readStatus().subscribeOn(Schedulers.io())
+                            Single<List<Status>> r = readStatus().subscribeOn(Schedulers.computation())
                                     .skipWhile(s -> !s.isTesting())
                                     .takeWhile(Status::isTesting)
                                     .toList();

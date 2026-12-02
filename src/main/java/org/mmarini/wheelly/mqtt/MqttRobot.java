@@ -36,7 +36,6 @@ import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.processors.BehaviorProcessor;
 import io.reactivex.rxjava3.processors.PublishProcessor;
-import io.reactivex.rxjava3.schedulers.Schedulers;
 import org.eclipse.paho.client.mqttv3.MqttAsyncClient;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
@@ -668,7 +667,7 @@ public class MqttRobot implements RobotApi {
      */
     private void onConnectionFailure(Throwable error) {
         notifyError("Error mqtt", error);
-        Completable.timer(retryInterval, TimeUnit.MILLISECONDS, Schedulers.io())
+        Completable.timer(retryInterval, TimeUnit.MILLISECONDS)
                 .subscribe(this::reconnect);
     }
 
@@ -722,7 +721,7 @@ public class MqttRobot implements RobotApi {
             logger.atDebug().log("Robot configuration failed");
             MqttRobotStatus s1 = status.updateAndGet(MqttRobotStatus::setRobotNotConfigured);
             states.onNext(s1);
-            Completable.timer(retryInterval, TimeUnit.MILLISECONDS, Schedulers.io())
+            Completable.timer(retryInterval, TimeUnit.MILLISECONDS)
                     .subscribe(this::configure);
         }
     }

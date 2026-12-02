@@ -32,6 +32,8 @@ import org.deeplearning4j.nn.graph.ComputationGraph;
 import org.mmarini.Tuple2;
 import org.nd4j.linalg.api.ndarray.INDArray;
 import org.nd4j.linalg.indexing.NDArrayIndex;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
 import java.util.List;
@@ -172,7 +174,7 @@ public class TrajectoryDataGenerator {
         this.beta = beta;
         this.criticIdx = criticIdx;
     }
-
+private static final Logger logger= LoggerFactory.getLogger(TrajectoryDataGenerator.class);
 
     /**
      * Builds the training data for the current trajectory.
@@ -187,9 +189,11 @@ public class TrajectoryDataGenerator {
      * reward
      */
     public TrajectoryTrainingData build(float avgReward) {
+        logger.atDebug().log("Computing prediction on trajectory size {}", inputs[0].size(0));
         INDArray[] predictions = network.output(inputs);
 
         // Computes the deltas and the average rewards
+        logger.atDebug().log("Computing TD errors on trajectory");
         Tuple2<INDArray, Float> rlData = computeTDErrors(rewards, predictions[criticIdx], avgReward);
         INDArray[] labels;
         try (INDArray deltas = rlData.v1()) {

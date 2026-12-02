@@ -157,5 +157,6 @@ public class FileArrayWriter implements ArrayWriter {
             }
         }
         stream.flush();
+        logger.atDebug().log("Written {} records in {}", data.size(0), file);
     }
 }

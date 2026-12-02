@@ -96,10 +96,10 @@ public class WiFiFrame extends JFrame {
         enableUI(false);
         logger.debug("reload");
         Single<RobotConfig> confRequest = Single.fromCallable(() -> RestApi.postConfig(address.getText(), config(true)))
-                .subscribeOn(Schedulers.io());
+                .subscribeOn(Schedulers.computation());
         Single<JsonNode> restartRequest = Single.fromCallable(() ->
                         RestApi.postRestart(address.getText()))
-                .subscribeOn(Schedulers.io());
+                .subscribeOn(Schedulers.computation());
         confRequest.flatMap(ignored ->
                         restartRequest)
                 .delay(1000, TimeUnit.MILLISECONDS)
@@ -206,9 +206,9 @@ public class WiFiFrame extends JFrame {
         enableUI(false);
         logger.debug("reload");
         Single<RobotConfig> confRequest = Single.fromCallable(() -> RestApi.postConfig(address.getText(), config(false)))
-                .subscribeOn(Schedulers.io());
+                .subscribeOn(Schedulers.computation());
         Single<JsonNode> restartRequest = Single.fromCallable(() -> RestApi.postRestart(address.getText()))
-                .subscribeOn(Schedulers.io());
+                .subscribeOn(Schedulers.computation());
 
         confRequest.flatMap(ignored ->
                         restartRequest)
@@ -259,13 +259,13 @@ public class WiFiFrame extends JFrame {
         enableUI(false);
         logger.debug("reload");
         Single<String> idRequest = Single.fromCallable(() -> RestApi.getWheellyId(address.getText()))
-                .subscribeOn(Schedulers.io())
+                .subscribeOn(Schedulers.computation())
                 .doOnSuccess(this::setWheellyId);
         Single<List<String>> listRequest = Single.fromCallable(() -> RestApi.getNetworks(address.getText()))
-                .subscribeOn(Schedulers.io())
+                .subscribeOn(Schedulers.computation())
                 .doOnSuccess(this::setNetworks);
         Single<RobotConfig> confRequest = Single.fromCallable(() -> RestApi.getConfig(address.getText()))
-                .subscribeOn(Schedulers.io())
+                .subscribeOn(Schedulers.computation())
                 .doOnSuccess(this::setConfig);
 
         Flowable.merge(

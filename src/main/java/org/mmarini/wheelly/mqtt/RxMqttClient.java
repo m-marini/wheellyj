@@ -96,7 +96,7 @@ public class RxMqttClient implements AutoCloseable {
         this.options = options;
         this.closed = CompletableSubject.create();
         this.connectedSubject = CompletableSubject.create();
-        this.connected = connectedSubject.observeOn(Schedulers.io());
+        this.connected = connectedSubject.observeOn(Schedulers.computation());
         logger.atDebug().log("Client {} created", client.hashCode());
     }
 
@@ -188,7 +188,7 @@ public class RxMqttClient implements AutoCloseable {
                         c.onError(e);
                     }
                 })
-                .observeOn(Schedulers.io());
+                .observeOn(Schedulers.computation());
     }
 
     /**
@@ -237,7 +237,7 @@ public class RxMqttClient implements AutoCloseable {
         } catch (MqttException e) {
             result.onError(e);
         }
-        return result.observeOn(Schedulers.io());
+        return result.observeOn(Schedulers.computation());
     }
 
     /**
@@ -256,6 +256,6 @@ public class RxMqttClient implements AutoCloseable {
             logger.atError().setCause(ex).log("Client {} error subscribing", client.hashCode());
             messages.onError(ex);
         }
-        return messages.observeOn(Schedulers.io());
+        return messages.observeOn(Schedulers.computation());
     }
 }

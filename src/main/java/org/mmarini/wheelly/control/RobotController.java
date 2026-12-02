@@ -176,7 +176,7 @@ public class RobotController implements ControllerApi {
         this.robot.addOnMotion(this::onMotionMessage);
         this.robot.addOnSupply(this::onSupplyMessage);
         this.robot.readRobotStatus()
-                .subscribeOn(Schedulers.io())
+                .subscribeOn(Schedulers.computation())
                 .distinctUntilChanged(RobotStatusApi::configured)
                 .subscribe(this::onRobotConfigured,
                         logError(logger, "Error reading robot configuration status")

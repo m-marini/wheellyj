@@ -28,8 +28,6 @@
 
 package org.mmarini.wheelly.storage.serde;
 
-import io.reactivex.rxjava3.functions.Action;
-import org.mmarini.ParallelProcess;
 import org.mmarini.wheelly.utils.Utils;
 import org.nd4j.linalg.api.ndarray.INDArray;
 import org.slf4j.Logger;
@@ -38,7 +36,6 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import static java.util.Objects.requireNonNull;
@@ -88,6 +85,18 @@ public class KeyBinWriter implements AutoCloseable {
                     files.put(key, file);
                 }
             }
+            // Serialized kpis writing
+            for (Map.Entry<String, INDArray> entry : data.entrySet()) {
+                String key = entry.getKey();
+                INDArray value = entry.getValue();
+                try {
+                    files.get(key).write(value);
+                    logger.atDebug().log("Written key \"{}\"", key);
+                } catch (IOException e) {
+                    logger.atError().setCause(e).log("Error writing kpi \"{}\"", key);
+                }
+            }
+            /*
             List<Action> tasks = data.keySet().stream().<Action>map(key -> () -> {
                         try {
                             files.get(key).write(data.get(key));
@@ -96,8 +105,10 @@ public class KeyBinWriter implements AutoCloseable {
                         }
                     })
                     .toList();
+
             ParallelProcess.scheduler(tasks)
                     .run();
+             */
         }
     }
 }

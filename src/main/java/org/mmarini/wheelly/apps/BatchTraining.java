@@ -388,7 +388,7 @@ public class BatchTraining {
 
         // Creates and start the batch
         Completable.fromAction(this::runBatch)
-                .subscribeOn(Schedulers.io())
+                .subscribeOn(Schedulers.computation())
                 .subscribe(this::onBatchCompletion,
                         this::onBatchError);
         logger.atInfo().log("Run completed");
@@ -424,7 +424,7 @@ public class BatchTraining {
         }
         this.trainer = new BatchTrainer(agent, stateFiles, actionMaskFiles, rewardFile);
         trainer.readProgressInfo()
-                .observeOn(Schedulers.io())
+                .observeOn(Schedulers.computation())
                 .throttleLatest(PROGRESS_INTERVAL, TimeUnit.MILLISECONDS)
                 .subscribe(this::onProgress);
         trainer.onKpis(this::onKpis);

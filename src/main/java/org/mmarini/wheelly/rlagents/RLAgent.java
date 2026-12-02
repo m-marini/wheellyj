@@ -452,17 +452,19 @@ public class RLAgent implements Agent, BatchAgent, WithShutdownCompletable {
     private void train(ComputationGraph trainingNetwork, Trajectory trajectory) {
         logger.atInfo().log("Training network ...");
 
+        trainingNetwork.clearLayersStates();
+        Nd4j.getMemoryManager().invokeGc();
         double avg;
         try (TrajectoryDatasetIterator iterator =
                      TrajectoryDatasetIterator.create(trainingNetwork, trajectory, batchSize,
                              status.get().averageReward(), alphas, beta,
                              () -> status.get().shuttingDown())) {
             iterator.onKpis(this::callOnKpis);
-            trainingNetwork.clearLayersStates();
-            Nd4j.getMemoryManager().invokeGc();
             trainingNetwork.fit(iterator, numEpochs);
             avg = iterator.avgReward();
         }
+        trainingNetwork.clearLayersStates();
+        Nd4j.getMemoryManager().invokeGc();
 
         logger.atInfo().log("Trained network");
         RLAgentStatus st = status.updateAndGet(s ->

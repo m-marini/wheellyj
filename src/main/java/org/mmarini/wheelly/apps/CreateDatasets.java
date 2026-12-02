@@ -284,7 +284,7 @@ public class CreateDatasets {
 
         // Creates and start the batch
         Completable batchCompleted = Completable.fromAction(this::runBatch)
-                .subscribeOn(Schedulers.io())
+                .subscribeOn(Schedulers.computation())
                 .doOnError(ex -> {
                     logger.atError().setCause(ex).log("Error running batch");
                     info("Error running batch %s", ex.getMessage());
@@ -309,7 +309,7 @@ public class CreateDatasets {
                 Path.of(this.args.getString("temp")),
                 adapter);
         builder.readProgressInfo()
-                .subscribeOn(Schedulers.io())
+                .subscribeOn(Schedulers.computation())
                 .throttleLatest(PROGRESS_INTERVAL, TimeUnit.MILLISECONDS)
                 .subscribe(this::onProgress);
         builder.build();

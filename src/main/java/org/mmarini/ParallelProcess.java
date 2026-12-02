@@ -64,7 +64,7 @@ public interface ParallelProcess {
      * @param <V> the task result
      */
     static <V> ListCollector<V> listCollector() {
-        return listCollector(Schedulers.io());
+        return listCollector(Schedulers.computation());
     }
 
     /**
@@ -85,7 +85,7 @@ public interface ParallelProcess {
      * @param <V>   the task result
      */
     static <V> ListCollector<V> listCollector(List<Supplier<V>> tasks) {
-        return new ListCollector<V>(Schedulers.io()).add(tasks);
+        return new ListCollector<V>(Schedulers.computation()).add(tasks);
     }
 
     /**
@@ -96,7 +96,7 @@ public interface ParallelProcess {
      * @param <V>   the task result
      */
     static <K, V> MapCollector<K, V> mapCollector(Map<K, Supplier<V>> tasks) {
-        return new MapCollector<K, V>(Schedulers.io()).add(tasks);
+        return new MapCollector<K, V>(Schedulers.computation()).add(tasks);
     }
 
     /**
@@ -118,7 +118,7 @@ public interface ParallelProcess {
      * @param <V> the task result
      */
     static <K, V> MapCollector<K, V> mapCollector() {
-        return mapCollector(Schedulers.io());
+        return mapCollector(Schedulers.computation());
     }
 
     /**
@@ -136,7 +136,7 @@ public interface ParallelProcess {
      * Returns the parallel process scheduler running in given task scheduler
      */
     static TaskScheduler scheduler() {
-        return scheduler(Schedulers.io());
+        return scheduler(Schedulers.computation());
     }
 
     /**
@@ -164,7 +164,7 @@ public interface ParallelProcess {
      * @param tasks the tasks
      */
     static TaskScheduler scheduler(List<Action> tasks) {
-        return new TaskScheduler(Schedulers.io()).add(tasks);
+        return new TaskScheduler(Schedulers.computation()).add(tasks);
     }
 
     /**

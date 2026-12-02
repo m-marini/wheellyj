@@ -171,7 +171,7 @@ public class RemoteDevice {
                 })
                 .publish()
                 .autoConnect()
-                .observeOn(Schedulers.io())
+                .observeOn(Schedulers.computation())
                 .doOnSubscribe(x -> logger.atDebug().log("Subscribe flow {}", topic))
                 .doOnNext(x -> logger.atDebug().log("Message {}", x));
     }

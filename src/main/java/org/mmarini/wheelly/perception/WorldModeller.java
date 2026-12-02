@@ -131,7 +131,7 @@ public class WorldModeller implements Perceptor {
         controller.onLatch(this::onLatch);
         controller.onInference(this::onInference);
         controller.readReady()
-                .subscribeOn(Schedulers.io())
+                .subscribeOn(Schedulers.computation())
                 .subscribe(this::onConnected);
         return this;
     }

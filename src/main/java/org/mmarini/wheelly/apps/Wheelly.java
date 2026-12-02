@@ -338,10 +338,10 @@ public class Wheelly {
                 .observeOn(hu.akarnokd.rxjava3.swing.SwingSchedulers.edt())
                 .subscribe(this::onControllerStatus);
         controller.readShutdown()
-                .observeOn(Schedulers.io())
+                .observeOn(Schedulers.computation())
                 .subscribe(this::onControllerShutdown);
         controller.readShutdown().andThen(agent.readShutdown())
-                .observeOn(Schedulers.io())
+                .observeOn(Schedulers.computation())
                 .subscribe(this::onShutdownCompleted);
 
         // Perception monitoring
@@ -581,6 +581,7 @@ public class Wheelly {
         if (kpisWriter != null) {
             try {
                 kpisWriter.write(Map.of(REWARDS_ID, rewards));
+                logger.atDebug().log("written rewards kpis");
             } catch (IOException e) {
                 logger.atError().setCause(e).log("Error dumping rewards");
             }
@@ -773,7 +774,7 @@ public class Wheelly {
                         controller.shutdown();
                         agent.close();
                     })
-                    .subscribeOn(Schedulers.io())
+                    .subscribeOn(Schedulers.computation())
                     .subscribe();
         }
     }

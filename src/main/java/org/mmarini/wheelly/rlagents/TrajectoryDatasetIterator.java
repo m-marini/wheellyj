@@ -152,12 +152,15 @@ public class TrajectoryDatasetIterator implements MultiDataSetIterator, AutoClos
         if (cursor == 0) {
             // Computes the predictions (critic + actor policy)
             disposeLabels();
+            logger.atDebug().log("Preparing data for epoch");
             TrajectoryTrainingData data = dataGenerator.build(avgReward);
             this.inputs = data.inputs();
             this.labels = data.labels();
             this.avgReward = data.avgReward();
+            logger.atDebug().log("Data prepared for epoch");
         }
         int n = min(numRecords, (int) inputs[0].size(0) - cursor);
+        logger.atDebug().log("Getting training data at {}, size {}", cursor, n);
         INDArray[] minibatchInput = Arrays.stream(inputs)
                 .map(data -> data.get(NDArrayIndex.interval(cursor, cursor + n), NDArrayIndex.all()))
                 .toArray(INDArray[]::new);
@@ -165,6 +168,7 @@ public class TrajectoryDatasetIterator implements MultiDataSetIterator, AutoClos
                 .map(data -> data.get(NDArrayIndex.interval(cursor, cursor + n), NDArrayIndex.all()))
                 .toArray(INDArray[]::new);
         MultiDataSet dataset = new org.nd4j.linalg.dataset.MultiDataSet(minibatchInput, minibatchOutput);
+        logger.atDebug().log("Got training data at {}, size {}", cursor, n);
         cursor += n;
         return dataset;
     }
