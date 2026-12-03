@@ -1,0 +1,121 @@
+/*
+ * Copyright (c) 2022 Marco Marini, marco.marini@mmarini.org
+ *
+ * Permission is hereby granted, free of charge, to any person
+ * obtaining a copy of this software and associated documentation
+ * files (the "Software"), to deal in the Software without
+ * restriction, including without limitation the rights to use,
+ * copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the
+ * Software is furnished to do so, subject to the following
+ * conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+ * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+ * HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+ * WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+ * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+ * OTHER DEALINGS IN THE SOFTWARE.
+ *
+ *    END OF TERMS AND CONDITIONS
+ *
+ */
+
+package org.mmarini.wheelly.agents.fsm;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import org.mmarini.yaml.Locator;
+
+import java.util.List;
+import java.util.Optional;
+
+import static java.lang.String.format;
+import static java.util.Objects.requireNonNull;
+
+/**
+ * The state flow defines all process states and state transitions.
+ *
+ * @param states      the list of states
+ * @param transitions the list of transitions
+ * @param entry       the entry state
+ */
+public record StateFlow(List<StateNode> states, List<StateTransition> transitions, StateNode entry) {
+    /**
+     * Returns the state flow from configuration
+     *
+     * @param root    the configuration document
+     * @param locator the locator of state flow in the document
+     */
+    public static StateFlow create(JsonNode root, Locator locator) {
+        List<StateNode> states = StateNode.createNodes(root, locator.path("states"));
+        List<StateTransition> transitions = StateTransition.createList(root, locator.path("states"));
+        String entry = locator.path("entry").getNode(root).asText();
+        validateTransitions(transitions, states, entry);
+        StateNode entryNode = findState(states, entry).orElseThrow();
+        return new StateFlow(states, transitions, entryNode);
+    }
+
+    /**
+     * Returns the state by identifier from a state list
+     *
+     * @param states the state list
+     * @param id     the identifier
+     */
+    private static Optional<StateNode> findState(List<StateNode> states, String id) {
+        return states.stream().filter(n ->
+                        n.id().equals(id))
+                .findAny();
+    }
+
+    /**
+     * Validates the transitions and the entry against a state list
+     *
+     * @param transitions the list of transitions
+     * @param states      the list of states
+     * @param entry       the entry point
+     */
+    private static void validateTransitions(List<StateTransition> transitions, List<StateNode> states, String entry) {
+        if (findState(states, entry).isEmpty()) {
+            throw new IllegalArgumentException(format("entry state %s not found", entry));
+        }
+        for (int i = 0; i < transitions.size(); i++) {
+            StateTransition tr = transitions.get(i);
+            if (findState(states, tr.from()).isEmpty()) {
+                throw new IllegalArgumentException(format("transition %d  (%s -- %s --> %s) from state not found",
+                        i, tr.from(), tr.trigger(), tr.to()));
+            }
+            if (findState(states, tr.to()).isEmpty()) {
+                throw new IllegalArgumentException(format("transition %d  (%s -- %s --> %s) to state not found",
+                        i, tr.from(), tr.trigger(), tr.to()));
+            }
+        }
+
+    }
+
+    /**
+     * Creates the state flow
+     *
+     * @param states      the list of states
+     * @param transitions the list of transitions
+     * @param entry       the entry state
+     */
+    public StateFlow {
+        requireNonNull(states);
+        requireNonNull(transitions);
+        requireNonNull(entry);
+    }
+
+    /**
+     * Returns the state by identifier or null if not exits
+     *
+     * @param id the identifier
+     */
+    public StateNode getState(String id) {
+        return findState(states, id).orElse(null);
+    }
+}
