@@ -84,7 +84,7 @@ public class WheellyFsmApp {
     /**
      * The configuration target schema resource path URL utilised for validating YAML files.
      */
-    public static final String EXECUTOR_SCHEMA_YML = "https://mmarini.org/wheelly/executor-schema-3.0";
+    public static final String EXECUTOR_SCHEMA_YML = "https://mmarini.org/wheelly/app-fsm-agent-schema-0.1";
     private static final Logger logger = LoggerFactory.getLogger(WheellyFsmApp.class);
 
     /**
@@ -96,9 +96,10 @@ public class WheellyFsmApp {
         ArgumentParser parser = ArgumentParsers.newFor(WheellyFsmApp.class.getName()).build()
                 .defaultHelp(true)
                 .version(Messages.getString("Wheelly.title"))
-                .description("Run a session of interaction between robot and environment.");
+                .description("Run a session of interaction between robot and environment" +
+                        "988888888888888.");
         parser.addArgument("-c", "--config")
-                .setDefault("executor.yml")
+                .setDefault("fsm-agent.yml")
                 .help("specify yaml configuration file");
         parser.addArgument("-s", "--silent")
                 .action(Arguments.storeTrue())

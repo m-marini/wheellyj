@@ -48,6 +48,20 @@ public record StateResult(String exitCode, BehaviourAction action) {
     public static String FOUND_EXIT = "found";
     public static String NOT_FOUND_EXIT = "notFound";
 
+    public static StateResult blocked() {
+        return new StateResult(BLOCKED_EXIT, null);
+    }
+
+
+    public static StateResult frontBlocked() {
+        return new StateResult(FRONT_BLOCKED_EXIT, null);
+    }
+
+
+    public static StateResult rearBlocked() {
+        return new StateResult(REAR_BLOCKED_EXIT, null);
+    }
+
     /**
      * Creates the state result
      *
@@ -56,6 +70,5 @@ public record StateResult(String exitCode, BehaviourAction action) {
      */
     public StateResult {
         requireNonNull(exitCode);
-        requireNonNull(action);
     }
 }

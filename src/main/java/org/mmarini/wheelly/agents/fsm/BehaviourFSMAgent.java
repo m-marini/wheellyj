@@ -63,8 +63,9 @@ import static org.mmarini.wheelly.apps.Wheelly.HALT_ACTION;
  * </p>
  */
 public class BehaviourFSMAgent implements ProcessorContextApi, DecisionMaker<BehaviourState, BehaviourAction> {
-    public static final String SCHEMA_NAME = "https://mmarini.org/wheelly/agent-state-machine-schema-0.4";
+    public static final String SCHEMA_NAME = "https://mmarini.org/wheelly/agent-behaviour-fsm-schema-0.1";
     private static final Logger logger = LoggerFactory.getLogger(BehaviourFSMAgent.class);
+    public static final String FLOW_ID = "flow";
 
     /**
      * Returns the agent from configuration
@@ -74,7 +75,7 @@ public class BehaviourFSMAgent implements ProcessorContextApi, DecisionMaker<Beh
      */
     public static BehaviourFSMAgent create(JsonNode root, Locator locator) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
-        StateFlow flow = StateFlow.create(root, locator.path("flow"));
+        StateFlow flow = StateFlow.create(root, locator.path(FLOW_ID));
         return new BehaviourFSMAgent(flow);
     }
 
@@ -87,7 +88,7 @@ public class BehaviourFSMAgent implements ProcessorContextApi, DecisionMaker<Beh
         JsonNode root = Utils.fromFile(file);
         Locator locator = Locator.root();
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
-        StateFlow flow = StateFlow.create(root, locator.path("flow"));
+        StateFlow flow = StateFlow.create(root, locator.path(FLOW_ID));
         return new BehaviourFSMAgent(flow);
     }
 
