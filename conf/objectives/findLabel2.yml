@@ -1,7 +1,7 @@
 ---
 - $schema: https://mmarini.org/wheelly/objective-avoid-contact-schema-0.1
   class: org.mmarini.wheelly.objectives.AvoidContact
-# The robot should rest in front of a labeled obstacle at a distance between 50 cm and 1 m
+# The robot should rest in front of a labelled obstacle at a distance between 50 cm and 1 m
 - $schema: https://mmarini.org/wheelly/objective-sensor-label-schema-0.1
   class: org.mmarini.wheelly.objectives.SensorLabel
   minDistance: 0.5
@@ -9,7 +9,6 @@
 # or should be in range of a labelled obstacle
 - $schema: https://mmarini.org/wheelly/objective-label-schema-2.0
   class: org.mmarini.wheelly.objectives.Label
-  markerId: 0
   minDistance: 0.2
   maxDistance: 4
   velocityThresholds: 100

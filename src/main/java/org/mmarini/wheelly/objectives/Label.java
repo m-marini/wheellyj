@@ -58,6 +58,7 @@ public interface Label {
     String DIRECTION_RANGE_ID = "directionRange";
     String SENSOR_RANGE_ID = "sensorRange";
     String REWARD_ID = "reward";
+    int DEFAULT_MARKER_ID = -1;
 
     /**
      * Returns the function that implements the label objective parsed from a JSON configuration.
@@ -70,7 +71,7 @@ public interface Label {
      */
     static RewardFunction create(JsonNode root, Locator locator) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
-        int markerId = locator.path(MARKER_ID).getNode(root).asInt();
+        int markerId = locator.path(MARKER_ID).getNode(root).asInt(DEFAULT_MARKER_ID);
         double minDistance = locator.path(MIN_DISTANCE_ID).getNode(root).asDouble();
         double maxDistance = locator.path(MAX_DISTANCE_ID).getNode(root).asDouble();
         double velocityThreshold = locator.path(VELOCITY_THRESHOLD_ID).getNode(root).asDouble(DEFAULT_VELOCITY_THRESHOLD);
@@ -102,24 +103,27 @@ public interface Label {
         return (s0, a, s1) -> {
             RobotStatus robotStatus = s1.worldModel().robotStatus();
             Map<Integer, FiducialMarker> markers = s1.worldModel().markers();
-            // Get the nearest labelled obstacle
             Point2D robotLocation = robotStatus.location();
-            FiducialMarker fiducialMarker = markers.get(markerId);
-            // check robot power in range
-            if (fiducialMarker != null
-                    && abs(robotStatus.leftPps()) < velocityThreshold
-                    && abs(robotStatus.rightPps()) < velocityThreshold) {
-                Point2D markerLocation = fiducialMarker.location();
-                double distance = markerLocation.distance(robotLocation);
-                Angle labeledDir = Angle.direction(robotLocation, markerLocation);
-                if (distance >= minDistance && distance <= maxDistance
-                        && labeledDir.isCloseTo(robotStatus.direction(), directionRange)
-                        // and any sector in sensor direction range with a labelled target in distance range
-                        && robotStatus.headDirection().isCloseTo(Angle.DEG0, sensorRange)) {
-                    return reward;
-                }
+            // Check for robot speed out of range
+            if (abs(robotStatus.leftPps()) >= velocityThreshold
+                    || abs(robotStatus.rightPps()) >= velocityThreshold) {
+                return 0;
             }
-            return 0;
+            return markers.values().stream()
+                    .filter(marker -> {
+                        // Filter for markers within distance, direction and head direction range
+                        Point2D markerLocation = marker.location();
+                        double distance = markerLocation.distance(robotLocation);
+                        Angle labeledDir = Angle.direction(robotLocation, markerLocation);
+                        return distance >= minDistance && distance <= maxDistance
+                                && labeledDir.isCloseTo(robotStatus.direction(), directionRange)
+                                // and any sector in sensor direction range with a labelled target in distance range
+                                && robotStatus.headDirection().isCloseTo(Angle.DEG0, sensorRange);
+                    })
+                    .anyMatch(marker ->
+                            // Filter for marker id if selected
+                            markerId < 0 || marker.markerId() == markerId)
+                    ? reward : 0;
         };
     }
 }
