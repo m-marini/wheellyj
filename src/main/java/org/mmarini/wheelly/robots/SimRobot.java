@@ -1479,7 +1479,7 @@ public class SimRobot implements RobotApi {
     }
 
     /**
-     * Launches a synchronous simulation thread process loop on an IO thread scheduler,
+     * Launches a synchronous simulation thread process loop on an dedicated thread scheduler,
      * continually advancing the clock environment state frames until closed.
      */
     private void startSyncSimulation() {
@@ -1489,7 +1489,7 @@ public class SimRobot implements RobotApi {
                         simulate();
                     }
                     logger.atInfo().log("Simulation completed");
-                }).subscribeOn(Schedulers.io())
+                }).subscribeOn(Schedulers.newThread())
                 .subscribe();
     }
 

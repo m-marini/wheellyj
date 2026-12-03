@@ -126,7 +126,7 @@ public class BatchTrainer {
             }
             // Registers for dataset iterator progress info
             datasetIterator.readProgressInfo()
-                    .subscribeOn(Schedulers.io())
+                    .subscribeOn(Schedulers.computation())
                     .subscribe(progressInfo::onNext,
                             progressInfo::onError,
                             () -> {

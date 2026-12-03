@@ -194,6 +194,7 @@ public class MacroActionsAdapter implements GymAdapter {
         }
 
         Map<String, INDArray> signals1 = state(state);
+        logger.atDebug().log("Acting ...");
         Map<String, INDArray> actions = agent.act(signals1);
 
         BehaviourAction commands = decodeAction(actions);
@@ -202,6 +203,7 @@ public class MacroActionsAdapter implements GymAdapter {
         MacroActionStepState stepState = this.stepState;
         if (stepState != null) {
             double reward = reward(stepState.prevState(), stepState.prevCommands(), state);
+            logger.atDebug().log("Observing ...");
             agent.observe(new ExecutionResult(
                     stepState.signals0(), stepState.prevActions(), reward, signals1
             ));
@@ -212,6 +214,7 @@ public class MacroActionsAdapter implements GymAdapter {
 
         // Split status
         this.stepState = new MacroActionStepState(state, signals1, commands, actions);
+        logger.atDebug().log("Decided ...");
         return commands;
     }
 

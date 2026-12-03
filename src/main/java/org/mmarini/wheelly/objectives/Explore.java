@@ -72,10 +72,10 @@ public interface Explore {
             long knownSectors0Number = Arrays.stream(radarMap0.cells())
                     .filter(Predicate.not(MapCell::unknown))
                     .count();
-            long knownSector10Number = Arrays.stream(radarMap1.cells())
+            long knownSectors1Number = Arrays.stream(radarMap1.cells())
                     .filter(Predicate.not(MapCell::unknown))
                     .count();
-            return knownSector10Number > knownSectors0Number
+            return knownSectors1Number > knownSectors0Number
                     ? reward : 0;
         };
     }

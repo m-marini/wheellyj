@@ -7,6 +7,6 @@ controller: conf/control/controller.yml
 perceptor: conf/perception/perceptor.yml
 behaviour: conf/behaviours/macro-actions.yml
 adapter: conf/gyms/macro-actions.yml
-rewardFunction: conf/objectives/findLabel2.yml
+rewardFunction: conf/objectives/findLabel1.yml
 agent: conf/agents/tiny-resnet18Agent.yml
 savingInterval: 14400000

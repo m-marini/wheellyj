@@ -135,13 +135,17 @@ public class MacroActionsBehaviour implements BehaviourApi, FSMContext {
                 || motionState.expired()
                 || motionState.completed()) {
             // Generates a new macro action from inference engine
+            logger.atDebug().log("Deciding by NN ...");
             MacroActionsState state1 = new MacroActionsState(state, motionState.currentAction(), headState.currentAction());
             BehaviourAction nextAction = decisionMaker.decide(state1);
+            logger.atDebug().log("Decided NN");
             headState.init(this, nextAction.headActionId());
             motionState.init(this, nextAction.moveActionId());
             if (onDecision != null) {
                 onDecision.accept(Tuple2.of(state1, nextAction));
             }
+        } else {
+            logger.atDebug().log("Deciding by FSM only ...");
         }
         MotionStatus motionCmd = motionState.tick(this);
         HeadStatus headCmd = headState.tick(this);
