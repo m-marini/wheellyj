@@ -3,7 +3,7 @@ $schema: https://mmarini.org/wheelly/app-fsm-agent-schema-0.1
 #robot: conf/robots/mqttRobot.yml
 #robot: conf/robots/simRobot0Obstacles.yml
 #robot: conf/robots/simRobot1Obstacles.yml
-robot: conf/robots/simRobotSmallNoObstacles.yml
+robot: conf/robots/simRobotSmallNoObstacles1.yml
 controller: conf/control/controller.yml
 perceptor: conf/perception/perceptor.yml
 behaviour: conf/behaviours/macro-actions.yml

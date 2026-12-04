@@ -93,10 +93,6 @@ public record StateTransition(Pattern trigger, String from, String to) {
         this.to = requireNonNull(to);
     }
 
-    public void activate(FsmContextApi context) {
-
-    }
-
     /**
      * Returns true if the transition key match the trigger
      *

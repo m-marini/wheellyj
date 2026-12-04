@@ -38,6 +38,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import static org.mmarini.wheelly.agents.fsm.StateResult.completed;
+import static org.mmarini.wheelly.agents.fsm.StateResult.scan;
 
 /**
  * Generates the behaviour by mapping the environment
@@ -104,7 +105,7 @@ public class MappingState extends TimeOutState {
     private StateResult initScan(FsmContextApi stateResult) {
         logger.atDebug().log("initScan {} DEG", initialDirection.toIntDeg());
         setStepFunction(this::waitForScan);
-        return StateResult.scan();
+        return scan();
     }
 
     Angle initialDirection() {
@@ -112,19 +113,19 @@ public class MappingState extends TimeOutState {
     }
 
     private StateResult waitForRotation(FsmContextApi fsmContextApi) {
-        logger.atDebug().log("waitForRotation");
         BehaviourState state = fsmContextApi.state();
+        logger.atDebug().log("waitForRotation at {}", state.worldModel().robotStatus().direction());
         if (!state.moveActionCompleted()) {
             return null;
         }
         logger.atDebug().log("waitForRotation completed at {}", state.worldModel().robotStatus().direction());
         setStepFunction(this::waitForScan);
-        return StateResult.scan();
+        return scan();
     }
 
     private StateResult waitForScan(FsmContextApi fsmContextApi) {
-        logger.atDebug().log("waitForScan");
         BehaviourState state = fsmContextApi.state();
+        logger.atDebug().log("waitForScan head {}", state.worldModel().robotStatus().headAbsDirection());
         if (!state.headActionCompleted()) {
             return null;
         }

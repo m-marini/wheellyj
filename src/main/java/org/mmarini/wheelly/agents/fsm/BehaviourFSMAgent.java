@@ -31,7 +31,8 @@ package org.mmarini.wheelly.agents.fsm;
 import com.fasterxml.jackson.databind.JsonNode;
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.processors.PublishProcessor;
-import org.mmarini.wheelly.behaviours.*;
+import org.mmarini.wheelly.behaviours.BehaviourAction;
+import org.mmarini.wheelly.behaviours.BehaviourState;
 import org.mmarini.wheelly.perception.DecisionMaker;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
 import org.mmarini.yaml.Locator;
@@ -210,24 +211,23 @@ public class BehaviourFSMAgent implements FsmContextApi, DecisionMaker<Behaviour
         triggerProcessor.onNext(exitTag);
         if (!NONE_EXIT.equals(exitTag)) {
             //find for transition match
-            flow.transitions().stream()
-                    .filter(t ->
-                            t.from().equals(currentNode.id()) && t.isTriggered(exitTag))
+            StateTransition t = flow.transitions().stream()
+                    .filter(t1 ->
+                            t1.from().equals(currentNode.id()) && t1.isTriggered(exitTag))
                     .findFirst()
-                    .ifPresentOrElse(t -> {
-                                // trigger the exit call back
-                                logger.atDebug().log("{}: Trigger {}", currentNode.id(), result);
-                                currentNode.exit(this);
-                                // trigger the transition call back
-                                t.activate(this);
-                                // Change the state
-                                currentNode = flow.getState(t.to());
-                                // trigger the entry state call back
-                                currentNode.entry(this);
-                                stateProcessor.onNext(currentNode);
-                            },
-                            () -> logger.atDebug().log("Trigger {} - {} ignored", currentNode.id(), exitTag)
-                    );
+                    .orElse(null);
+            if (t != null) {
+                // trigger the exit call back
+                logger.atDebug().log("{}: Trigger {}", currentNode.id(), result);
+                currentNode.exit(this);
+                // Change the state
+                currentNode = flow.getState(t.to());
+                // trigger the entry state call back
+                currentNode.entry(this);
+                stateProcessor.onNext(currentNode);
+            } else {
+                logger.atDebug().log("Trigger {} - {} ignored", currentNode.id(), exitTag);
+            }
         }
         return result.action();
     }
