@@ -29,10 +29,15 @@
 package org.mmarini.wheelly.agents.fsm;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.mmarini.wheelly.behaviours.BehaviourState;
+import org.mmarini.wheelly.control.RobotStatus;
+import org.mmarini.wheelly.utils.Angle;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
 import org.mmarini.yaml.Locator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import static org.mmarini.wheelly.agents.fsm.StateResult.completed;
 
 /**
  * Generates the behaviour by mapping the environment
@@ -72,14 +77,8 @@ public class MappingState extends TimeOutState {
         return new MappingState(id, timeout);
     }
 
-    /**
-     * Returns true if a marker exists
-     *
-     * @param ctx the context
-     */
-    private static boolean markerFound(org.mmarini.wheelly.engines.ProcessorContextApi ctx) {
-        return !ctx.worldModel().markers().isEmpty();
-    }
+    private Angle initialDirection;
+    private int prevCovered;
 
     /**
      * Creates the node
@@ -89,5 +88,49 @@ public class MappingState extends TimeOutState {
      */
     protected MappingState(String id, long timeout) {
         super(id, timeout);
+        setStepFunction(this::initScan);
+    }
+
+    @Override
+    public void entry(FsmContextApi context) {
+        super.entry(context);
+        RobotStatus robotStatus = context.state().worldModel().robotStatus();
+        initialDirection = robotStatus.direction()
+                .sub(robotStatus.robotSpec().headFOV().div(2));
+        prevCovered = 0;
+        setStepFunction(this::initScan);
+    }
+
+    private StateResult initScan(FsmContextApi stateResult) {
+        setStepFunction(this::waitForScan);
+        return StateResult.scan();
+    }
+
+    Angle initialDirection() {
+        return initialDirection;
+    }
+
+    private StateResult waitForRotation(FsmContextApi fsmContextApi) {
+        BehaviourState state = fsmContextApi.state();
+        if (!state.moveActionCompleted()) {
+            return null;
+        }
+        setStepFunction(this::waitForScan);
+        return StateResult.scan();
+    }
+
+    private StateResult waitForScan(FsmContextApi fsmContextApi) {
+        BehaviourState state = fsmContextApi.state();
+        if (!state.headActionCompleted()) {
+            return null;
+        }
+        RobotStatus robotStatus = state.worldModel().robotStatus();
+        int covered = robotStatus.headAbsDirection().sub(initialDirection).toIntDeg();
+        if (prevCovered < 0 && covered >= 0) {
+            return completed();
+        }
+        prevCovered = covered;
+        setStepFunction(this::waitForRotation);
+        return StateResult.turnRightForScan();
     }
 }

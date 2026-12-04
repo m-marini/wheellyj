@@ -85,7 +85,7 @@ class InferenceFileTest {
     private static final Map<Integer, FiducialMarker> MARKERS = Map.of(
             UNKNOWN_MARKER, new FiducialMarker(UNKNOWN_MARKER, new Point2D.Double(1, 2), 1, 2, 3));
     public static final WorldModel MODEL = new WorldModel(WORLD_MODEL_SPEC, ROBOT_STATUS, RADAR, MARKERS, null, null);
-    public static final MacroActionsState MACRO_ENV_STATE = new MacroActionsState(MODEL, MoveActionId.MICRO_FORWARD_ACTION, HeadActionId.SCAN_ACTION);
+    public static final MacroActionsState MACRO_ENV_STATE = new MacroActionsState(MODEL, MoveActionId.MICRO_FORWARD_ACTION, HeadActionId.SCAN_ACTION, true, true);
 
     public static Stream<Arguments> dataActions() {
         return RandomArgumentsGenerator.create(SEED)
@@ -194,7 +194,7 @@ class InferenceFileTest {
         RobotStatus robotStatus = new RobotStatus(DEFAULT_ROBOT_SPEC, 1, MOTION_MESSAGE,
                 contacts, DEFAULT_SUPPLY_MESSAGE, DEFAULT_DECODE_VOLTAGE, CORRELATED_CAMERA_EVENT, LIDAR_MESSAGE);
         WorldModel model = new WorldModel(WORLD_MODEL_SPEC, robotStatus, RADAR, MARKERS, null, null);
-        MacroActionsState state = new MacroActionsState(model, MoveActionId.MICRO_FORWARD_ACTION, HeadActionId.SCAN_ACTION);
+        MacroActionsState state = new MacroActionsState(model, MoveActionId.MICRO_FORWARD_ACTION, HeadActionId.SCAN_ACTION, true, true);
         writer.write(state, AGENT_ACTION);
         writer.close();
         try (InferenceFileReader reader = new InferenceFileReader(FILE)) {
@@ -208,7 +208,7 @@ class InferenceFileTest {
     @ParameterizedTest
     @MethodSource("dataActions")
     void testFSMStates(int moveId, int headId) throws Exception {
-        MacroActionsState state = new MacroActionsState(MODEL, MoveActionId.values()[moveId], HeadActionId.values()[headId]);
+        MacroActionsState state = new MacroActionsState(MODEL, MoveActionId.values()[moveId], HeadActionId.values()[headId], true, true);
         writer.write(state, AGENT_ACTION);
         writer.close();
         try (InferenceFileReader reader = new InferenceFileReader(FILE)) {
@@ -228,7 +228,7 @@ class InferenceFileTest {
         RobotStatus robotStatus = new RobotStatus(DEFAULT_ROBOT_SPEC, 1, MOTION_MESSAGE,
                 CONTACTS_MESSAGE, DEFAULT_SUPPLY_MESSAGE, DEFAULT_DECODE_VOLTAGE, CORRELATED_CAMERA_EVENT, msg0);
         WorldModel model = new WorldModel(WORLD_MODEL_SPEC, robotStatus, RADAR, MARKERS, null, null);
-        MacroActionsState state = new MacroActionsState(model, MoveActionId.MICRO_FORWARD_ACTION, HeadActionId.SCAN_ACTION);
+        MacroActionsState state = new MacroActionsState(model, MoveActionId.MICRO_FORWARD_ACTION, HeadActionId.SCAN_ACTION, true, true);
         writer.write(state, AGENT_ACTION);
         writer.close();
         try (InferenceFileReader reader = new InferenceFileReader(FILE)) {
@@ -255,7 +255,7 @@ class InferenceFileTest {
         FiducialMarker marker = new FiducialMarker(0, new Point2D.Double(x, y), weight, markerTime, cleanTime);
         Map<Integer, FiducialMarker> MARKERS = Map.of(0, marker);
         WorldModel model = new WorldModel(WORLD_MODEL_SPEC, ROBOT_STATUS, RADAR, MARKERS, null, null);
-        MacroActionsState state = new MacroActionsState(model, MoveActionId.MICRO_FORWARD_ACTION, HeadActionId.SCAN_ACTION);
+        MacroActionsState state = new MacroActionsState(model, MoveActionId.MICRO_FORWARD_ACTION, HeadActionId.SCAN_ACTION, true, true);
         writer.write(state, AGENT_ACTION);
         writer.close();
         try (InferenceFileReader reader = new InferenceFileReader(FILE)) {
@@ -279,7 +279,7 @@ class InferenceFileTest {
         RobotStatus robotStatus = new RobotStatus(DEFAULT_ROBOT_SPEC, 1, msg0,
                 CONTACTS_MESSAGE, DEFAULT_SUPPLY_MESSAGE, DEFAULT_DECODE_VOLTAGE, CORRELATED_CAMERA_EVENT, LIDAR_MESSAGE);
         WorldModel model = new WorldModel(WORLD_MODEL_SPEC, robotStatus, RADAR, MARKERS, null, null);
-        MacroActionsState state = new MacroActionsState(model, MoveActionId.MICRO_FORWARD_ACTION, HeadActionId.SCAN_ACTION);
+        MacroActionsState state = new MacroActionsState(model, MoveActionId.MICRO_FORWARD_ACTION, HeadActionId.SCAN_ACTION, true, true);
         writer.write(state, AGENT_ACTION);
         writer.close();
         try (InferenceFileReader reader = new InferenceFileReader(FILE)) {

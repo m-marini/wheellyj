@@ -136,7 +136,7 @@ public class MacroActionsBehaviour implements BehaviourApi, FSMContext {
                 || motionState.completed()) {
             // Generates a new macro action from inference engine
             logger.atDebug().log("Deciding by NN ...");
-            MacroActionsState state1 = new MacroActionsState(state, motionState.currentAction(), headState.currentAction());
+            MacroActionsState state1 = new MacroActionsState(state, motionState.currentAction(), headState.currentAction(), motionState.completed(), headState.completed());
             BehaviourAction nextAction = decisionMaker.decide(state1);
             logger.atDebug().log("Decided NN");
             headState.init(this, nextAction.headActionId());

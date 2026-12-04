@@ -39,6 +39,6 @@ import org.mmarini.wheelly.behaviours.BehaviourState;
  * It tracks the current state of the robot, inference engine, and radars
  * </p>
  */
-public interface ProcessorContextApi {
+public interface FsmContextApi {
     BehaviourState state();
 }

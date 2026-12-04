@@ -89,7 +89,7 @@ class SearchLabelStateTest {
         int robotDeg = 90;
         // Given a robot status with both sensors not clear
         ProcessorContextBuilder builder = new ProcessorContextBuilder()
-                .robotDirection(robotDeg)
+                .robotDir(robotDeg)
                 .applyMap(mapText);
         ProcessorContextApi ctx = builder.build();
         Point2D marker = ctx.worldModel().markers().get(MARKER0).location();

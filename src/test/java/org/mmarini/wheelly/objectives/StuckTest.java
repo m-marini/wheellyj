@@ -48,12 +48,12 @@ import static org.hamcrest.Matchers.closeTo;
 
 class StuckTest {
     static BehaviourState createEnvironment(int sensorDir, double distance) {
-        return new MacroActionsState(new WorldModelBuilder()
+        return new MacroActionsState(new WorldModelBuilder<>()
                 .headAngle(sensorDir)
                 .frontDistance(distance)
-                .build(),
+                .buildWorldModel(),
                 MoveActionId.HALT_ACTION,
-                HeadActionId.LOOK_STRAIGHT_ACTION);
+                HeadActionId.LOOK_STRAIGHT_ACTION, true, true);
     }
 
     @ParameterizedTest(name = "[{index}] Sensor {1} DEG, D {2} m")

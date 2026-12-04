@@ -28,6 +28,8 @@
 
 package org.mmarini.wheelly.agents.fsm;
 
+import static org.mmarini.wheelly.agents.fsm.StateResult.timeout;
+
 public abstract class TimeOutState extends AbstractStateNode {
     public static final String TIMEOUT_ID = "timeout";
     public static final long DEFAULT_TIMEOUT = 60 * 60 * 1000L;
@@ -44,19 +46,24 @@ public abstract class TimeOutState extends AbstractStateNode {
         this.timeout = timeout;
     }
 
+    @Override
+    public void entry(FsmContextApi context) {
+        super.entry(context);
+    }
+
     /**
      * Returns true if time elapsed is grater than the timeout
      *
      * @param context the processor context
      */
-    public boolean isTimeout(ProcessorContextApi context) {
+    public boolean isTimeout(FsmContextApi context) {
         return elapsedTime(context) >= timeout;
     }
 
     @Override
-    public StateResult step(ProcessorContextApi context) {
+    public StateResult step(FsmContextApi context) {
         return isTimeout(context)
-                ? null
+                ? timeout()
                 : super.step(context);
     }
 }

@@ -49,12 +49,12 @@ import static org.hamcrest.Matchers.closeTo;
 class NoMoveObjectiveTest {
 
     static BehaviourState createState(int sensorDir, double leftPps, double rightPps) {
-        return new MacroActionsState(new WorldModelBuilder()
+        return new MacroActionsState(new WorldModelBuilder<>()
                 .headAngle(sensorDir)
                 .robotSpeed(leftPps, rightPps)
-                .build(),
+                .buildWorldModel(),
                 MoveActionId.HALT_ACTION,
-                HeadActionId.LOOK_STRAIGHT_ACTION);
+                HeadActionId.LOOK_STRAIGHT_ACTION, true, true);
     }
 
     @ParameterizedTest(name = "[index] head {1} DEG, power({2},{3})")

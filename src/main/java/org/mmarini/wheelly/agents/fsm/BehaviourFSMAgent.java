@@ -62,7 +62,7 @@ import static org.mmarini.wheelly.apps.Wheelly.HALT_ACTION;
  *     It is a mutable object
  * </p>
  */
-public class BehaviourFSMAgent implements ProcessorContextApi, DecisionMaker<BehaviourState, BehaviourAction> {
+public class BehaviourFSMAgent implements FsmContextApi, DecisionMaker<BehaviourState, BehaviourAction> {
     public static final String SCHEMA_NAME = "https://mmarini.org/wheelly/agent-behaviour-fsm-schema-0.1";
     private static final Logger logger = LoggerFactory.getLogger(BehaviourFSMAgent.class);
     public static final String FLOW_ID = "flow";
@@ -92,7 +92,7 @@ public class BehaviourFSMAgent implements ProcessorContextApi, DecisionMaker<Beh
         return new BehaviourFSMAgent(flow);
     }
 
-    private final PublishProcessor<ProcessorContextApi> stepUpProcessor;
+    private final PublishProcessor<FsmContextApi> stepUpProcessor;
     private final PublishProcessor<String> triggerProcessor;
     private final PublishProcessor<Optional<Point2D>> targetProcessor;
     private final PublishProcessor<List<Point2D>> pathProcessor;
@@ -166,7 +166,7 @@ public class BehaviourFSMAgent implements ProcessorContextApi, DecisionMaker<Beh
     /**
      * Returns the process context step up event
      */
-    public Flowable<ProcessorContextApi> readStepUp() {
+    public Flowable<FsmContextApi> readStepUp() {
         return stepUpProcessor;
     }
 

@@ -56,7 +56,7 @@ class MacroActionsAdapterTest {
             ACTION_HEAD_ID, Nd4j.ones(1, 1).mul(HeadActionId.LOOK_STRAIGHT_ACTION.ordinal()));
     MacroActionsAdapter adapter;
     private ArrayList<Map<String, INDArray>> actSignals;
-    private WorldModelBuilder builder;
+    private WorldModelBuilder<?> builder;
 
     @BeforeEach
     void setUp() {
@@ -89,7 +89,7 @@ class MacroActionsAdapterTest {
         };
         adapter.agent(agent);
         adapter.rewardFunc((s0, a, s1) -> 1);
-        builder = new WorldModelBuilder();
+        builder = new WorldModelBuilder<>();
     }
 
     @Test
@@ -108,10 +108,10 @@ class MacroActionsAdapterTest {
     @Test
     void testDecide() {
         // Given
-        WorldModel worldModel = builder.build();
+        WorldModel worldModel = builder.buildWorldModel();
 
         // When
-        BehaviourState state = new MacroActionsState(worldModel, MoveActionId.HALT_ACTION, HeadActionId.LOOK_STRAIGHT_ACTION);
+        BehaviourState state = new MacroActionsState(worldModel, MoveActionId.HALT_ACTION, HeadActionId.LOOK_STRAIGHT_ACTION, true, true);
         BehaviourAction result = adapter.decide(state);
 
         assertNotNull(result);

@@ -139,13 +139,13 @@ class MacroActionsBehaviourTest {
     private static final long INFERENCE_INTERVAL = 100;
     private static final Angle HEAD_DIR = Angle.fromDeg(45);
 
-    WorldModelBuilder builder;
+    WorldModelBuilder<?> builder;
     MacroActionsBehaviour exploreBehaviour;
     MacroActionsBehaviour markerBehaviour;
 
     @BeforeEach
     void setUp() {
-        this.builder = new WorldModelBuilder();
+        this.builder = new WorldModelBuilder<>();
         // When getting path to nearest marker
         Perceptor mockModeller = new Perceptor() {
             @Override
@@ -206,13 +206,13 @@ class MacroActionsBehaviourTest {
         Angle robotHead = Angle.direction(target, marker).add(HEAD_DIR);
 
         // When 1st inference
-        RobotCommand cmd = markerBehaviour.decide(builder.build());
+        RobotCommand cmd = markerBehaviour.decide(builder.buildWorldModel());
         // Then command should be halt waiting for path
         assertEquals(MotionStatus.halt(), cmd.motionStatus());
 
         // When 2nd inference
         Completable.timer(BUILDING_PATH_TIME, TimeUnit.MILLISECONDS).blockingAwait();
-        cmd = markerBehaviour.decide(builder.addTime(INFERENCE_INTERVAL).build());
+        cmd = markerBehaviour.decide(builder.addTime(INFERENCE_INTERVAL).buildWorldModel());
         // Then command should be backward to target
         assertEquals(BACKWARD, cmd.motionStatus().status());
         assertThat(cmd.motionStatus().target(), pointCloseTo(target, MM));
@@ -221,7 +221,7 @@ class MacroActionsBehaviourTest {
         cmd = markerBehaviour.decide(builder.addTime(INFERENCE_INTERVAL)
                 .robotLocation(target)
                 .robotDir(robotHead)
-                .build());
+                .buildWorldModel());
         // Then command should be backward to target
         assertEquals(MotionStatus.halt(), cmd.motionStatus());
     }

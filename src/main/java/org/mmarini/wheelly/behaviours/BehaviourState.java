@@ -40,6 +40,16 @@ import org.mmarini.wheelly.perception.WorldModel;
  * </p>
  */
 public interface BehaviourState {
+    /**
+     * Indicates whether the head action active during this state has reached completion.
+     * <p>
+     * This flag reflects whether the current gaze adjustment, camera orientation,
+     * or sensory focus maneuver has finished executing at this specific step.
+     * </p>
+     *
+     * @return {@code true} if the current head action is completed, {@code false} otherwise
+     */
+    boolean headActionCompleted();
 
     /**
      * Retrieves the identifier of the head action executed or active during this state.
@@ -51,6 +61,17 @@ public interface BehaviourState {
      * @return the non-null {@link HeadActionId} representing the current head action
      */
     HeadActionId headActionId();
+
+    /**
+     * Indicates whether the movement action active during this state has reached completion.
+     * <p>
+     * This flag reflects whether the current locomotion, navigation, or spatial translation
+     * command has finished executing at this specific step.
+     * </p>
+     *
+     * @return {@code true} if the current movement action is completed, {@code false} otherwise
+     */
+    boolean moveActionCompleted();
 
     /**
      * Retrieves the identifier of the movement action executed or active during this state.

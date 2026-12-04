@@ -93,7 +93,7 @@ public record StateTransition(Pattern trigger, String from, String to) {
         this.to = requireNonNull(to);
     }
 
-    public void activate(ProcessorContextApi context) {
+    public void activate(FsmContextApi context) {
 
     }
 

@@ -102,13 +102,13 @@ class MotionMacroActionsStateMoveTest {
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
-    WorldModelBuilder builder;
+    WorldModelBuilder<?> builder;
     MotionMacroActionState state;
     List<FSMContext> onCompletions;
 
     @BeforeEach
     void setUp() {
-        this.builder = new WorldModelBuilder();
+        this.builder = new WorldModelBuilder<>();
         this.onCompletions = new ArrayList<>();
         this.state = new MotionMacroActionState(DEFAULT_MACRO_ACTION_CONFIG, new Random(SEED))
                 .onCompletion((ctx, def) -> {
@@ -126,7 +126,7 @@ class MotionMacroActionsStateMoveTest {
         double targetRange = builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .canMoveForward(false)
-                .build()
+                .buildWorldModel()
                 .robotStatus()
                 .robotSpec()
                 .targetRange();

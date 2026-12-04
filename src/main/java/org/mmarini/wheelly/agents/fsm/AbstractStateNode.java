@@ -30,6 +30,8 @@ package org.mmarini.wheelly.agents.fsm;
 
 import org.mmarini.wheelly.control.RobotStatus;
 
+import java.util.function.Function;
+
 import static java.util.Objects.requireNonNull;
 import static org.mmarini.wheelly.agents.fsm.StateResult.*;
 
@@ -39,10 +41,7 @@ import static org.mmarini.wheelly.agents.fsm.StateResult.*;
 public abstract class AbstractStateNode implements StateNode {
     private final String id;
     private long entryTime;
-
-    @Override
-    public void exit(ProcessorContextApi context) {
-    }
+    private Function<FsmContextApi, StateResult> stepFunc;
 
     /**
      * Creates the abstract node
@@ -54,17 +53,17 @@ public abstract class AbstractStateNode implements StateNode {
     }
 
     @Override
-    public long elapsedTime(ProcessorContextApi context) {
+    public long elapsedTime(FsmContextApi context) {
         return context.state().worldModel().robotStatus().robotTime() - entryTime;
     }
 
     @Override
-    public void entry(ProcessorContextApi context) {
+    public void entry(FsmContextApi context) {
         this.entryTime = context.state().worldModel().robotStatus().robotTime();
     }
 
     @Override
-    public long entryTime(ProcessorContextApi context) {
+    public long entryTime(FsmContextApi context) {
         return 0;
     }
 
@@ -73,16 +72,20 @@ public abstract class AbstractStateNode implements StateNode {
     }
 
     @Override
+    public void exit(FsmContextApi context) {
+    }
+
+    @Override
     public String id() {
         return id;
     }
 
     @Override
-    public void init(ProcessorContextApi context) {
+    public void init(FsmContextApi context) {
     }
 
     @Override
-    public StateResult step(ProcessorContextApi context) {
+    public StateResult step(FsmContextApi context) {
         RobotStatus status = context.state().worldModel().robotStatus();
         return !status.canMoveForward()
                 ? !status.canMoveBackward()
@@ -90,6 +93,10 @@ public abstract class AbstractStateNode implements StateNode {
                 : frontBlocked()
                 : !status.canMoveBackward()
                 ? rearBlocked()
-                : null;
+                : stepFunc.apply(context);
+    }
+
+    protected void setStepFunction(Function<FsmContextApi, StateResult> func) {
+        stepFunc = func;
     }
 }

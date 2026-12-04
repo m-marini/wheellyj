@@ -80,13 +80,13 @@ class HeadMacroActionsStateTest {
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
-    WorldModelBuilder builder;
+    WorldModelBuilder<?> builder;
     HeadMacroActionState state;
     List<FSMContext> onCompletions;
 
     @BeforeEach
     void setUp() {
-        this.builder = new WorldModelBuilder();
+        this.builder = new WorldModelBuilder<>();
         this.onCompletions = new ArrayList<>();
         this.state = new HeadMacroActionState(DEFAULT_MACRO_ACTION_CONFIG)
                 .onCompletion((ctx, def) -> {

@@ -405,7 +405,7 @@ public class InferenceFileReader implements InferenceReader {
     private org.mmarini.wheelly.behaviours.BehaviourState fromProtoBuf(BehaviourState state) {
         return new MacroActionsState(fromProto(state.getWorldModel()),
                 MoveActionId.values()[state.getMoveActionId()],
-                HeadActionId.values()[state.getHeadActionId()]);
+                HeadActionId.values()[state.getHeadActionId()], state.getMoveActionCompleted(), state.getHeadActionCompleted());
     }
 
     /**

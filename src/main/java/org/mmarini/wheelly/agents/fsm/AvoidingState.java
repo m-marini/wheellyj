@@ -94,7 +94,7 @@ public class AvoidingState extends TimeOutState {
      * @return the {@link StateResult} indicating the next action or exit transition
      */
     @Override
-    public StateResult step(ProcessorContextApi ctx) {
+    public StateResult step(FsmContextApi ctx) {
         // Default behaviours for timeout or robot completely blocked
         StateResult result = super.step(ctx);
         if (result != null

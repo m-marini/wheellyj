@@ -193,6 +193,10 @@ message BehaviourState {
   uint32 moveActionId = 2;
   // Identifier of the head orientation action currently being executed.
   uint32 headActionId = 3;
+  // Indicates whether the current movement action has completed.
+  bool moveActionCompleted = 4;
+  // Indicates whether the current head orientation action has completed.
+  bool headActionCompleted = 5;
 }
 
 // Action selected or executed by the AI agent in response to a state.

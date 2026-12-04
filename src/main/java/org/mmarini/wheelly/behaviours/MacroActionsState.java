@@ -31,29 +31,33 @@ package org.mmarini.wheelly.behaviours;
 import org.mmarini.wheelly.perception.WorldModel;
 
 import static java.util.Objects.requireNonNull;
-
 /**
  * Represents an extended, immutable snapshot of the environment state enclosing the world model
  * alongside the concurrent high-level finite state machine macro-actions.
  * <p>
  * This record aggregates the spatial telemetry of the robot platform with the active identifiers
- * for locomotion and sensor head behaviors, providing a comprehensive context profile utilized
- * for state feature vector extraction and behavioral modelling.
+ * for locomotion and sensor head behaviours, providing a comprehensive context profile utilised
+ * for state feature vector extraction and behavioural modelling.
  * </p>
  *
- * @param worldModel   the {@link WorldModel} tracking the robot telemetry and radar map data
- * @param moveActionId the active {@link MoveActionId} tracking the concurrent high-level locomotion macro-action
- * @param headActionId the active {@link HeadActionId} tracking the concurrent high-level sensor head macro-action
+ * @param worldModel          the {@link WorldModel} tracking the robot telemetry and radar map data
+ * @param moveActionId        the active {@link MoveActionId} tracking the concurrent high-level locomotion macro-action
+ * @param headActionId        the active {@link HeadActionId} tracking the concurrent high-level sensor head macro-action
+ * @param moveActionCompleted {@code true} if the active locomotion macro-action has reached completion, {@code false} otherwise
+ * @param headActionCompleted {@code true} if the active sensor head macro-action has reached completion, {@code false} otherwise
  */
 public record MacroActionsState(WorldModel worldModel, MoveActionId moveActionId,
-                                HeadActionId headActionId) implements BehaviourState {
+                                HeadActionId headActionId, boolean moveActionCompleted,
+                                boolean headActionCompleted) implements BehaviourState {
 
     /**
      * Constructs a {@code MacroEnvState} validating that all parameters are non-null.
      *
-     * @param worldModel   the {@link WorldModel} tracking the robot telemetry and radar map data
-     * @param moveActionId the active {@link MoveActionId} tracking the concurrent high-level locomotion macro-action
-     * @param headActionId the active {@link HeadActionId} tracking the concurrent high-level sensor head macro-action
+     * @param worldModel          the {@link WorldModel} tracking the robot telemetry and radar map data
+     * @param moveActionId        the active {@link MoveActionId} tracking the concurrent high-level locomotion macro-action
+     * @param headActionId        the active {@link HeadActionId} tracking the concurrent high-level sensor head macro-action
+     * @param moveActionCompleted {@code true} if the active locomotion macro-action has reached completion, {@code false} otherwise
+     * @param headActionCompleted {@code true} if the active sensor head macro-action has reached completion, {@code false} otherwise
      * @throws NullPointerException if the {@code worldModel}, {@code moveActionId}, or {@code headActionId} is {@code null}
      */
     public MacroActionsState {

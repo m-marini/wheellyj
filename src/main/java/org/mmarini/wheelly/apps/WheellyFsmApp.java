@@ -36,7 +36,7 @@ import net.sourceforge.argparse4j.inf.ArgumentParser;
 import net.sourceforge.argparse4j.inf.ArgumentParserException;
 import net.sourceforge.argparse4j.inf.Namespace;
 import org.mmarini.swing.Messages;
-import org.mmarini.wheelly.agents.fsm.ProcessorContextApi;
+import org.mmarini.wheelly.agents.fsm.FsmContextApi;
 import org.mmarini.wheelly.agents.fsm.StateNode;
 import org.mmarini.wheelly.behaviours.BehaviourAction;
 import org.mmarini.wheelly.behaviours.BehaviourApi;
@@ -507,9 +507,9 @@ public class WheellyFsmApp {
      * rendering markers on the visual grid layout, calculating execution latency performance parameters,
      * and automatically initiating a system shutdown sequence when the session duration threshold is exceeded.
      *
-     * @param ctx the active {@link ProcessorContextApi} context instance tracking variables maps
+     * @param ctx the active {@link FsmContextApi} context instance tracking variables maps
      */
-    private void onStepUp(ProcessorContextApi ctx) {
+    private void onStepUp(FsmContextApi ctx) {
         WorldModel worldModel = ctx.state().worldModel();
         RobotStatus status = worldModel.robotStatus();
         if (robotStartTimestamp < 0) {

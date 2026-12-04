@@ -68,28 +68,28 @@ public interface StateNode {
      *
      * @param context the processor context
      */
-    long elapsedTime(ProcessorContextApi context);
+    long elapsedTime(FsmContextApi context);
 
     /**
      * Processes the entry of state node
      *
      * @param context the processor context
      */
-    void entry(ProcessorContextApi context);
+    void entry(FsmContextApi context);
 
     /**
      * Returns the state entry localTime (ms)
      *
      * @param context the processor context
      */
-    long entryTime(ProcessorContextApi context);
+    long entryTime(FsmContextApi context);
 
     /**
      * Processes the exit of state node
      *
      * @param context the processor context
      */
-    void exit(ProcessorContextApi context);
+    void exit(FsmContextApi context);
 
     /**
      * Returns the state identifier
@@ -101,12 +101,12 @@ public interface StateNode {
      *
      * @param context the processor context
      */
-    void init(ProcessorContextApi context);
+    void init(FsmContextApi context);
 
     /**
      * Processes the interaction and returns the exit key and the robot command
      *
      * @param context the processor context
      */
-    StateResult step(ProcessorContextApi context);
+    StateResult step(FsmContextApi context);
 }

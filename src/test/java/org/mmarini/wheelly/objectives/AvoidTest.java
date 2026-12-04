@@ -48,10 +48,10 @@ import static org.hamcrest.Matchers.closeTo;
 
 class AvoidTest {
     static BehaviourState createState(boolean canMoveForward, boolean canMoveBackward) {
-        return new MacroActionsState(new WorldModelBuilder()
+        return new MacroActionsState(new WorldModelBuilder<>()
                 .canMoveForward(canMoveForward)
                 .canMoveBackward(canMoveBackward)
-                .build(), MoveActionId.HALT_ACTION, HeadActionId.LOOK_STRAIGHT_ACTION);
+                .buildWorldModel(), MoveActionId.HALT_ACTION, HeadActionId.LOOK_STRAIGHT_ACTION, true, true);
     }
 
     @ParameterizedTest

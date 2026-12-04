@@ -32,8 +32,7 @@ import org.mmarini.wheelly.behaviours.BehaviourAction;
 import org.mmarini.wheelly.behaviours.MacroAction;
 
 import static java.util.Objects.requireNonNull;
-import static org.mmarini.wheelly.behaviours.HeadActionId.CONTINUE_HEAD_ACTION;
-import static org.mmarini.wheelly.behaviours.HeadActionId.LOOK_STRAIGHT_ACTION;
+import static org.mmarini.wheelly.behaviours.HeadActionId.*;
 import static org.mmarini.wheelly.behaviours.MoveActionId.*;
 
 /**
@@ -46,6 +45,7 @@ public record StateResult(String exitCode, BehaviourAction action) {
     public static final MacroAction HALT_MACRO_ACTION = new MacroAction(HALT_ACTION,
             LOOK_STRAIGHT_ACTION);
     public static String TIMEOUT_EXIT = "timeout";
+    public static final StateResult TIMEOUT_RESULT = new StateResult(TIMEOUT_EXIT, new MacroAction(CONTINUE_MOVE_ACTION, CONTINUE_HEAD_ACTION));
     public static String FRONT_BLOCKED_EXIT = "frontBlocked";
     public static final StateResult FRONT_BLOCKED_RESULT = new StateResult(FRONT_BLOCKED_EXIT,
             HALT_MACRO_ACTION);
@@ -56,6 +56,8 @@ public record StateResult(String exitCode, BehaviourAction action) {
     public static final StateResult COMPLETED_RESULT = new StateResult(COMPLETED_EXIT,
             HALT_MACRO_ACTION);
     public static String NONE_EXIT = "none";
+    public static final StateResult TURN_RIGHT_FOR_SCAN_RESULT = new StateResult(NONE_EXIT, new MacroAction(TURN_RIGHT_SCAN_ACTION, LOOK_STRAIGHT_ACTION));
+    public static final StateResult SCAN_RESULT = new StateResult(NONE_EXIT, new MacroAction(HALT_ACTION, SCAN_ACTION));
     public static final StateResult NONE_RESULT = new StateResult(NONE_EXIT,
             new MacroAction(CONTINUE_MOVE_ACTION,
                     CONTINUE_HEAD_ACTION));
@@ -87,6 +89,18 @@ public record StateResult(String exitCode, BehaviourAction action) {
 
     public static StateResult rearBlocked() {
         return REAR_BLOCKED_RESULT;
+    }
+
+    public static StateResult scan() {
+        return SCAN_RESULT;
+    }
+
+    public static StateResult timeout() {
+        return TIMEOUT_RESULT;
+    }
+
+    public static StateResult turnRightForScan() {
+        return TURN_RIGHT_FOR_SCAN_RESULT;
     }
 
     /**

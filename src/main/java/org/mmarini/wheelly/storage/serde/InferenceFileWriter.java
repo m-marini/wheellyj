@@ -205,6 +205,8 @@ public class InferenceFileWriter implements InferenceWriter {
                 .setWorldModel(toProtoBuf(state.worldModel()))
                 .setHeadActionId(state.headActionId().ordinal())
                 .setMoveActionId(state.moveActionId().ordinal())
+                .setMoveActionCompleted(state.moveActionCompleted())
+                .setHeadActionCompleted(state.headActionCompleted())
                 .build();
     }
 
