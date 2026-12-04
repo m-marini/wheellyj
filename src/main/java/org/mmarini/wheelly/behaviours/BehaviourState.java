@@ -40,10 +40,38 @@ import org.mmarini.wheelly.perception.WorldModel;
  * </p>
  */
 public interface BehaviourState {
+
+    /**
+     * Retrieves the identifier of the head action executed or active during this state.
+     * <p>
+     * This typically corresponds to the agent's gaze direction, camera orientation,
+     * or sensory focus adjustments within the environment.
+     * </p>
+     *
+     * @return the non-null {@link HeadActionId} representing the current head action
+     */
     HeadActionId headActionId();
 
+    /**
+     * Retrieves the identifier of the movement action executed or active during this state.
+     * <p>
+     * This represents the agent's locomotion, navigation, or spatial translation
+     * command at this specific execution step.
+     * </p>
+     *
+     * @return the non-null {@link MoveActionId} representing the current movement action
+     */
     MoveActionId moveActionId();
 
+    /**
+     * Retrieves the internal representation of the environment as perceived at this step.
+     * <p>
+     * The returned model provides the structural, spatial, and entity-level context
+     * used for state evaluation, planning, and policy decision-making.
+     * </p>
+     *
+     * @return the non-null {@link WorldModel} snapshot associated with this state
+     */
     WorldModel worldModel();
 
 }

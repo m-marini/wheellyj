@@ -29,8 +29,12 @@
 package org.mmarini.wheelly.agents.fsm;
 
 import org.mmarini.wheelly.behaviours.BehaviourAction;
+import org.mmarini.wheelly.behaviours.MacroAction;
 
 import static java.util.Objects.requireNonNull;
+import static org.mmarini.wheelly.behaviours.HeadActionId.CONTINUE_HEAD_ACTION;
+import static org.mmarini.wheelly.behaviours.HeadActionId.LOOK_STRAIGHT_ACTION;
+import static org.mmarini.wheelly.behaviours.MoveActionId.*;
 
 /**
  * Defines the exit code and the commands of a state result
@@ -39,12 +43,25 @@ import static java.util.Objects.requireNonNull;
  * @param action   the acton (null if not available)
  */
 public record StateResult(String exitCode, BehaviourAction action) {
+    public static final MacroAction HALT_MACRO_ACTION = new MacroAction(HALT_ACTION,
+            LOOK_STRAIGHT_ACTION);
     public static String TIMEOUT_EXIT = "timeout";
     public static String FRONT_BLOCKED_EXIT = "frontBlocked";
+    public static final StateResult FRONT_BLOCKED_RESULT = new StateResult(FRONT_BLOCKED_EXIT,
+            HALT_MACRO_ACTION);
     public static String REAR_BLOCKED_EXIT = "rearBlocked";
+    public static final StateResult REAR_BLOCKED_RESULT = new StateResult(REAR_BLOCKED_EXIT, HALT_MACRO_ACTION);
     public static String BLOCKED_EXIT = "blocked";
     public static String COMPLETED_EXIT = "completed";
+    public static final StateResult COMPLETED_RESULT = new StateResult(COMPLETED_EXIT,
+            HALT_MACRO_ACTION);
     public static String NONE_EXIT = "none";
+    public static final StateResult NONE_RESULT = new StateResult(NONE_EXIT,
+            new MacroAction(CONTINUE_MOVE_ACTION,
+                    CONTINUE_HEAD_ACTION));
+    public static final StateResult DISENGAGE_RESULT = new StateResult(NONE_EXIT,
+            new MacroAction(DISENGAGE_ON_CONTACT_ACTION,
+                    LOOK_STRAIGHT_ACTION));
     public static String FOUND_EXIT = "found";
     public static String NOT_FOUND_EXIT = "notFound";
 
@@ -52,14 +69,24 @@ public record StateResult(String exitCode, BehaviourAction action) {
         return new StateResult(BLOCKED_EXIT, null);
     }
 
-
-    public static StateResult frontBlocked() {
-        return new StateResult(FRONT_BLOCKED_EXIT, null);
+    public static StateResult completed() {
+        return COMPLETED_RESULT;
     }
 
+    public static StateResult disengage() {
+        return DISENGAGE_RESULT;
+    }
+
+    public static StateResult frontBlocked() {
+        return FRONT_BLOCKED_RESULT;
+    }
+
+    public static StateResult none() {
+        return NONE_RESULT;
+    }
 
     public static StateResult rearBlocked() {
-        return new StateResult(REAR_BLOCKED_EXIT, null);
+        return REAR_BLOCKED_RESULT;
     }
 
     /**

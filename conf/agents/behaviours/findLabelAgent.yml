@@ -92,18 +92,9 @@ flow:
           to: mapping
         timeout:
           to: mapping
-    clearMap:
-      $id: https://mmarini.org/wheelly/state-clear-map-schema-0.1
-      class: org.mmarini.wheelly.engines.ClearMapState
-      transitions:
-        ".*":
-          to: avoid
     avoid:
       $id: https://mmarini.org/wheelly/state-avoid-schema-0.1
-      class: org.mmarini.wheelly.engines.AvoidingState
-      safeDistance: 0.5
+      class: org.mmarini.wheelly.agents.fsm.AvoidingState
       transitions:
         completed:
           to: mapping
-        blocked:
-          to: clearMap

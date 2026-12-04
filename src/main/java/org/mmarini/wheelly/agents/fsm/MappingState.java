@@ -1,0 +1,93 @@
+/*
+ * Copyright (c) 2022-2026 Marco Marini, marco.marini@mmarini.org
+ *
+ *  Permission is hereby granted, free of charge, to any person
+ * obtaining a copy of this software and associated documentation
+ * files (the "Software"), to deal in the Software without
+ * restriction, including without limitation the rights to use,
+ * copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the
+ * Software is furnished to do so, subject to the following
+ * conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+ * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+ * HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+ * WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+ * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+ * OTHER DEALINGS IN THE SOFTWARE.
+ *
+ *    END OF TERMS AND CONDITIONS
+ *
+ */
+
+package org.mmarini.wheelly.agents.fsm;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import org.mmarini.wheelly.utils.WheellyJsonSchemas;
+import org.mmarini.yaml.Locator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Generates the behaviour by mapping the environment
+ * <p>
+ * Stops the robot and moves the sensor for mapping following the edges.
+ * Then turn right the robot by 120 DEG end rescan for mapping
+ * and repeats to the original direction
+ * <code>blocked</code> is generated at contact sensors signals.<br>
+ * <code>frontBlocked</code> is generated at contact sensors signals.<br>
+ * <code>rearBlocked</code> is generated at contact sensors signals.<br>
+ * <code>blocked</code> is generated at contact sensors signals.<br>
+ * <code>timeout</code> is generated at timeout.
+ * <code>completed</code> is generated on completion of mapping process
+ * </p>
+ * <p>
+ * Variables used:
+ * <code>status</code> the status values<br>
+ * <code>initialDirection</code> the initial robot direction<br>
+ * <code>sensorDir</code> the sensor direction<br>
+ * </p>
+ */
+
+public class MappingState extends TimeOutState {
+    public static final String SCHEMA_NAME = "https://mmarini.org/wheelly/state-mapping-schema-0.1";
+    private static final Logger logger = LoggerFactory.getLogger(MappingState.class);
+
+    /**
+     * Returns the mapping state from configuration
+     *
+     * @param root    the configuration document
+     * @param locator the locator of mapping state
+     * @param id      the status identifier
+     */
+    public static MappingState create(JsonNode root, Locator locator, String id) {
+        WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
+        long timeout = locator.path(TIMEOUT_ID).getNode(root).asLong(DEFAULT_TIMEOUT);
+        return new MappingState(id, timeout);
+    }
+
+    /**
+     * Returns true if a marker exists
+     *
+     * @param ctx the context
+     */
+    private static boolean markerFound(org.mmarini.wheelly.engines.ProcessorContextApi ctx) {
+        return !ctx.worldModel().markers().isEmpty();
+    }
+
+    /**
+     * Creates the node
+     *
+     * @param id      the state identifier
+     * @param timeout the timeout (ms)
+     */
+    protected MappingState(String id, long timeout) {
+        super(id, timeout);
+    }
+}
