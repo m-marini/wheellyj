@@ -61,7 +61,7 @@ import static org.mmarini.wheelly.agents.fsm.StateResult.completed;
  */
 
 public class MappingState extends TimeOutState {
-    public static final String SCHEMA_NAME = "https://mmarini.org/wheelly/state-mapping-schema-0.1";
+    public static final String SCHEMA_NAME = "https://mmarini.org/wheelly/fsm-state-mapping-schema-0.1";
     private static final Logger logger = LoggerFactory.getLogger(MappingState.class);
 
     /**
@@ -102,6 +102,7 @@ public class MappingState extends TimeOutState {
     }
 
     private StateResult initScan(FsmContextApi stateResult) {
+        logger.atDebug().log("initScan {} DEG", initialDirection.toIntDeg());
         setStepFunction(this::waitForScan);
         return StateResult.scan();
     }
@@ -111,19 +112,23 @@ public class MappingState extends TimeOutState {
     }
 
     private StateResult waitForRotation(FsmContextApi fsmContextApi) {
+        logger.atDebug().log("waitForRotation");
         BehaviourState state = fsmContextApi.state();
         if (!state.moveActionCompleted()) {
             return null;
         }
+        logger.atDebug().log("waitForRotation completed at {}", state.worldModel().robotStatus().direction());
         setStepFunction(this::waitForScan);
         return StateResult.scan();
     }
 
     private StateResult waitForScan(FsmContextApi fsmContextApi) {
+        logger.atDebug().log("waitForScan");
         BehaviourState state = fsmContextApi.state();
         if (!state.headActionCompleted()) {
             return null;
         }
+        logger.atDebug().log("waitForScan completed at head {}", state.worldModel().robotStatus().headAbsDirection());
         RobotStatus robotStatus = state.worldModel().robotStatus();
         int covered = robotStatus.headAbsDirection().sub(initialDirection).toIntDeg();
         if (prevCovered < 0 && covered >= 0) {

@@ -13,6 +13,8 @@ properties:
     type: string
   perceptor:
     type: string
+  behaviour:
+    type: string
   agent:
     type: string
 required:
@@ -20,4 +22,5 @@ required:
   - robot
   - controller
   - perceptor
+  - behaviour
   - agent

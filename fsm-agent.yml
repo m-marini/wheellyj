@@ -6,8 +6,5 @@ $schema: https://mmarini.org/wheelly/app-fsm-agent-schema-0.1
 robot: conf/robots/simRobotSmallNoObstacles.yml
 controller: conf/control/controller.yml
 perceptor: conf/perception/perceptor.yml
+behaviour: conf/behaviours/macro-actions.yml
 agent: conf/agents/behaviours/findLabelAgent.yml
-#gent: conf/agents/idleAgent.yml
-#agent: conf/agents/guardAgent.yml
-#agent: conf/agents/mapperAgent.yml
-#agent: conf/agents/labelStuckAgent.yml

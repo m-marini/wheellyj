@@ -44,6 +44,8 @@ import static org.mmarini.wheelly.behaviours.MoveActionId.*;
 public record StateResult(String exitCode, BehaviourAction action) {
     public static final MacroAction HALT_MACRO_ACTION = new MacroAction(HALT_ACTION,
             LOOK_STRAIGHT_ACTION);
+    public static final MacroAction CONTINUE_MACRO_ACTION = new MacroAction(CONTINUE_MOVE_ACTION,
+            CONTINUE_HEAD_ACTION);
     public static String TIMEOUT_EXIT = "timeout";
     public static final StateResult TIMEOUT_RESULT = new StateResult(TIMEOUT_EXIT, new MacroAction(CONTINUE_MOVE_ACTION, CONTINUE_HEAD_ACTION));
     public static String FRONT_BLOCKED_EXIT = "frontBlocked";
@@ -58,9 +60,7 @@ public record StateResult(String exitCode, BehaviourAction action) {
     public static String NONE_EXIT = "none";
     public static final StateResult TURN_RIGHT_FOR_SCAN_RESULT = new StateResult(NONE_EXIT, new MacroAction(TURN_RIGHT_SCAN_ACTION, LOOK_STRAIGHT_ACTION));
     public static final StateResult SCAN_RESULT = new StateResult(NONE_EXIT, new MacroAction(HALT_ACTION, SCAN_ACTION));
-    public static final StateResult NONE_RESULT = new StateResult(NONE_EXIT,
-            new MacroAction(CONTINUE_MOVE_ACTION,
-                    CONTINUE_HEAD_ACTION));
+    public static final StateResult NONE_RESULT = new StateResult(NONE_EXIT, CONTINUE_MACRO_ACTION);
     public static final StateResult DISENGAGE_RESULT = new StateResult(NONE_EXIT,
             new MacroAction(DISENGAGE_ON_CONTACT_ACTION,
                     LOOK_STRAIGHT_ACTION));

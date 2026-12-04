@@ -31,8 +31,7 @@ package org.mmarini.wheelly.agents.fsm;
 import com.fasterxml.jackson.databind.JsonNode;
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.processors.PublishProcessor;
-import org.mmarini.wheelly.behaviours.BehaviourAction;
-import org.mmarini.wheelly.behaviours.BehaviourState;
+import org.mmarini.wheelly.behaviours.*;
 import org.mmarini.wheelly.perception.DecisionMaker;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
 import org.mmarini.yaml.Locator;
@@ -46,8 +45,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mmarini.wheelly.agents.fsm.StateResult.CONTINUE_MACRO_ACTION;
 import static org.mmarini.wheelly.agents.fsm.StateResult.NONE_EXIT;
-import static org.mmarini.wheelly.apps.Wheelly.HALT_ACTION;
 
 /**
  * State machine agent acts the robot basing on state machine flow.
@@ -64,8 +63,8 @@ import static org.mmarini.wheelly.apps.Wheelly.HALT_ACTION;
  */
 public class BehaviourFSMAgent implements FsmContextApi, DecisionMaker<BehaviourState, BehaviourAction> {
     public static final String SCHEMA_NAME = "https://mmarini.org/wheelly/agent-behaviour-fsm-schema-0.1";
-    private static final Logger logger = LoggerFactory.getLogger(BehaviourFSMAgent.class);
     public static final String FLOW_ID = "flow";
+    private static final Logger logger = LoggerFactory.getLogger(BehaviourFSMAgent.class);
 
     /**
      * Returns the agent from configuration
@@ -118,11 +117,17 @@ public class BehaviourFSMAgent implements FsmContextApi, DecisionMaker<Behaviour
     /**
      * Returns the robot command by inferring the event world model
      *
-     * @param worldModel the world model
+     * @param state the world model
      */
     @Override
-    public BehaviourAction decide(BehaviourState worldModel) {
-        return HALT_ACTION;
+    public BehaviourAction decide(BehaviourState state) {
+        this.state = state;
+        if (this.currentNode == null) {
+            initContext();
+        }
+        BehaviourAction action = step();
+        stepUpProcessor.onNext(this);
+        return action;
     }
 
     /**
@@ -196,6 +201,9 @@ public class BehaviourFSMAgent implements FsmContextApi, DecisionMaker<Behaviour
         // Process the state node
         StateResult result = currentNode.step(this);
         logger.atDebug().log("node: {}, result: {}", currentNode, result);
+        if (result == null) {
+            return CONTINUE_MACRO_ACTION;
+        }
         // Execute robot command
         String exitTag = result.exitCode();
         //RobotCommands commands = result.commands();
