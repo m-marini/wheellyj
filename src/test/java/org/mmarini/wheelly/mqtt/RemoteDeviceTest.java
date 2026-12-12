@@ -115,7 +115,7 @@ class RemoteDeviceTest {
         DeviceCommand<String> command = new DeviceCommand<>() {
             @Override
             public Throwable error(MqttMessage message) {
-                return null;
+                return new DeviceException(new String(message.getPayload()));
             }
 
             @Override
