@@ -66,13 +66,13 @@ class DisengageStateTest {
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
-    WorldModelBuilder builder;
+    WorldModelBuilder<?> builder;
     DisengageState state;
     List<FSMContext> onCompletionContexts;
 
     @BeforeEach
     void setUp() {
-        this.builder = new WorldModelBuilder();
+        this.builder = new WorldModelBuilder<>();
         this.onCompletionContexts = new ArrayList<>();
         this.state = new DisengageState(SAFETY_DISTANCE)
                 .onCompletion((ctx1, def) -> {
@@ -91,7 +91,7 @@ class DisengageStateTest {
                 .robotDir(robotDeg)
                 .canMoveForward(false)
                 .canMoveBackward(false)
-                .build()
+                .buildWorldModel()
                 .robotStatus()
                 .robotSpec()
                 .targetRange();
@@ -165,7 +165,7 @@ class DisengageStateTest {
         double targetRange = builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .canMoveForward(false)
-                .build()
+                .buildWorldModel()
                 .robotStatus()
                 .robotSpec()
                 .targetRange();
@@ -254,7 +254,7 @@ class DisengageStateTest {
         double targetRange = builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .canMoveBackward(false)
-                .build()
+                .buildWorldModel()
                 .robotStatus()
                 .robotSpec()
                 .targetRange();

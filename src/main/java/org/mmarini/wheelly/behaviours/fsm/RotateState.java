@@ -31,6 +31,8 @@ package org.mmarini.wheelly.behaviours.fsm;
 import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.robots.MotionStatus;
 import org.mmarini.wheelly.utils.Angle;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static java.util.Objects.requireNonNull;
 
@@ -44,6 +46,7 @@ import static java.util.Objects.requireNonNull;
  */
 public class RotateState extends AbstractContactEventState<MotionStatus> {
 
+    private static final Logger logger = LoggerFactory.getLogger(RotateState.class);
     /**
      * The target motion status specifying the orientation angle.
      */
@@ -75,6 +78,7 @@ public class RotateState extends AbstractContactEventState<MotionStatus> {
      * @throws NullPointerException if the provided target direction is null
      */
     public void init(FSMContext context, Angle targetDirection) {
+        logger.atDebug().log("Init rotation to {}", targetDirection.toIntDeg());
         super.init(context);
         requireNonNull(targetDirection);
         this.targetStatus = MotionStatus.rotate(targetDirection);
@@ -103,7 +107,10 @@ public class RotateState extends AbstractContactEventState<MotionStatus> {
         }
 
         Angle directionRange = robotStatus.robotSpec().directionRange();
-        if (robotStatus.direction().isCloseTo(targetStatus.targetDir(), directionRange.toIntDeg())) {
+        Angle direction = robotStatus.direction();
+        Angle targetDir = targetStatus.targetDir();
+        if (direction.isCloseTo(targetDir, directionRange.toIntDeg())) {
+            logger.atDebug().log("Rotation to {} completed at {}", targetDir.toIntDeg(), direction.toIntDeg());
             return complete(context, MotionStatus.halt());
         }
         return targetStatus;

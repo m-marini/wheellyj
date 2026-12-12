@@ -1,0 +1,31 @@
+---
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://mmarini.org/wheelly/fsm-state-disengage-schema-0.1
+title: State machine agent
+description: State Agent Schema
+type: object
+properties:
+  $id:
+    const: https://mmarini.org/wheelly/fsm-state-disengage-schema-0.1
+  properties:
+    class:
+      const: org.mmarini.wheelly.agents.fsm.Disengage
+    transitions:
+      $ref: "#/$defs/Transitions"
+    timeout:
+      type: integer
+      minimum: 1
+  required:
+    - $id
+    - class
+$defs:
+  Transitions:
+    type: object
+    additionalProperties:
+      type: object
+      properties:
+        to:
+          type: string
+          minLength: 1
+      required:
+        - to

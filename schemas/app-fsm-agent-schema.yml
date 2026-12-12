@@ -1,0 +1,26 @@
+---
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://mmarini.org/wheelly/app-fsm-agent-schema-0.1
+title: Executor application
+type: object
+properties:
+  $schema:
+    type: string
+    const: https://mmarini.org/wheelly/app-fsm-agent-schema-0.1
+  robot:
+    type: string
+  controller:
+    type: string
+  perceptor:
+    type: string
+  behaviour:
+    type: string
+  agent:
+    type: string
+required:
+  - $schema
+  - robot
+  - controller
+  - perceptor
+  - behaviour
+  - agent

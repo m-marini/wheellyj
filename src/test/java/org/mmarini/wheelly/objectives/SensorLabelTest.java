@@ -51,7 +51,7 @@ import static org.hamcrest.Matchers.closeTo;
 class SensorLabelTest {
 
     static BehaviourState createState(int headDeg, double leftPps, double rightPps, double distance, int markerId) {
-        WorldModelBuilder builder = new WorldModelBuilder()
+        WorldModelBuilder<?> builder = new WorldModelBuilder<>()
                 .headAngle(headDeg)
                 .frontDistance(distance)
                 .robotSpeed(leftPps, rightPps);
@@ -59,9 +59,11 @@ class SensorLabelTest {
             Point2D markerLocation = Angle.fromDeg(headDeg).at(new Point2D.Double(), distance);
             builder = builder.addMarker(markerId, markerLocation);
         }
-        return new MacroActionsState(builder.build(),
+        return new MacroActionsState(builder.buildWorldModel(),
                 MoveActionId.HALT_ACTION,
-                HeadActionId.LOOK_STRAIGHT_ACTION);
+                true, true, HeadActionId.LOOK_STRAIGHT_ACTION,
+                true, true,
+                () -> 0);
     }
 
     @ParameterizedTest(

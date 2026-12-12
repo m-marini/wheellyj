@@ -109,7 +109,7 @@ public enum MoveActionId {
     TRACK_MARKER,
 
     /**
-     * Actively pursues and monitors the proximity relative to the nearest identified marker.
+     * Actively tracks and monitors the proximity relative to the nearest recognised obstacle.
      */
     TRACK_OBSTACLE,
 

@@ -29,10 +29,7 @@
 package org.mmarini.yaml;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.networknt.schema.JsonSchema;
-import com.networknt.schema.JsonSchemaFactory;
-import com.networknt.schema.SpecVersion;
-import com.networknt.schema.ValidationMessage;
+import com.networknt.schema.*;
 import org.mmarini.Tuple2;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,7 +37,7 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -54,40 +51,10 @@ import static java.lang.String.format;
 public class JsonSchemas {
     private static final Logger logger = LoggerFactory.getLogger(JsonSchemas.class);
 
-    /**
-     * Returns the JSON schema loaded from the file list
-     *
-     * @param schemas schema file list
-     */
-    public static JsonSchemas load(String... schemas) {
-        JsonSchemaFactory factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012);
-
-        Map<String, JsonSchema> schemaMap = Arrays.stream(schemas)
-                .flatMap(id -> {
-                    try {
-                        return Stream.of(Utils.fromResource(id));
-                    } catch (IOException e) {
-                        logger.atError().setCause(e).log("Error loading schema {}", id);
-                        return Stream.of();
-                    }
-                })
-                .map(factory::getSchema)
-                .filter(schema -> {
-                    boolean hasId = schema.getSchemaNode().has("$id");
-                    if (!hasId) {
-                        logger.atError().log("Missing $id in schema {}", schema.getSchemaPath());
-                    }
-                    return hasId;
-                })
-                .map(schema -> Tuple2.of(
-                        schema.getSchemaNode().get("$id").asText(),
-                        schema
-                ))
-                .collect(Tuple2.toMap());
-        return new JsonSchemas(schemaMap);
-    }
-
     public static JsonSchemas loadPath(Path path) {
+        SchemaValidatorsConfig config = new SchemaValidatorsConfig();
+        config.setLocale(Locale.ENGLISH);
+
         JsonSchemaFactory factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012);
         Map<String, JsonSchema> schemaMap = null;
         try {
@@ -102,7 +69,8 @@ public class JsonSchemas {
                             return Stream.of();
                         }
                     })
-                    .map(factory::getSchema)
+                    .map(json ->
+                            factory.getSchema(json, config))
                     .filter(schema -> {
                         boolean hasId = schema.getSchemaNode().has("$id");
                         if (!hasId) {

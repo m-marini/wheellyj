@@ -29,7 +29,6 @@
 package org.mmarini.wheelly.swing;
 
 import org.mmarini.swing.Messages;
-import org.mmarini.wheelly.engines.StateNode;
 
 import javax.swing.*;
 
@@ -39,35 +38,22 @@ import javax.swing.*;
 public class StateEngineMonitor extends MatrixTable {
 
     public static final String TRIGGER_KEY = "trigger";
-    public static final String STATE_KEY = "state";
 
     /**
      * Creates the state engine monitor
      */
     public StateEngineMonitor() {
-        addColumn(TRIGGER_KEY, Messages.getString("StateEngineMonitor.trigger"), 32).setScrollOnChange(true);
-        addColumn(STATE_KEY, Messages.getString("StateEngineMonitor.state"), 32)
-                .setScrollOnChange(true)
-                .setHighlightLast(true);
+        addColumn(TRIGGER_KEY, Messages.getString("StateEngineMonitor.trigger"), 48).setScrollOnChange(true);
         setPrintTimestamp(true);
-    }
-
-    /**
-     * Add the state change
-     *
-     * @param state the state
-     */
-    public void addState(StateNode state) {
-        printf(STATE_KEY, "%s", state.id());
     }
 
     /**
      * Adds the trigger event
      *
-     * @param trigger the trigger
+     * @param info the trigger info
      */
-    public void addTrigger(String trigger) {
-        printf(TRIGGER_KEY, "%s", trigger);
+    public void addTrigger(String info) {
+        printf(TRIGGER_KEY, "%s", info);
     }
 
     /**

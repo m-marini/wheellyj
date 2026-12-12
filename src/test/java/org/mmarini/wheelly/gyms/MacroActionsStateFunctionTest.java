@@ -126,7 +126,7 @@ class MacroActionsStateFunctionTest {
     }
 
     private MacroActionsStateFunction stateFunc;
-    private WorldModelBuilder builder;
+    private WorldModelBuilder<?> builder;
 
     Stream<int[]> mapChannelIndices(GridTopology topology, int i, int ch) {
         return topology.indices()
@@ -135,8 +135,8 @@ class MacroActionsStateFunctionTest {
 
     @BeforeEach
     void setUp() {
-        this.stateFunc = MacroActionsStateFunction.create(new WorldModelBuilder().build().worldSpec(), List.of(MARKER0));
-        this.builder = new WorldModelBuilder();
+        this.stateFunc = MacroActionsStateFunction.create(new WorldModelBuilder<>().buildWorldModel().worldSpec(), List.of(MARKER0));
+        this.builder = new WorldModelBuilder<>();
     }
 
     @ParameterizedTest
@@ -149,8 +149,10 @@ class MacroActionsStateFunctionTest {
                 .cameraMarker(markerId)
                 .updateLidarTime()
                 .addTime(1)
-                .build();
-        BehaviourState state = new MacroActionsState(model, HALT_ACTION, LOOK_STRAIGHT_ACTION);
+                .buildWorldModel();
+        BehaviourState state = new MacroActionsState(model, HALT_ACTION, true, true, LOOK_STRAIGHT_ACTION,
+                true, true,
+                () -> 0);
         // When ...
         Map<String, INDArray> signals = stateFunc.signals(state, state);
 
@@ -180,10 +182,12 @@ class MacroActionsStateFunctionTest {
     @MethodSource("dataFsmSignals")
     void testFsmSignal(MacroAction agentAction) {
         // Given
-        WorldModel model = builder.build();
+        WorldModel model = builder.buildWorldModel();
         MoveActionId moveActionId = agentAction.moveActionId();
         HeadActionId headActionId = agentAction.headActionId();
-        MacroActionsState state = new MacroActionsState(model, moveActionId, headActionId);
+        MacroActionsState state = new MacroActionsState(model, moveActionId, true, true, headActionId,
+                true, true,
+                () -> 0);
 
         // When ...
         Map<String, INDArray> signals = stateFunc.signals(state, state);
@@ -219,8 +223,11 @@ class MacroActionsStateFunctionTest {
                 .robotHeadTarget(target)
                 .frontDistance(frontDistance * 0.01)
                 .rearDistance(rearDistance * 0.01)
-                .build();
-        BehaviourState state = new MacroActionsState(model, HALT_ACTION, LOOK_STRAIGHT_ACTION);
+                .buildWorldModel();
+        BehaviourState state = new MacroActionsState(model, HALT_ACTION, true, true, LOOK_STRAIGHT_ACTION,
+                true, true,
+                () -> 0);
+
 
         // When ...
         Map<String, INDArray> signals = stateFunc.signals(state, state);
@@ -263,8 +270,10 @@ class MacroActionsStateFunctionTest {
         WorldModel model = builder.robotDir(directionDeg)
                 .addContactsCell(cellLocation)
                 .robotLocation(robotLocation)
-                .build();
-        BehaviourState state = new MacroActionsState(model, HALT_ACTION, LOOK_STRAIGHT_ACTION);
+                .buildWorldModel();
+        BehaviourState state = new MacroActionsState(model, HALT_ACTION, true, true, LOOK_STRAIGHT_ACTION,
+                true, true,
+                () -> 0);
 
         assertTrue(model.radarMap().cell(cellLocation).orElseThrow().hasContact());
 
@@ -328,8 +337,10 @@ class MacroActionsStateFunctionTest {
         WorldModel model = builder.robotLocation(robotLocation)
                 .robotDir(directionDeg)
                 .addEchoCell(cellLocation)
-                .build();
-        BehaviourState state = new MacroActionsState(model, HALT_ACTION, LOOK_STRAIGHT_ACTION);
+                .buildWorldModel();
+        BehaviourState state = new MacroActionsState(model, HALT_ACTION, true, true, LOOK_STRAIGHT_ACTION,
+                true, true,
+                () -> 0);
 
         assertTrue(model.radarMap().cell(cellLocation).orElseThrow().echogenic());
 
@@ -393,8 +404,10 @@ class MacroActionsStateFunctionTest {
         WorldModel model = builder.robotLocation(robotLocation)
                 .robotDir(directionDeg)
                 .addEmptyCell(cellLocation)
-                .build();
-        BehaviourState state = new MacroActionsState(model, HALT_ACTION, LOOK_STRAIGHT_ACTION);
+                .buildWorldModel();
+        BehaviourState state = new MacroActionsState(model, HALT_ACTION, true, true, LOOK_STRAIGHT_ACTION,
+                true, true,
+                () -> 0);
 
         assertTrue(model.radarMap().cell(cellLocation).orElseThrow().empty());
 
@@ -458,8 +471,10 @@ class MacroActionsStateFunctionTest {
         WorldModel model = builder.robotLocation(robotLocation)
                 .robotDir(directionDeg)
                 .addMarker(MARKER0, cellLocation)
-                .build();
-        BehaviourState state = new MacroActionsState(model, HALT_ACTION, LOOK_STRAIGHT_ACTION);
+                .buildWorldModel();
+        BehaviourState state = new MacroActionsState(model, HALT_ACTION, true, true, LOOK_STRAIGHT_ACTION,
+                true, true,
+                () -> 0);
         //        WorldModel model = createModeller().updateForInference(createModelLabelMap(directionDeg, robotLocation, cellLocation));
 
         assertTrue(model.radarMap().cell(cellLocation).orElseThrow().echogenic());
@@ -528,8 +543,10 @@ class MacroActionsStateFunctionTest {
                 .canMoveBackward(canMoveBackward)
                 .frontSensor(frontSensor)
                 .rearSensor(rearSensor)
-                .build();
-        BehaviourState state = new MacroActionsState(model, HALT_ACTION, LOOK_STRAIGHT_ACTION);
+                .buildWorldModel();
+        BehaviourState state = new MacroActionsState(model, HALT_ACTION, true, true, LOOK_STRAIGHT_ACTION,
+                true, true,
+                () -> 0);
 
         // When ...
         Map<String, INDArray> signals = stateFunc.signals(state, state);
@@ -567,9 +584,11 @@ class MacroActionsStateFunctionTest {
                 .robotDir(robotDeg)
                 .robotTargetDeg(targetDeg)
                 .robotTarget(target);
-        WorldModel model = builder.build();
+        WorldModel model = builder.buildWorldModel();
         // And an env state
-        BehaviourState state = new MacroActionsState(model, HALT_ACTION, LOOK_STRAIGHT_ACTION);
+        BehaviourState state = new MacroActionsState(model, HALT_ACTION, true, true, LOOK_STRAIGHT_ACTION,
+                true, true,
+                () -> 0);
         // And expected signal
         INDArray expected = Nd4j.zeros(2, ROBOT_SIGNAL_SIZE);
         double linSpeed = (leftPps + rightPps) / 2 / DEFAULT_ROBOT_SPEC.maxSpeed();

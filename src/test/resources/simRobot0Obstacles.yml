@@ -4,7 +4,7 @@ class: org.mmarini.wheelly.robots.SimRobot
 # robotSeed: 1234
 mapSeed: 1234
 mapFiles:
-  - conf/maps/room10x10.yml
+  - src/test/conf/maps/room4x4.yml
 mapPeriod: 600000
 numRandomLabels: 1
 labelPeriod: 600000

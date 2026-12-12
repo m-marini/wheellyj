@@ -184,15 +184,33 @@ message WorldModel {
   RadarMap radarMap = 3;
 }
 
+// Configuration parameters governing the robot's behaviour.
+message BehaviourConfig{
+  // Minimum stopping distance (in metres) from the target marker.
+  float markerStopDistance = 1;
+}
+
 // Complete state used as input for the decision-making model (AI/RL),
-// including world perception and ongoing actions.
+// encompassing world perception, ongoing actions, and active configuration.
 message BehaviourState {
   // World model perceived by the robot.
   WorldModel worldModel = 1;
+
   // Identifier of the movement action currently being executed.
   uint32 moveActionId = 2;
-  // Identifier of the head orientation action currently being executed.
+
+  // Identifier of the head-orienting action currently being executed.
   uint32 headActionId = 3;
+
+  // Bitmask representing the completion and expiry status of ongoing actions:
+  // - bit 0 (1 << 0): Move action completed
+  // - bit 1 (1 << 1): Move action expired
+  // - bit 2 (1 << 2): Head action completed
+  // - bit 3 (1 << 3): Head action expired
+  uint32 stateFlags = 4;
+
+  // Active configuration parameters governing the robot's behaviour.
+  BehaviourConfig config = 5;
 }
 
 // Action selected or executed by the AI agent in response to a state.

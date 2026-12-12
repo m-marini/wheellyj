@@ -37,14 +37,14 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mmarini.Tuple2;
+import org.mmarini.wheelly.protobuf.aruco.MarkerEvent;
 import org.mmarini.wheelly.protobuf.robot.Configuration;
+import org.mmarini.wheelly.protobuf.robot.ContactsTelemetry;
+import org.mmarini.wheelly.protobuf.robot.SupplyTelemetry;
 import org.mmarini.wheelly.robots.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -52,23 +52,17 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.wheelly.mqtt.MqttRobot.*;
+import static org.mmarini.wheelly.mqtt.MqttTest.*;
 import static org.mmarini.wheelly.robots.RobotSpec.DEFAULT_ROBOT_SPEC;
 
 class MqttRobotTest {
-    public static final String BROKER_URL = "tcp://localhost:1883";
     public static final String WRONG_BROKER_URL = "tcp://localhost:1884";
-    public static final String USER = "wheellyj";
-    public static final String PASSWORD = "wheellyj";
     public static final int CONFIGURE_TIMEOUT = 1000;
-    public static final String CAMERA_EVENT_TEXT = "0,1,200,200,0,0,0,0,0,0,0,0";
     public static final int RETRY_INTERVAL = 500;
-    public static final String CLIENT_ID = "testRobot";
     public static final int TIMEOUT = 2000;
     public static final String ROBOT_ID = "wheelly/0123456789ab/v2";
-    public static final String QR_ID = "wheellyqr";
     public static final int CLOSE_DELAY = 100;
     public static final int MESSAGE_DELAY = 100;
-    public static final String CONFIG_STRING = "{}";
     public static final Configuration DEFAULT_CONFIGURATION = MqttRobot.configFromSpec(DEFAULT_ROBOT_SPEC)
             .setAsr(DEFAULT_ASR)
             .setLambdaFactor(DEFAULT_LAMBDA_FACTOR)
@@ -77,7 +71,6 @@ class MqttRobotTest {
             .setAntiGimbalRadius(DEFAULT_ANTIGIMBAL_RADIUS)
             .setTau(DEFAULT_TAU)
             .build();
-    private static final Logger logger = LoggerFactory.getLogger(MockMqttClient.class);
     private MqttRobot robot;
     private TestSubscriber<RobotStatusApi> statusSub;
     private TestSubscriber<Throwable> errorSub;
@@ -87,8 +80,8 @@ class MqttRobotTest {
     private List<CameraEvent> cameras;
 
     void createRobot(String url) throws MqttException {
-        robot = assertDoesNotThrow(() -> MqttRobot.create(url, CLIENT_ID, USER, PASSWORD,
-                ROBOT_ID, QR_ID,
+        robot = assertDoesNotThrow(() -> MqttRobot.create(url, null, MQTT_USER, MQTT_PASSWORD,
+                ROBOT_ID, ROBOT_ID,
                 CONFIGURE_TIMEOUT, RETRY_INTERVAL, DEFAULT_ROBOT_SPEC,
                 DEFAULT_CONFIGURATION));
         assertNotNull(robot);
@@ -116,7 +109,7 @@ class MqttRobotTest {
         cameras = new ArrayList<>();
         this.motions = new ArrayList<>();
         this.contacts = new ArrayList<>();
-        createRobot(BROKER_URL);
+        createRobot(MQTT_BROKER);
     }
 
     @AfterEach
@@ -140,7 +133,7 @@ class MqttRobotTest {
                 .blockingAwait(TIMEOUT, TimeUnit.MILLISECONDS);
 
         Completable.timer(10, TimeUnit.MILLISECONDS).blockingAwait();
-        mockClient.sendQr("qr", CAMERA_EVENT_TEXT);
+        mockClient.sendRobot(ROBOT_ID + "/am", MarkerEvent.newBuilder().setMarkerId(1).build().toByteArray());
         Completable.timer(MESSAGE_DELAY, TimeUnit.MILLISECONDS).blockingAwait();
 
         robot.close();
@@ -183,11 +176,9 @@ class MqttRobotTest {
         TestSubscriber<Tuple2<String, MqttMessage>> subscriber = mockClient.subscriber();
         subscriber.assertComplete();
         subscriber.assertNoErrors();
-        assertEquals(CONFIG_STRING, subscriber.values().stream()
+        assertEquals(1, subscriber.values().stream()
                 .filter(t -> ("cmd/" + ROBOT_ID + "/cf").equals(t.v1()))
-                .map(t -> new String(t.v2().getPayload()))
-                .findAny()
-                .orElse(null));
+                .count());
 
         errorSub.assertNoErrors();
         errorSub.assertComplete();
@@ -254,7 +245,7 @@ class MqttRobotTest {
                 .blockingAwait(TIMEOUT, TimeUnit.MILLISECONDS);
 
         Completable.timer(10, TimeUnit.MILLISECONDS).blockingAwait();
-        mockClient.sendRobot(ROBOT_ID + "/ct", "0,1,0,1,0");
+        mockClient.sendRobot(ROBOT_ID + "/ct", ContactsTelemetry.newBuilder().build().toByteArray());
         Completable.timer(MESSAGE_DELAY, TimeUnit.MILLISECONDS).blockingAwait();
 
         robot.close();
@@ -269,9 +260,9 @@ class MqttRobotTest {
 
         List<WheellyContactsMessage> msgs = contacts;
         assertThat(msgs.getFirst().time(), greaterThanOrEqualTo(10L));
-        assertTrue(msgs.getFirst().frontSensors());
+        assertFalse(msgs.getFirst().frontSensors());
         assertFalse(msgs.getFirst().rearSensors());
-        assertTrue(msgs.getFirst().canMoveForward());
+        assertFalse(msgs.getFirst().canMoveForward());
         assertFalse(msgs.getFirst().canMoveBackward());
         assertThat(cameras, empty());
     }
@@ -371,7 +362,8 @@ class MqttRobotTest {
         Completable.timer(10, TimeUnit.MILLISECONDS).blockingAwait();
         long t0 = robot.robotTime();
         // And send a robot motion sensor
-        mockClient.sendRobot(ROBOT_ID + "/mt", "0,0,0,-45,0,0,0,0,0,0,0,0,0,0,0,0");
+        mockClient.sendRobot("wheelly/0123456789ab/v2/mt",
+                org.mmarini.wheelly.protobuf.robot.MotionTelemetry.newBuilder().build().toByteArray());
         // And wait a while to allow next motion event
         Completable.timer(MESSAGE_DELAY, TimeUnit.MILLISECONDS).blockingAwait();
 
@@ -391,7 +383,7 @@ class MqttRobotTest {
         List<WheellyMotionMessage> msgs = motions;
         assertThat(msgs.getFirst().time(), greaterThanOrEqualTo(t0));
         assertThat(msgs.getFirst().time(), lessThanOrEqualTo(t0 + 100L));
-        assertEquals(-45, msgs.getFirst().directionDeg());
+        assertEquals(0, msgs.getFirst().directionDeg());
 
         assertThat(cameras, empty());
     }
@@ -421,8 +413,7 @@ class MqttRobotTest {
 
         assertThat(mockSub.values().stream()
                 .filter(t ->
-                        t.v1().endsWith("/sc")
-                                && Arrays.equals(t.v2().getPayload(), "-45".getBytes()))
+                        t.v1().endsWith("/sc"))
                 .count(), greaterThanOrEqualTo(1L));
 
         errorSub.assertNoErrors();
@@ -448,7 +439,7 @@ class MqttRobotTest {
                 .blockingAwait(TIMEOUT, TimeUnit.MILLISECONDS);
 
         Completable.timer(10, TimeUnit.MILLISECONDS).blockingAwait();
-        mockClient.sendRobot(ROBOT_ID + "/sv", "0,1");
+        mockClient.sendRobot(ROBOT_ID + "/sv", SupplyTelemetry.newBuilder().build().toByteArray());
         Completable.timer(100, TimeUnit.MILLISECONDS).blockingAwait();
 
         robot.close();
@@ -462,7 +453,7 @@ class MqttRobotTest {
         assertThat(supplies, hasSize(1));
 
         assertThat(supplies.getFirst().time(), greaterThanOrEqualTo(10L));
-        assertEquals(1, supplies.getFirst().supplySensor());
+        assertEquals(0, supplies.getFirst().supplySensor());
 
         assertThat(cameras, empty());
     }

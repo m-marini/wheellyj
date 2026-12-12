@@ -1,0 +1,63 @@
+---
+######################################
+######################################
+$schema: https://mmarini.org/wheelly/agent-behaviour-fsm-schema-0.1
+class: org.mmarini.wheelly.agents.fsm.BehaviourFSMAgent
+flow:
+  entry: scan
+  states:
+    scan:
+      $id: https://mmarini.org/wheelly/fsm-state-scan-schema-0.1
+      class: org.mmarini.wheelly.agents.fsm.Scan
+      timeout: 600000
+      transitions:
+        completed:
+          to: searchMarker
+        timeout:
+          to: scan
+        ".*Blocked":
+          to: disengage
+    searchMarker:
+      $id: https://mmarini.org/wheelly/fsm-state-search-marker-schema-0.1
+      class: org.mmarini.wheelly.agents.fsm.SearchMarker
+      timeout: 600000
+      transitions:
+        completed:
+          to: faceMarker
+        notFound:
+          to: exploreUnknown
+        timeout:
+          to: scan
+        ".*Blocked":
+          to: disengage
+    faceMarker:
+      $id: https://mmarini.org/wheelly/fsm-state-face-marker-schema-0.1
+      class: org.mmarini.wheelly.agents.fsm.FaceMarker
+      timeout: 600000
+      transitions:
+        timeout:
+          to: scan
+        notFound:
+          to: scan
+        ".*Blocked":
+          to: disengage
+    exploreUnknown:
+      $id: https://mmarini.org/wheelly/fsm-state-explore-unknown-schema-0.1
+      class: org.mmarini.wheelly.agents.fsm.ExploreUnknown
+      timeout: 600000
+      transitions:
+        completed:
+          to: scan
+        timeout:
+          to: scan
+        notFound:
+          to: scan
+        ".*Blocked":
+          to: disengage
+    disengage:
+      $id: https://mmarini.org/wheelly/fsm-state-disengage-schema-0.1
+      class: org.mmarini.wheelly.agents.fsm.Disengage
+      timeout: 600000
+      transitions:
+        .*:
+          to: scan

@@ -29,6 +29,7 @@
 package org.mmarini.wheelly.behaviours.fsm;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.mmarini.wheelly.behaviours.BehaviourConfig;
 import org.mmarini.wheelly.utils.Angle;
 import org.mmarini.yaml.Locator;
 
@@ -64,7 +65,8 @@ public record MacroActionConfig(long commitmentDuration, long maxSearchTime, int
                                 double safeDistance, double growthDistance, double markerStopDistance,
                                 Angle scanAngleInterval,
                                 Angle turnScanAngle,
-                                Angle microAngle, double nearestTargetProb, double freeProb) {
+                                Angle microAngle, double nearestTargetProb,
+                                double freeProb) implements BehaviourConfig {
 
     /**
      * The JSON property identifier for the default action commitment duration.

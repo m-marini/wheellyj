@@ -71,9 +71,9 @@ public record TrainingKpis(Map<String, INDArray> predictions, INDArray deltas,
      * @param policy a 2D {@link INDArray} of shape {@code [batchSize, numActions]}
      *               representing action probability distributions
      * @return a 2D {@link INDArray} of shape {@code [batchSize, 3]} containing
-     *         the stacked policy KPIs
+     * the stacked policy KPIs
      */
-    private static INDArray computePolicyKpis(INDArray policy) {
+    public static INDArray computePolicyKpis(INDArray policy) {
         try (INDArray size = Nd4j.ones(policy.size(0), 1).mul(policy.size(1))) {
             try (INDArray max = policy.max(true, 1)) {
                 // Computes the normalised entropy

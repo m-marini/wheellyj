@@ -44,18 +44,14 @@ import static org.mmarini.wheelly.behaviours.MoveActionId.CONTINUE_MOVE_ACTION;
 
 public class MockFSMContext implements FSMContext {
 
-    public static final int PATH_TIME = 10;
-
     public static EnvFSMContextBuilder builder() {
         return new EnvFSMContextBuilder(new ArrayList<>());
     }
 
     private final WorldModel model;
-    private final List<Point2D> path;
 
-    public MockFSMContext(WorldModel model, List<Point2D> path) {
+    public MockFSMContext(WorldModel model) {
         this.model = requireNonNull(model);
-        this.path = path;
     }
 
     @Override
@@ -68,7 +64,7 @@ public class MockFSMContext implements FSMContext {
         private final List<MockFSMContext> contexts;
         private MacroAction agentAction;
         private List<Point2D> path;
-        private WorldModelBuilder builder;
+        private WorldModelBuilder<?> builder;
 
         protected EnvFSMContextBuilder(List<MockFSMContext> contexts) {
             this.contexts = requireNonNull(contexts);
@@ -96,23 +92,23 @@ public class MockFSMContext implements FSMContext {
         }
 
         public EnvFSMContextBuilder add() {
-            contexts.add(new MockFSMContext(builder.build(), path));
+            contexts.add(new MockFSMContext(builder.buildWorldModel()));
             return this;
         }
 
-        public EnvFSMContextBuilder add(WorldModelBuilder builder) {
+        public EnvFSMContextBuilder add(WorldModelBuilder<?> builder) {
             return world(builder).add();
         }
 
-        public EnvFSMContextBuilder add(MacroAction action, WorldModelBuilder builder) {
+        public EnvFSMContextBuilder add(MacroAction action, WorldModelBuilder<?> builder) {
             return action(action).world(builder).add();
         }
 
-        public EnvFSMContextBuilder add(MoveActionId moveId, HeadActionId headId, WorldModelBuilder builder) {
+        public EnvFSMContextBuilder add(MoveActionId moveId, HeadActionId headId, WorldModelBuilder<?> builder) {
             return action(moveId, headId).world(builder).add();
         }
 
-        public EnvFSMContextBuilder add(MoveActionId moveId, HeadActionId headId, List<Point2D> path, WorldModelBuilder builder) {
+        public EnvFSMContextBuilder add(MoveActionId moveId, HeadActionId headId, List<Point2D> path, WorldModelBuilder<?> builder) {
             return action(moveId, headId).path(path).world(builder).add();
         }
 
@@ -129,7 +125,7 @@ public class MockFSMContext implements FSMContext {
             return this;
         }
 
-        public EnvFSMContextBuilder world(WorldModelBuilder builder) {
+        public EnvFSMContextBuilder world(WorldModelBuilder<?> builder) {
             this.builder = requireNonNull(builder);
             return this;
         }

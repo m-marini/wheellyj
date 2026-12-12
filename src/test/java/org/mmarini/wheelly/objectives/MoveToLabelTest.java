@@ -53,13 +53,15 @@ class MoveToLabelTest {
     public static final int NUM_RANDOM_TEST_CASES = 100;
 
     static BehaviourState createState(Point2D robotLocation, int robotDeg, Point2D marker) {
-        return new MacroActionsState(new WorldModelBuilder()
+        return new MacroActionsState(new WorldModelBuilder<>()
                 .robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .addMarker(MARKER0, marker)
-                .build(),
+                .buildWorldModel(),
                 MoveActionId.HALT_ACTION,
-                HeadActionId.LOOK_STRAIGHT_ACTION);
+                true, true, HeadActionId.LOOK_STRAIGHT_ACTION,
+                true, true,
+                () -> 0);
     }
 
     public static Stream<Arguments> dataReward() {

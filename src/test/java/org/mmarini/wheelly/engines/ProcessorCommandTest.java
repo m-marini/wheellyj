@@ -61,7 +61,7 @@ class ProcessorCommandTest {
 
     @BeforeEach
     void setUp() {
-        ctx = new MockProcessorContext(new WorldModelBuilder().build());
+        ctx = new MockProcessorContext(new WorldModelBuilder<>().buildWorldModel());
         ctx.push(1).push(2);
         assertThat(ctx.pop(), equalTo(2));
         assertThat(ctx.pop(), equalTo(1));

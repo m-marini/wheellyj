@@ -93,6 +93,7 @@ public class MacroActionsBehaviour implements BehaviourApi, FSMContext {
 
     private final MotionMacroActionState motionState;
     private final HeadMacroActionState headState;
+    private final MacroActionConfig config;
     private WorldModel currentWorldModel;
     private DecisionMaker<BehaviourState, BehaviourAction> decisionMaker;
     private Consumer<Tuple2<BehaviourState, BehaviourAction>> onDecision;
@@ -104,7 +105,7 @@ public class MacroActionsBehaviour implements BehaviourApi, FSMContext {
      * @param random the random generator
      */
     public MacroActionsBehaviour(MacroActionConfig config, Random random) {
-        requireNonNull(config);
+        this.config = requireNonNull(config);
         this.motionState = new MotionMacroActionState(config, requireNonNull(random));
         this.headState = new HeadMacroActionState(config);
         logger.atDebug().log("Created");
@@ -135,10 +136,14 @@ public class MacroActionsBehaviour implements BehaviourApi, FSMContext {
                 || motionState.expired()
                 || motionState.completed()) {
             // Generates a new macro action from inference engine
-            logger.atDebug().log("Deciding by NN ...");
-            MacroActionsState state1 = new MacroActionsState(state, motionState.currentAction(), headState.currentAction());
+            logger.atDebug().log("Deciding by agent ...");
+            MacroActionsState state1 = new MacroActionsState(state,
+                    motionState.currentAction(), motionState.completed(), motionState.expired(), headState.currentAction(),
+                    headState.completed(),
+                    headState.expired(),
+                    config);
             BehaviourAction nextAction = decisionMaker.decide(state1);
-            logger.atDebug().log("Decided NN");
+            logger.atDebug().log("Decided agent");
             headState.init(this, nextAction.headActionId());
             motionState.init(this, nextAction.moveActionId());
             if (onDecision != null) {

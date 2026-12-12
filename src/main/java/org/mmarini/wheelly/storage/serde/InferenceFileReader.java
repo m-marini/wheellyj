@@ -76,6 +76,10 @@ public class InferenceFileReader implements InferenceReader {
      * Default voltage decoding function returning a nominal 12.0 V supply.
      */
     public static final IntToDoubleFunction DEFAULT_DECODE_VOLTAGE = x -> 12d;
+    public static final int MOVE_ACTION_COMPLETED_MASK = 1;
+    public static final int HEAD_ACTION_COMPLETED_MASK = 2;
+    public static final int MOVE_ACTION_EXPIRED_MASK = 4;
+    public static final int HEAD_ACTION_EXPIRED_MASK = 8;
 
     /**
      * Converts a Protocol Buffers {@link GridTopology} message into the domain
@@ -211,7 +215,7 @@ public class InferenceFileReader implements InferenceReader {
                 camera.getTimestamp(),
                 camera.getMarkerId(),
                 camera.getWidth(),
-                camera.getHeight(), 1,
+                camera.getHeight(), MOVE_ACTION_COMPLETED_MASK,
                 fromProto(camera.getCoordsList()));
     }
 
@@ -243,7 +247,7 @@ public class InferenceFileReader implements InferenceReader {
      */
     public static WheellyContactsMessage fromProtoBuf(ContactsTelemetry contacts) {
         return new WheellyContactsMessage(contacts.getTimestamp(),
-                (contacts.getSensors() & 1) != 0,
+                (contacts.getSensors() & MOVE_ACTION_COMPLETED_MASK) != 0,
                 (contacts.getSensors() & 2) != 0,
                 (contacts.getSensors() & 4) != 0,
                 (contacts.getSensors() & 8) != 0);
@@ -405,7 +409,22 @@ public class InferenceFileReader implements InferenceReader {
     private org.mmarini.wheelly.behaviours.BehaviourState fromProtoBuf(BehaviourState state) {
         return new MacroActionsState(fromProto(state.getWorldModel()),
                 MoveActionId.values()[state.getMoveActionId()],
-                HeadActionId.values()[state.getHeadActionId()]);
+                (state.getStateFlags() & MOVE_ACTION_COMPLETED_MASK) != 0, (state.getStateFlags() & MOVE_ACTION_EXPIRED_MASK) != 0, HeadActionId.values()[state.getHeadActionId()],
+                (state.getStateFlags() & HEAD_ACTION_COMPLETED_MASK) != 0,
+                (state.getStateFlags() & HEAD_ACTION_EXPIRED_MASK) != 0,
+                fromProtoBuf(state.getConfig())
+        );
+    }
+
+    /**
+     * Converts a Protocol Buffers {@link BehaviourConfig} message into a domain
+     * {@link org.mmarini.wheelly.behaviours.BehaviourConfig}.
+     *
+     * @param config the Protocol Buffers behaviour configuration message
+     * @return the corresponding domain behaviour configuration instance
+     */
+    private org.mmarini.wheelly.behaviours.BehaviourConfig fromProtoBuf(BehaviourConfig config) {
+        return config::getMarkerStopDistance;
     }
 
     /**

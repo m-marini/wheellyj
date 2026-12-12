@@ -319,7 +319,7 @@ class AvoidingStateTest {
         // And a next status with clear front sensor and robot at safe distance
         // and timeout elapsed
         ProcessorContextApi context1 = builder0
-                .simulationTime(TIMEOUT + 1)
+                .time(TIMEOUT + 1)
                 .robotLocation(result.command().motionStatus().target())
                 .frontSensor(true)
                 .rearSensor(true)

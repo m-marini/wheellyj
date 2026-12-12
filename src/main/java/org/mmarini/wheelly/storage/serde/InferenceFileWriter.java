@@ -47,6 +47,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import static java.util.Objects.requireNonNull;
+import static org.mmarini.wheelly.storage.serde.InferenceFileReader.*;
 
 /**
  * Serialises and writes AI inference and training records to a binary
@@ -201,10 +202,30 @@ public class InferenceFileWriter implements InferenceWriter {
      * @return the corresponding protobuf {@link BehaviourState} message
      */
     private static BehaviourState toProtoBuf(org.mmarini.wheelly.behaviours.BehaviourState state) {
+        int stateFlags = (state.headActionCompleted() ? HEAD_ACTION_COMPLETED_MASK : 0)
+                | (state.headActionExpired() ? HEAD_ACTION_EXPIRED_MASK : 0)
+                | (state.moveActionCompleted() ? MOVE_ACTION_COMPLETED_MASK : 0)
+                | (state.moveActionExpired() ? MOVE_ACTION_EXPIRED_MASK : 0);
         return BehaviourState.newBuilder()
                 .setWorldModel(toProtoBuf(state.worldModel()))
                 .setHeadActionId(state.headActionId().ordinal())
                 .setMoveActionId(state.moveActionId().ordinal())
+                .setStateFlags(stateFlags)
+                .setConfig(toProtoBuf(state.config()))
+                .build();
+    }
+
+
+    /**
+     * Converts a domain {@link org.mmarini.wheelly.behaviours.BehaviourConfig} into its
+     * Protocol Buffers {@link BehaviourConfig} representation.
+     *
+     * @param config the domain behaviour configuration instance
+     * @return the corresponding Protocol Buffers {@link BehaviourConfig} message
+     */
+    private static BehaviourConfig toProtoBuf(org.mmarini.wheelly.behaviours.BehaviourConfig config) {
+        return BehaviourConfig.newBuilder()
+                .setMarkerStopDistance((float) config.markerStopDistance())
                 .build();
     }
 

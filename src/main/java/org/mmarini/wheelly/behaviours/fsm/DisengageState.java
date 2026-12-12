@@ -74,7 +74,7 @@ public class DisengageState extends AbstractCompletableState<MotionStatus> {
      * Creates a new instance of {@code DisengageState} with the specified commitment time
      * and safety distance.
      *
-     * @param safeDistance   the safe clearance distance to guarantee (in metres)
+     * @param safeDistance the safe clearance distance to guarantee (in metres)
      */
     public DisengageState(double safeDistance) {
         super();
@@ -139,7 +139,7 @@ public class DisengageState extends AbstractCompletableState<MotionStatus> {
             this.command = computeCommandToSafetyTarget(robotStatus, true);
         } else if (command == null) {
             // No previuos contacts
-            return complete(context, MotionStatus.halt());
+            this.command = complete(context, MotionStatus.halt());
         } else if (HALT.equals(command.status())) {
             // Robot blocked
             this.command = MotionStatus.halt();
@@ -150,7 +150,7 @@ public class DisengageState extends AbstractCompletableState<MotionStatus> {
             if (distance <= targetRange) {
                 // disengaged at safe distance
                 // Action completed
-                return complete(context, MotionStatus.halt());
+                this.command = complete(context, MotionStatus.halt());
             }
         }
         prevStatus = robotStatus;

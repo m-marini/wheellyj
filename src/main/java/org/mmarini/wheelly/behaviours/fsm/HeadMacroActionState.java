@@ -131,6 +131,7 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
                 .onCompletion(this::complete);
         this.currentAction = LOOK_STRAIGHT_ACTION;
         this.expired = true;
+        this.currentState = scanState;
         logger.atDebug().log("Constructing HeadMacroActionState");
     }
 
@@ -159,18 +160,25 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
      * @param headActionId the specific macro-action requested for execution
      */
     public void init(FSMContext context, HeadActionId headActionId) {
-        if (!(currentState == null || expired)) {
+        // Accept if current state is not initialised or is expired or is completed
+        if (!(currentState == null || expired || completed())) {
             return;
         }
+        // Reset expiration
         if (CONTINUE_HEAD_ACTION.equals(headActionId)) {
+            // Ignore if action is continue current action
             if (currentState == null) {
-                super.init(context);
+                expired = false;
                 initTime = context.worldModel().robotStatus().robotTime();
+                // initialise look at stright if never initialised
+                super.init(context);
                 initLookAtStraightState(context);
                 expired = false;
             }
             return;
         }
+        // Init for required action
+        super.init(context);
         expired = false;
         initTime = context.worldModel().robotStatus().robotTime();
         switch (headActionId) {
