@@ -59,7 +59,6 @@ import static org.mmarini.wheelly.utils.Utils.MM;
 class HeadMacroActionsStateTest {
     public static final int SEED = 1234;
     public static final int NUM_RANDOM_TEST_CASES = 30;
-    public static final String MARKER_A = "A";
     private static final Angle DEG45 = Angle.fromDeg(45);
 
     static Stream<Arguments> dataLookAtTarget() {
@@ -80,13 +79,13 @@ class HeadMacroActionsStateTest {
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
-    WorldModelBuilder builder;
+    WorldModelBuilder<?> builder;
     HeadMacroActionState state;
     List<FSMContext> onCompletions;
 
     @BeforeEach
     void setUp() {
-        this.builder = new WorldModelBuilder();
+        this.builder = new WorldModelBuilder<>();
         this.onCompletions = new ArrayList<>();
         this.state = new HeadMacroActionState(DEFAULT_MACRO_ACTION_CONFIG)
                 .onCompletion((ctx, def) -> {
@@ -228,7 +227,7 @@ class HeadMacroActionsStateTest {
         // And command should scan the expected direction
         assertEquals(HeadStatus.lookStraight(), cmd);
         // And no expired
-        assertFalse(state.expired());
+        assertTrue(state.expired());
         // And state not completed
         assertFalse(state.completed());
         assertThat(onCompletions, empty());

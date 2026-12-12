@@ -38,7 +38,6 @@ import org.nd4j.linalg.ops.transforms.Transforms;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.stream.DoubleStream;
 
 import static java.lang.Math.log;
 import static java.lang.Math.log10;
@@ -46,6 +45,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.closeTo;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.mmarini.wheelly.TestFunctions.matrixCloseTo;
+import static org.mmarini.wheelly.rlagents.TrainingKpis.computePolicyKpis;
 
 class ReportsTest {
 
@@ -60,7 +60,12 @@ class ReportsTest {
     public static final int NUM_ACTIONS = 3;
     public static final double EPSILON = 1e-3;
 
-    private double entropyFromPrefs(double... prefs) {
+    private double relativeEntropy(double... prefs) {
+        try (INDArray policy = Nd4j.create(prefs)) {
+            policy.divi(policy.sum());
+            return policy.entropyNumber().doubleValue() / log(prefs.length);
+        }
+        /*
         double entropy = 0;
         double sum = DoubleStream.of(prefs).sum();
         for (double pre : prefs) {
@@ -68,6 +73,8 @@ class ReportsTest {
             entropy -= p * log(p);
         }
         return entropy;
+
+ */
     }
 
     @BeforeEach
@@ -81,7 +88,9 @@ class ReportsTest {
             try (INDArray preferences = Nd4j.arange(1, (NUM_RECORDS * NUM_ACTIONS) + 1).reshape(NUM_RECORDS, NUM_ACTIONS)) {
                 try (INDArray sum = preferences.sum(true, 1)) {
                     INDArray policy = preferences.divi(sum);
-                    file.write(policy);
+                    try (INDArray kpis = computePolicyKpis(policy)) {
+                        file.write(kpis);
+                    }
                 }
             }
         }
@@ -194,9 +203,9 @@ class ReportsTest {
         assertThat(result[0].getDouble(0, 3), closeTo(log10(3d / 6d), EPSILON));
 
         // And min entropy should be ...
-        assertThat(result[0].getDouble(0, 6), closeTo(entropyFromPrefs(1, 2, 3), EPSILON));
+        assertThat(result[0].getDouble(0, 6), closeTo(relativeEntropy(1, 2, 3), EPSILON));
         // And max ratio should be ...
-        assertThat(result[0].getDouble(0, 7), closeTo(entropyFromPrefs(16, 17, 18), EPSILON));
+        assertThat(result[0].getDouble(0, 7), closeTo(relativeEntropy(16, 17, 18), EPSILON));
 
         // And next sample index should be ...
         assertThat(result[0].getDouble(1, 0), closeTo(12, EPSILON));
@@ -208,9 +217,9 @@ class ReportsTest {
         assertThat(result[0].getDouble(1, 3), closeTo(log10(21 / 60d), EPSILON));
 
         // And min ratio should be ...
-        assertThat(result[0].getDouble(1, 6), closeTo(entropyFromPrefs(19, 20, 21), EPSILON));
+        assertThat(result[0].getDouble(1, 6), closeTo(relativeEntropy(19, 20, 21), EPSILON));
         // And max ratio should be ...
-        assertThat(result[0].getDouble(1, 7), closeTo(entropyFromPrefs(34, 35, 36), EPSILON));
+        assertThat(result[0].getDouble(1, 7), closeTo(relativeEntropy(34, 35, 36), EPSILON));
 
         assertThat(result[0].getDouble(2, 0), closeTo(19, EPSILON));
         assertThat(result[0].getDouble(2, 1), closeTo(log10(39d / 114d * 42 / 123d * 45 / 132d * 48 / 141d * 51 / 150d * 54 / 159d * 57 / 168d) / 7, EPSILON));
@@ -218,9 +227,9 @@ class ReportsTest {
         assertThat(result[0].getDouble(2, 3), closeTo(log10(39 / 114d), EPSILON));
 
         // And min ratio should be ...
-        assertThat(result[0].getDouble(2, 6), closeTo(entropyFromPrefs(37, 38, 39), EPSILON));
+        assertThat(result[0].getDouble(2, 6), closeTo(relativeEntropy(37, 38, 39), EPSILON));
         // And max ratio should be ...
-        assertThat(result[0].getDouble(2, 7), closeTo(entropyFromPrefs(55, 56, 57), EPSILON));
+        assertThat(result[0].getDouble(2, 7), closeTo(relativeEntropy(55, 56, 57), EPSILON));
     }
 
     @Test

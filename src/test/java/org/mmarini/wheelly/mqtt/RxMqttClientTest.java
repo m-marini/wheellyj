@@ -39,20 +39,18 @@ import org.slf4j.LoggerFactory;
 
 import java.util.concurrent.TimeUnit;
 
+import static org.mmarini.wheelly.mqtt.MqttTest.*;
+
 class RxMqttClientTest {
-    public static final String MQTT_BROKER = "tcp://192.168.1.253:1883";
     public static final String MQTT_TOPIC = "test/#";
     public static final String MQTT_TOPIC_A = "test/A";
     public static final String MQTT_TOPIC_B = "test/B";
-    public static final String MQTT_USER = "wheellyj";
-    public static final String MQTT_PASSWORD = "wheellyj";
     public static final String MQTT_MESSAGE = "Hi from the Java application";
-    public static final String MQTT_CLIENT = "testMqtt";
     private static final Logger logger = LoggerFactory.getLogger(RxMqttClientTest.class);
 
     @Test
     void testCompletion() throws MqttException {
-        RxMqttClient client = RxMqttClient.create(MQTT_BROKER, MQTT_CLIENT, MQTT_USER, MQTT_PASSWORD);
+        RxMqttClient client = RxMqttClient.create(MQTT_BROKER, null, MQTT_USER, MQTT_PASSWORD);
 
         logger.atInfo().log("Subscribing ...");
         TestSubscriber<Tuple2<String, MqttMessage>> sub = new TestSubscriber<>();

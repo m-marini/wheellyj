@@ -1,0 +1,55 @@
+---
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://mmarini.org/wheelly/agent-behaviour-fsm-schema-0.1
+title: State machine agent
+description: State Agent Schema
+type: object
+properties:
+  $schema:
+    type: string
+    const: https://mmarini.org/wheelly/agent-behaviour-fsm-schema-0.1
+  class:
+    type: string
+    const: org.mmarini.wheelly.agents.fsm.BehaviourFSMAgent
+  flow:
+    $ref: "#/$defs/StateFlow"
+required:
+  - $schema
+  - class
+  - flow
+$defs:
+  StateNode:
+    type: object
+    properties:
+      class:
+        type: string
+      $id:
+        type: string
+    required:
+      - class
+      - $id
+  StateNodes:
+    type: object
+    additionalProperties:
+      $ref: "#/$defs/StateNode"
+  Transitions:
+    type: object
+    additionalProperties:
+      type: object
+      properties:
+        to:
+          type: string
+          minLength: 1
+      required:
+        - to
+  StateFlow:
+    type: object
+    properties:
+      states:
+        $ref: "#/$defs/StateNodes"
+      entry:
+        type: string
+        minLength: 1
+    required:
+      - states
+      - entry

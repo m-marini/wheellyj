@@ -40,15 +40,13 @@ import java.awt.event.WindowEvent;
 import java.util.concurrent.TimeUnit;
 
 import static org.mmarini.wheelly.mqtt.MqttRobotTest.DEFAULT_CONFIGURATION;
+import static org.mmarini.wheelly.mqtt.MqttTest.*;
 import static org.mmarini.wheelly.robots.RobotSpec.DEFAULT_ROBOT_SPEC;
 
 public class TestApp {
-    public static final String BROKER_URL = "tcp://localhost:1883";
-    public static final String USER_NAME = "wheellyj";
-    public static final String PASSWORD = "wheellyj";
     private static final Logger logger = LoggerFactory.getLogger(TestApp.class);
 
-    static void main(String[] args) {
+    public static void main(String[] args) {
         new TestApp().run();
     }
 
@@ -58,7 +56,7 @@ public class TestApp {
     public TestApp() {
         this.frame = new JFrame("Test");
         try {
-            this.robot = MqttRobot.create(BROKER_URL, null, USER_NAME, PASSWORD,
+            this.robot = MqttRobot.create(MQTT_BROKER, null, MQTT_USER, MQTT_PASSWORD,
                     "wheelly", "wheellyqr",
                     5000, 3000, DEFAULT_ROBOT_SPEC,
                     DEFAULT_CONFIGURATION);

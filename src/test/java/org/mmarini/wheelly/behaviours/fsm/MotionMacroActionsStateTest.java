@@ -45,7 +45,7 @@ import java.util.Random;
 import java.util.stream.Stream;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.wheelly.behaviours.MoveActionId.CONTINUE_MOVE_ACTION;
 import static org.mmarini.wheelly.behaviours.MoveActionId.HALT_ACTION;
@@ -64,13 +64,13 @@ class MotionMacroActionsStateTest {
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
-    WorldModelBuilder builder;
+    WorldModelBuilder<?> builder;
     MotionMacroActionState state;
     List<FSMContext> onCompletions;
 
     @BeforeEach
     void setUp() {
-        this.builder = new WorldModelBuilder();
+        this.builder = new WorldModelBuilder<>();
         this.onCompletions = new ArrayList<>();
         this.state = new MotionMacroActionState(DEFAULT_MACRO_ACTION_CONFIG, new Random(SEED))
                 .onCompletion((ctx, def) -> {
@@ -88,7 +88,9 @@ class MotionMacroActionsStateTest {
         // Given robot location and direction
         Point2D.Double robotLocation = new Point2D.Double(x, y);
         builder.robotLocation(robotLocation)
-                .robotDir(robotDeg);
+                .robotDir(robotDeg)
+                .moving(true)
+                .robotSpeed(10,10);
 
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - 1st init
@@ -187,6 +189,7 @@ class MotionMacroActionsStateTest {
         // Given robot location and direction
         Point2D.Double robotLocation = new Point2D.Double(x, y);
         builder.robotLocation(robotLocation)
+                .moving(true)
                 .robotDir(robotDeg);
 
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
@@ -194,7 +197,7 @@ class MotionMacroActionsStateTest {
                 .add(builder)
                 // 1 - 1st tick
                 .add(builder)
-                // 2 - ar commit
+                // 2 - at commit
                 .add(builder.addTime(DEFAULT_COMMITMENT_DURATION))
                 // 3 - 2nd init
                 .add(builder)
@@ -215,7 +218,7 @@ class MotionMacroActionsStateTest {
         // And command should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And no expired
-        assertFalse(state.expired());
+        assertTrue(state.expired());
         // And state not completed
         assertFalse(state.completed());
         assertThat(onCompletions, empty());
@@ -233,7 +236,7 @@ class MotionMacroActionsStateTest {
         assertFalse(state.completed());
         assertThat(onCompletions, empty());
 
-        // When 3 - 2nd init
+        // When 3 - 2nd init (ignored)
         ctx = iter.next();
         state.init(ctx, CONTINUE_MOVE_ACTION);
         // Then action should be look straight

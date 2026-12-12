@@ -81,12 +81,12 @@ class MappingStateTest {
     }
 
     static ProcessorContextBuilder nextBuilder(ProcessorContextBuilder builder, RobotCommand commands) {
-        builder = builder.addSimulationTime(DELTA_TIME)
+        builder = builder.addTime(DELTA_TIME)
                 .headAngle(commands.headStatus().direction().toIntDeg())
                 .updateLidarTime();
         MotionStatus motionStatus = commands.motionStatus();
         if (ROTATE.equals(motionStatus.status())) {
-            builder = builder.robotDirection(motionStatus.targetDir().toIntDeg());
+            builder = builder.robotDir(motionStatus.targetDir().toIntDeg());
         }
         return builder;
     }
@@ -546,7 +546,7 @@ class MappingStateTest {
         int halfWayDir = Angle.fromDeg(robotDeg - (double) DEFAULT_TURN_ANGLE / 2).toIntDeg();
         //status = status.setDirection(halfWayDir);
         builder = nextBuilder(builder, result.command())
-                .robotDirection(halfWayDir);
+                .robotDir(halfWayDir);
         result = state.step(builder.build());
 
         // Then transition should be none

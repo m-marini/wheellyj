@@ -53,14 +53,15 @@ class LabelTest {
 
     static BehaviourState createState(int robotDeg, int headDeg, double leftPps, double rightPps, int obstacleDir, double distance) {
         Point2D marker = Angle.fromDeg(obstacleDir).at(new Point2D.Double(0, 0), distance);
-        return new MacroActionsState(new WorldModelBuilder()
+        return new MacroActionsState(new WorldModelBuilder<>()
                 .robotDir(robotDeg)
                 .headAngle(headDeg)
                 .robotSpeed(leftPps, rightPps)
                 .addMarker(MARKER0, marker)
-                .build(),
+                .buildWorldModel(),
                 MoveActionId.HALT_ACTION,
-                HeadActionId.LOOK_STRAIGHT_ACTION);
+                true, true, HeadActionId.LOOK_STRAIGHT_ACTION, true, true
+                , () -> 0);
     }
 
     @ParameterizedTest(

@@ -69,13 +69,13 @@ class MotionMacroActionsStatePathTest {
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
-    WorldModelBuilder builder;
+    WorldModelBuilder<?> builder;
     MotionMacroActionState state;
     List<FSMContext> onCompletions;
 
     @BeforeEach
     void setUp() {
-        this.builder = new WorldModelBuilder()
+        this.builder = new WorldModelBuilder<>()
                 .gridMapSize(11);
         this.onCompletions = new ArrayList<>();
         this.state = new MotionMacroActionState(DEFAULT_MACRO_ACTION_CONFIG, new Random(SEED))
@@ -130,7 +130,7 @@ class MotionMacroActionsStatePathTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(MICRO_BACKWARD_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -141,7 +141,7 @@ class MotionMacroActionsStatePathTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(MICRO_BACKWARD_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -194,7 +194,7 @@ class MotionMacroActionsStatePathTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(MICRO_FORWARD_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -205,7 +205,7 @@ class MotionMacroActionsStatePathTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(MICRO_FORWARD_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -259,7 +259,7 @@ class MotionMacroActionsStatePathTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(MICRO_FORWARD_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -270,7 +270,7 @@ class MotionMacroActionsStatePathTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(MICRO_FORWARD_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed

@@ -46,6 +46,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.*;
 
+import static java.util.Objects.requireNonNull;
 import static org.mmarini.wheelly.engines.StateResult.*;
 
 /**
@@ -91,13 +92,12 @@ public class StateMachineAgent implements ProcessorContextApi, DecisionMaker<Wor
     }
 
     private final PublishProcessor<ProcessorContextApi> stepUpProcessor;
-    private final PublishProcessor<String> triggerProcessor;
+    private final PublishProcessor<TriggerInfo> triggerProcessor;
     private final PublishProcessor<Optional<Point2D>> targetProcessor;
     private final PublishProcessor<List<Point2D>> pathProcessor;
     private final Map<String, Object> values;
     private final List<Object> stack;
     private final StateFlow flow;
-    private final PublishProcessor<StateNode> stateProcessor;
     private StateNode currentNode;
     private WithClearMap modeller;
     private WorldModel worldModel;
@@ -113,7 +113,6 @@ public class StateMachineAgent implements ProcessorContextApi, DecisionMaker<Wor
         this.stack = new ArrayList<>();
         this.values = new HashMap<>();
         this.triggerProcessor = PublishProcessor.create();
-        this.stateProcessor = PublishProcessor.create();
         this.targetProcessor = PublishProcessor.create();
         this.pathProcessor = PublishProcessor.create();
     }
@@ -178,7 +177,6 @@ public class StateMachineAgent implements ProcessorContextApi, DecisionMaker<Wor
         this.currentNode = flow.entry();
         logger.debug("{}: entry", currentNode.id());
         this.currentNode.entry(this);
-        stateProcessor.onNext(currentNode);
     }
 
     /**
@@ -241,13 +239,6 @@ public class StateMachineAgent implements ProcessorContextApi, DecisionMaker<Wor
     }
 
     /**
-     * Returns the state flow
-     */
-    public Flowable<StateNode> readState() {
-        return stateProcessor;
-    }
-
-    /**
      * Returns the process context step up event
      */
     public Flowable<ProcessorContextApi> readStepUp() {
@@ -264,7 +255,7 @@ public class StateMachineAgent implements ProcessorContextApi, DecisionMaker<Wor
     /**
      * Returns the trigger flow
      */
-    public Flowable<String> readTriggers() {
+    public Flowable<TriggerInfo> readTriggers() {
         return triggerProcessor;
     }
 
@@ -292,8 +283,7 @@ public class StateMachineAgent implements ProcessorContextApi, DecisionMaker<Wor
         logger.atDebug().log("node: {}, result: {}", currentNode, result);
         // Execute robot command
         String exitTag = result.exitCode();
-        //RobotCommands commands = result.commands();
-        triggerProcessor.onNext(exitTag);
+        triggerProcessor.onNext(new TriggerInfo(currentNode, exitTag));
         if (!NONE_EXIT.equals(exitTag)) {
             //find for transition match
             flow.transitions().stream()
@@ -311,7 +301,6 @@ public class StateMachineAgent implements ProcessorContextApi, DecisionMaker<Wor
                                 // trigger the entry state call back
                                 logger.debug("{}: entry", currentNode.id());
                                 currentNode.entry(this);
-                                stateProcessor.onNext(currentNode);
                             },
                             () -> logger.debug("Trigger {} - {} ignored", currentNode.id(), exitTag)
                     );
@@ -328,5 +317,12 @@ public class StateMachineAgent implements ProcessorContextApi, DecisionMaker<Wor
     @Override
     public WorldModel worldModel() {
         return worldModel;
+    }
+
+    public record TriggerInfo(StateNode node, String signal) {
+        public TriggerInfo {
+            requireNonNull(node);
+            requireNonNull(signal);
+        }
     }
 }

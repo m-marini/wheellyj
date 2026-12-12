@@ -147,14 +147,14 @@ class MapBuilderTest {
 
     static Stream<Arguments> dataCreateErrors() {
         return Stream.of(
-                Arguments.of(YAML_MISSING_LINES0, "$.shapes[0].components[0].lines: deve esserci un numero minimo di 2 elementi nell'array"),
-                Arguments.of(YAML_MISSING_LINES1, "$.shapes[0].components[0].lines: deve esserci un numero minimo di 2 elementi nell'array"),
-                Arguments.of(YAML_MISSING_SIZE, "$.shapes[0].components[0].rect.size: è obbligatorio ma è mancante"),
-                Arguments.of(YAML_MISSING_CORNER, "$.shapes[0].components[0].rect.corner: è obbligatorio ma è mancante"),
-                Arguments.of(YAML_WRONG_OBSTACLE, "$.shapes[0].components[0].singles: è obbligatorio ma è mancante"),
-                Arguments.of(YAML_MISSING_COORDINATE0, "deve esserci un numero minimo di 2 elementi nell'array"),
-                Arguments.of(YAML_MISSING_COORDINATE1, "deve esserci un numero minimo di 2 elementi nell'array"),
-                Arguments.of(YAML_MISSING_COORDINATE3, "deve esserci un numero massimo di 2 elementi nell'array")
+                Arguments.of(YAML_MISSING_LINES0, "$.shapes[0].components[0].lines: there must be a minimum of 2 items in the array"),
+                Arguments.of(YAML_MISSING_LINES1, "$.shapes[0].components[0].lines: there must be a minimum of 2 items in the array"),
+                Arguments.of(YAML_MISSING_SIZE, "$.shapes[0].components[0].rect.size: is missing but it is required"),
+                Arguments.of(YAML_MISSING_CORNER, "$.shapes[0].components[0].rect.corner: is missing but it is required"),
+                Arguments.of(YAML_WRONG_OBSTACLE, "$.shapes[0].components[0].singles: is missing but it is required"),
+                Arguments.of(YAML_MISSING_COORDINATE0, "there must be a minimum of 2 items in the array"),
+                Arguments.of(YAML_MISSING_COORDINATE1, "there must be a minimum of 2 items in the array"),
+                Arguments.of(YAML_MISSING_COORDINATE3, "there must be a maximum of 2 items in the array")
         );
     }
 

@@ -39,16 +39,14 @@ import org.slf4j.LoggerFactory;
 
 import java.io.Closeable;
 import java.io.IOException;
+import java.util.Arrays;
+
+import static org.mmarini.wheelly.mqtt.MqttTest.*;
 
 public class MockMqttClient implements Closeable {
-    public static final String MQTT_BROKER = "tcp://localhost:1883";
-    public static final String MQTT_USER = "wheellyj";
-    public static final String MQTT_PASSWORD = "wheellyj";
     public static final String COMMAND_TOPIC = "cmd/#";
     public static final String SENSOR_TOPIC = "sens/+";
     private static final Logger logger = LoggerFactory.getLogger(MockMqttClient.class);
-    private static final String CAMERA_SENSOR_TOPIC = "sens/wheellycam";
-    private static final String QR_SENSOR_TOPIC = "sens/wheellyqr";
     private final TestSubscriber<Tuple2<String, MqttMessage>> messagesSub;
     private final RxMqttClient client;
     private Flowable<Tuple2<String, MqttMessage>> commandFlow;
@@ -80,24 +78,10 @@ public class MockMqttClient implements Closeable {
         return commandFlow;
     }
 
-    public void sendCamera(String dataType, String data) {
-        logger.atDebug().log("Sending {} {} ...", dataType, data);
+    public void sendRobot(String dataType, byte[] data) {
+        logger.atDebug().log("Sending {} {} ...", dataType, Arrays.toString(data));
         if (client.isConnected()) {
-            client.publish(CAMERA_SENSOR_TOPIC + "/" + dataType, new MqttMessage(data.getBytes())).blockingAwait();
-        }
-    }
-
-    public void sendQr(String dataType, String data) {
-        logger.atDebug().log("Sending {} {} ...", dataType, data);
-        if (client.isConnected()) {
-            client.publish(QR_SENSOR_TOPIC + "/" + dataType, new MqttMessage(data.getBytes())).blockingAwait();
-        }
-    }
-
-    public void sendRobot(String dataType, String data) {
-        logger.atDebug().log("Sending {} {} ...", dataType, data);
-        if (client.isConnected()) {
-            client.publish("sens/" + dataType, new MqttMessage(data.getBytes())).blockingAwait();
+            client.publish("sens/" + dataType, new MqttMessage(data)).blockingAwait();
         }
     }
 

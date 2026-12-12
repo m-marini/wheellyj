@@ -76,14 +76,14 @@ class MoveStateTest {
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
-    WorldModelBuilder builder;
+    WorldModelBuilder<?> builder;
     MoveState state;
     List<FSMContext> onCompletionContext;
     List<FSMContext> onContactContext;
 
     @BeforeEach
     void setUp() {
-        this.builder = new WorldModelBuilder();
+        this.builder = new WorldModelBuilder<>();
         this.onCompletionContext = new ArrayList<>();
         this.onContactContext = new ArrayList<>();
         this.state = new MoveState()
@@ -105,7 +105,7 @@ class MoveStateTest {
         // And a target direction
         Angle targetDir = Angle.fromDeg(targetDeg + robotDeg);
         // And target distance = targetRange + movementDistance
-        RobotStatus robotStatus = builder.build().robotStatus();
+        RobotStatus robotStatus = builder.buildWorldModel().robotStatus();
         double distance = robotStatus.robotSpec().targetRange() + movementDistance;
         // and target location
         Point2D targetPosition = targetDir.at(robotLocation, distance);
@@ -175,7 +175,7 @@ class MoveStateTest {
         // And a target direction
         Angle targetDir = Angle.fromDeg(targetDeg + robotDeg);
         // And target distance = targetRange + movementDistance
-        RobotStatus robotStatus = builder.build().robotStatus();
+        RobotStatus robotStatus = builder.buildWorldModel().robotStatus();
         double distance = robotStatus.robotSpec().targetRange() + movementDistance;
         // and target location
         Point2D targetPosition = targetDir.at(robotLocation, distance);
@@ -263,7 +263,7 @@ class MoveStateTest {
         // And a target direction
         Angle targetDir = Angle.fromDeg(targetDeg + robotDeg);
         // And target distance = targetRange + movementDistance
-        RobotStatus robotStatus = builder.build().robotStatus();
+        RobotStatus robotStatus = builder.buildWorldModel().robotStatus();
         double distance = robotStatus.robotSpec().targetRange() + movementDistance;
         // and target location
         Point2D targetPosition = targetDir.at(robotLocation, distance);
@@ -338,7 +338,7 @@ class MoveStateTest {
         // And a target direction
         Angle targetDir = Angle.fromDeg(targetDeg + robotDeg);
         // And target distance = targetRange + movementDistance
-        RobotStatus robotStatus = builder.build().robotStatus();
+        RobotStatus robotStatus = builder.buildWorldModel().robotStatus();
         double distance = robotStatus.robotSpec().targetRange() + movementDistance;
         // and target location
         Point2D targetPosition = targetDir.at(robotLocation, distance);

@@ -81,7 +81,7 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
     public MotionMacroActionState(MacroActionConfig config, Random random) {
         this.config = requireNonNull(config);
         this.random = requireNonNull(random);
-        this.haltState = new HaltState();
+        this.haltState = new HaltState().onCompletion(this::onCompletion);
         this.rotateState = new RotateState()
                 .onContact(this::onCompletion)
                 .onCompletion(this::onCompletion);
@@ -94,6 +94,7 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
         this.disengageState = new DisengageState(config.safeDistance())
                 .onCompletion(this::onCompletion);
         this.currentAction = HALT_ACTION;
+        this.currentState = haltState;
         this.expired = true;
     }
 
@@ -154,19 +155,24 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
      * @param actionId the specific locomotion macro-action requested for execution
      */
     public void init(FSMContext context, MoveActionId actionId) {
-        if (!(currentState == null || expired)) {
+        // Accept if current state is not initialised or is expired or is completed
+        if (!(currentState == null || expired || completed())) {
             return;
         }
         RobotStatus robotStatus = context.worldModel().robotStatus();
+
         if (CONTINUE_MOVE_ACTION.equals(actionId)) {
             if (currentState == null) {
-                super.init(context);
-                initTime = robotStatus.robotTime();
-                initHaltState(context);
+                // reset expiration
                 expired = false;
+                initTime = robotStatus.robotTime();
+                super.init(context);
+                initHaltState(context);
             }
             return;
         }
+        // reset expiration
+        super.init(context);
         expired = false;
         initTime = robotStatus.robotTime();
         Angle dirRange = robotStatus.robotSpec().directionRange();
@@ -324,8 +330,8 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
      * @param action  the specific locomotion action identifier tracking this routine
      */
     private void initTurnFaceTarget(FSMContext context, boolean face, Point2D target, MoveActionId action) {
+        currentAction = action;
         if (target == null) {
-            initHaltState(context);
             complete(context, null);
         } else {
             Point2D robotLocation = context.worldModel().robotStatus().location();
@@ -335,7 +341,6 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
                             ? targetHead
                             : targetHead.opposite());
             currentState = rotateState;
-            currentAction = action;
         }
     }
 
@@ -410,7 +415,6 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
      * @return the resulting {@link MotionStatus} driving the robot to a standstill
      */
     private MotionStatus onCompletion(FSMContext context, MotionStatus def) {
-        initHaltState(context);
         return complete(context, def);
     }
 

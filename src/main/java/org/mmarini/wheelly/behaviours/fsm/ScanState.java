@@ -111,9 +111,13 @@ public class ScanState extends AbstractCompletableState<HeadStatus> {
      */
     @Override
     public HeadStatus tick(FSMContext context) {
+        if (targetStatus == null) {
+            init(context, Angle.DEG0);
+        }
         if (completed()) {
             return targetStatus;
         }
+
         RobotStatus robotStatus = context.worldModel().robotStatus();
         Angle sensorDir = robotStatus.headDirection();
         long lidarTime = robotStatus.lidarMessage().time();

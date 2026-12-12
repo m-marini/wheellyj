@@ -54,11 +54,13 @@ class ExploreTest {
 
     static BehaviourState createState(int knownCount) {
         long timestamp = System.currentTimeMillis();
-        return new MacroActionsState(new WorldModelBuilder()
+        return new MacroActionsState(new WorldModelBuilder<>()
                 .mapRadar(IntStream.range(0, knownCount), cell -> cell.addAnechoic(timestamp, DECAY))
-                .build(),
+                .buildWorldModel(),
                 MoveActionId.HALT_ACTION,
-                HeadActionId.LOOK_STRAIGHT_ACTION);
+                true, true, HeadActionId.LOOK_STRAIGHT_ACTION,
+                true, true,
+                () -> 0);
     }
 
     @ParameterizedTest

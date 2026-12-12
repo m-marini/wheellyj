@@ -42,48 +42,51 @@
     <logger name="com.networknt.schema" level="INFO"/>
     <logger name="io.netty" level="INFO"/>
 
-    <logger name="org.mmarini" level="DEBUG"/>
+    <logger name="org.mmarini" level="INFO"/>
 
-    <logger name="org.mmarini.wheelly.apps.MatrixMonitor" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.apps.RobotCheckUp" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.apps.RobotExecutor" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.apps.Report" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.apps.Wheelly" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.apps.CameraCalibration" level="DEBUG"/>
+    <logger name="org.mmarini.wheelly.agents.fsm" level="INFO"/>
 
-    <logger name="org.mmarini.wheelly.batch.BinFilesDatasetIterator" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.batch.DatasetBuilder" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.behaviours.fsm.MovePathState" level="DEBUG"/>
+    <logger name="org.mmarini.wheelly.apps.MatrixMonitor" level="INFO"/>
+    <logger name="org.mmarini.wheelly.apps.RobotCheckUp" level="INFO"/>
+    <logger name="org.mmarini.wheelly.apps.RobotExecutor" level="INFO"/>
+    <logger name="org.mmarini.wheelly.apps.Report" level="INFO"/>
+    <logger name="org.mmarini.wheelly.apps.Wheelly" level="INFO"/>
+    <logger name="org.mmarini.wheelly.apps.CameraCalibration" level="INFO"/>
 
-    <logger name="org.mmarini.wheelly.control.RobotController" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.control.RobotControllerStatus" level="DEBUG"/>
+    <logger name="org.mmarini.wheelly.batch.BinFilesDatasetIterator" level="INFO"/>
+    <logger name="org.mmarini.wheelly.batch.DatasetBuilder" level="INFO"/>
+    <logger name="org.mmarini.wheelly.behaviours" level="INFO"/>
+    <logger name="org.mmarini.wheelly.behaviours.fsm" level="INFO"/>
 
-    <logger name="org.mmarini.wheelly.engines.StateMachineAgent" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.engines.AbstractSearchAndMoveState" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.engines.AvoidingState" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.engines.MovePathState" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.engines.HaltState" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.engines.ClearMapState" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.engines.LabelStuckState" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.engines.MappingState" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.engines.ExploringPointState" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.engines.SearchLabelState" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.engines.SearchUnknownState" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.engines.SearchRefreshState" level="DEBUG"/>
+    <logger name="org.mmarini.wheelly.control.RobotController" level="INFO"/>
+    <logger name="org.mmarini.wheelly.control.RobotControllerStatus" level="INFO"/>
 
-    <logger name="org.mmarini.wheelly.gyms.MacroActionsAdapter" level="DEBUG"/>
+    <logger name="org.mmarini.wheelly.engines.StateMachineAgent" level="INFO"/>
+    <logger name="org.mmarini.wheelly.engines.AbstractSearchAndMoveState" level="INFO"/>
+    <logger name="org.mmarini.wheelly.engines.AvoidingState" level="INFO"/>
+    <logger name="org.mmarini.wheelly.engines.MovePathState" level="INFO"/>
+    <logger name="org.mmarini.wheelly.engines.HaltState" level="INFO"/>
+    <logger name="org.mmarini.wheelly.engines.ClearMapState" level="INFO"/>
+    <logger name="org.mmarini.wheelly.engines.LabelStuckState" level="INFO"/>
+    <logger name="org.mmarini.wheelly.engines.MappingState" level="INFO"/>
+    <logger name="org.mmarini.wheelly.engines.ExploringPointState" level="INFO"/>
+    <logger name="org.mmarini.wheelly.engines.SearchLabelState" level="INFO"/>
+    <logger name="org.mmarini.wheelly.engines.SearchUnknownState" level="INFO"/>
+    <logger name="org.mmarini.wheelly.engines.SearchRefreshState" level="INFO"/>
 
-    <logger name="org.mmarini.wheelly.mqtt.MqttRobot" level="DEBUG"/>
+    <logger name="org.mmarini.wheelly.gyms.MacroActionsAdapter" level="INFO"/>
 
-    <logger name="org.mmarini.wheelly.perception.RadarMap" level="DEBUG"/>
+    <logger name="org.mmarini.wheelly.mqtt.MqttRobot" level="INFO"/>
 
-    <logger name="org.mmarini.wheelly.robots.SimRobot" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.rrt.AStar" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.rrt.RRTPathFinder" level="DEBUG"/>
+    <logger name="org.mmarini.wheelly.perception.RadarMap" level="INFO"/>
 
-    <logger name="org.mmarini.wheelly.storage.csv.CSVWriter" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.storage.serde.FileArrayReader" level="DEBUG"/>
-    <logger name="org.mmarini.wheelly.storage.serde.FileArrayWriter" level="DEBUG"/>
+    <logger name="org.mmarini.wheelly.robots.SimRobot" level="INFO"/>
+    <logger name="org.mmarini.wheelly.rrt.AStar" level="INFO"/>
+    <logger name="org.mmarini.wheelly.rrt.RRTPathFinder" level="INFO"/>
+
+    <logger name="org.mmarini.wheelly.storage.csv.CSVWriter" level="INFO"/>
+    <logger name="org.mmarini.wheelly.storage.serde.FileArrayReader" level="INFO"/>
+    <logger name="org.mmarini.wheelly.storage.serde.FileArrayWriter" level="INFO"/>
 
     <root level="DEBUG">
         <appender-ref ref="STDOUT"/>

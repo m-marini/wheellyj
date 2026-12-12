@@ -147,7 +147,10 @@ public class DatasetBuilder {
                     BehaviourAction action = record.v2();
                     // Write states
                     WorldModel w1 = perceptor.updateForInference(state.worldModel());
-                    MacroActionsState s1 = new MacroActionsState(w1, state.moveActionId(), state.headActionId());
+                    MacroActionsState s1 = new MacroActionsState(w1, state.moveActionId(), state.moveActionCompleted(), true, state.headActionId(),
+                            state.headActionCompleted(), true,
+                            () -> 0.7
+                    );
                     Map<String, INDArray> stateValues = stateFunction.signals(s1);
                     for (Map.Entry<String, INDArray> entry : stateValues.entrySet()) {
                         states.get(entry.getKey())

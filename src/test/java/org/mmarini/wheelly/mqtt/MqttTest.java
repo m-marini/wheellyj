@@ -39,17 +39,16 @@ import org.slf4j.LoggerFactory;
 import java.util.concurrent.TimeUnit;
 
 public class MqttTest {
-    public static final String MQTT_BROKER = "tcp://192.168.1.145:1883";
+    public static final String MQTT_BROKER = "tcp://mm-laptop.local.lan:1883";
     public static final String MQTT_TOPIC = "/test/topic";
-    public static final String MQTT_USER = "JavaClient";
-    public static final String MQTT_PASSWORD = "JavaPass";
-    public static final String MQTT_MESSAGE = "Hi from the Java application";
+    public static final String MQTT_USER = "wheellyj";
+    public static final String MQTT_PASSWORD = "wheellyj";
     public static final String MQTT_CLIENT = "mqttClient";
+    public static final String MQTT_MESSAGE = "Hi from the Java application";
     private static final Logger logger = LoggerFactory.getLogger(MqttTest.class);
 
     @Test
     void testAsyncMqtt() {
-        PublishProcessor<Tuple2<String, MqttMessage>> messages = PublishProcessor.create();
         try {
             MqttAsyncClient mqttClient = new MqttAsyncClient(MQTT_BROKER, MQTT_CLIENT);
             mqttClient.setCallback(new MqttCallback() {
@@ -65,7 +64,7 @@ public class MqttTest {
                 }
 
                 @Override
-                public void messageArrived(String topic, MqttMessage mqttMessage) throws Exception {
+                public void messageArrived(String topic, MqttMessage mqttMessage) {
                     logger.atInfo().log("Message arrived {}", new String(mqttMessage.getPayload()));
                 }
             });

@@ -40,7 +40,6 @@ import org.mmarini.wheelly.control.ControllerApi;
 import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.engines.ProcessorContextApi;
 import org.mmarini.wheelly.engines.StateMachineAgent;
-import org.mmarini.wheelly.engines.StateNode;
 import org.mmarini.wheelly.mqtt.MqttRobot;
 import org.mmarini.wheelly.perception.FiducialMarker;
 import org.mmarini.wheelly.perception.GridMap;
@@ -333,9 +332,6 @@ public class RobotExecutor {
         controller.addOnRobotStatus(s ->
                 SwingUtilities.invokeLater(() ->
                         envPanel.robotStatus(s)));
-        agent.readState()
-                .observeOn(hu.akarnokd.rxjava3.swing.SwingSchedulers.edt())
-                .subscribe(this::onState);
         agent.readStepUp()
                 .observeOn(hu.akarnokd.rxjava3.swing.SwingSchedulers.edt())
                 .subscribe(this::onStepUp);
@@ -343,13 +339,14 @@ public class RobotExecutor {
                 .observeOn(hu.akarnokd.rxjava3.swing.SwingSchedulers.edt())
                 .subscribe(t ->
                         envPanel.target(t.orElse(null)));
-
         agent.readPath()
                 .observeOn(hu.akarnokd.rxjava3.swing.SwingSchedulers.edt())
                 .subscribe(this::onPath);
         agent.readTriggers()
+                .map(t ->
+                        t.node().id() + " " + t.signal())
                 .observeOn(hu.akarnokd.rxjava3.swing.SwingSchedulers.edt())
-                .subscribe(this::onTrigger);
+                .subscribe(engineMonitor::addTrigger);
     }
 
     /**
@@ -492,15 +489,6 @@ public class RobotExecutor {
     }
 
     /**
-     * Handles active agent state tree path changes by updating the state engine logging monitor.
-     *
-     * @param state the newly activated {@link StateNode} metadata profile
-     */
-    private void onState(StateNode state) {
-        engineMonitor.addState(state);
-    }
-
-    /**
      * Handles agent state validation and step metrics increments, parsing localised sensor arrays,
      * rendering markers on the visual grid layout, calculating execution latency performance parameters,
      * and automatically initiating a system shutdown sequence when the session duration threshold is exceeded.
@@ -560,16 +548,6 @@ public class RobotExecutor {
         active.set(false);
         toolBar.pauseButton().setEnabled(false);
         toolBar.playButton().setEnabled(true);
-    }
-
-    /**
-     * Handles state-machine event trigger signals by registering the corresponding
-     * text details inside the engine monitor interface panel.
-     *
-     * @param trigger the identifier text describing the triggered state transition event
-     */
-    private void onTrigger(String trigger) {
-        engineMonitor.addTrigger(trigger);
     }
 
     /**

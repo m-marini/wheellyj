@@ -46,9 +46,9 @@ import java.util.concurrent.TimeoutException;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mmarini.wheelly.mqtt.MqttTest.MQTT_BROKER;
 
 class RemoteDeviceTest {
-    public static final String BROKER_URL = "tcp://localhost:1883";
     public static final String DEVICE_ID = "test";
     public static final String DATA_TYPE = "data";
     public static final String PAYLOAD = "payload";
@@ -60,7 +60,7 @@ class RemoteDeviceTest {
 
     @BeforeEach
     void setUp() throws MqttException {
-        client = RxMqttClient.create(BROKER_URL, null, "wheelly", "wheelly");
+        client = RxMqttClient.create(MQTT_BROKER, null, "wheelly", "wheelly");
         device = new RemoteDevice(DEVICE_ID, client);
     }
 

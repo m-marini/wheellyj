@@ -125,13 +125,13 @@ class MotionMacroActionsStateTurnTest {
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
-    WorldModelBuilder builder;
+    WorldModelBuilder<?> builder;
     MotionMacroActionState state;
     List<FSMContext> onCompletions;
 
     @BeforeEach
     void setUp() {
-        this.builder = new WorldModelBuilder();
+        this.builder = new WorldModelBuilder<>();
         this.onCompletions = new ArrayList<>();
         this.state = new MotionMacroActionState(DEFAULT_MACRO_ACTION_CONFIG, new Random(SEED))
                 .onCompletion((ctx, def) -> {
@@ -187,7 +187,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(MICRO_LEFT_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -198,7 +198,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(MICRO_LEFT_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -254,7 +254,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(MICRO_RIGHT_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -265,7 +265,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(MICRO_RIGHT_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -320,7 +320,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(MICRO_RIGHT_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -331,7 +331,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(MICRO_RIGHT_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -387,7 +387,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(TURN_FACE_AT_MARKER_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -398,7 +398,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(TURN_FACE_AT_MARKER_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -414,12 +414,10 @@ class MotionMacroActionsStateTurnTest {
     void testTurnFaceMarkerNone(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
         // Given robot location
         Point2D robotLocation = new Point2D.Double(x, y);
-        Angle robotDir = Angle.fromDeg(robotDeg);
         // And target
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .addMarker(MARKER0, targetDeg, targetDistance);
-        Angle targetHead = robotDir.addDeg(targetDeg);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init
                 .add(builder)
@@ -433,6 +431,8 @@ class MotionMacroActionsStateTurnTest {
         // When 0 - init
         MockFSMContext ctx = iter.next();
         state.init(ctx, TURN_FACE_AT_MARKER_ACTION);
+        // Then state should be micro left
+        assertEquals(TURN_FACE_AT_MARKER_ACTION, state.currentAction());
         assertTrue(state.completed());
         assertThat(onCompletions, contains(ctx));
 
@@ -440,7 +440,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         MotionStatus cmd = state.tick(ctx);
         // Then state should be micro left
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(TURN_FACE_AT_MARKER_ACTION, state.currentAction());
         // And cmd should rotate to target dir
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -451,7 +451,8 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+
+        assertEquals(TURN_FACE_AT_MARKER_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -508,7 +509,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(TURN_FACE_AT_OBSTACLE_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -519,7 +520,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(TURN_FACE_AT_OBSTACLE_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -574,7 +575,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(TURN_LEFT_SCAN_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -585,7 +586,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(TURN_LEFT_SCAN_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -641,7 +642,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(TURN_REAR_AT_MARKER_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -652,7 +653,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(TURN_REAR_AT_MARKER_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -709,7 +710,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(TURN_REAR_AT_OBSTACLE_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -720,7 +721,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(TURN_REAR_AT_OBSTACLE_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -775,7 +776,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(TURN_RIGHT_SCAN_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed
@@ -786,7 +787,7 @@ class MotionMacroActionsStateTurnTest {
         ctx = iter.next();
         cmd = state.tick(ctx);
         // Then state should be halt
-        assertEquals(HALT_ACTION, state.currentAction());
+        assertEquals(TURN_RIGHT_SCAN_ACTION, state.currentAction());
         // And cmd should halt
         assertEquals(MotionStatus.halt(), cmd);
         // And completed

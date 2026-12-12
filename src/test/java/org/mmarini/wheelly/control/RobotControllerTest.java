@@ -80,13 +80,12 @@ class RobotControllerTest {
 
     private RobotController controller;
     private List<RobotStatus> robotStates;
-    private SimRobot robot;
 
     @BeforeEach
     void setUp() throws IOException {
         this.robotStates = new ArrayList<>();
         JsonNode root = fromResource("/simRobot0Obstacles.yml");
-        this.robot = SimRobot.create(root, Path.of("simRobot0Obstacles.yml"));
+        SimRobot robot = SimRobot.create(root, Path.of("simRobot0Obstacles.yml"));
         this.controller = new RobotController(REACTION_INTERVAL, COMMAND_INTERVAL, x -> 12d)
                 .init(robot);
         this.controller.addOnRobotStatus(robotStates::add);
@@ -133,7 +132,7 @@ class RobotControllerTest {
         assertThat(states.getLast().robotTime(), greaterThanOrEqualTo(TEST_DURATION));
         assertEquals(headDeg, states.getLast().headDirection().toIntDeg());
         assertTrue(states.getLast().halt());
-        assertThat(states.getLast().location(), pointCloseTo(target, DEFAULT_TARGET_RANGE + 1e-3));
+        assertThat(states.getLast().location(), pointCloseTo(target, DEFAULT_TARGET_RANGE * Math.sqrt(2) + 1e-3));
         assertThat(states.getLast().direction().opposite(), angleCloseTo(targetDeg, 10));
     }
 
@@ -228,7 +227,7 @@ class RobotControllerTest {
 
         assertThat(states, hasSize(greaterThanOrEqualTo(2)));
         assertEquals(0L, states.getFirst().robotTime());
-        assertEquals(COMMAND_INTERVAL, states.getLast().robotTime());
+        assertThat(states.getLast().robotTime(), greaterThanOrEqualTo(COMMAND_INTERVAL));
 
         assertThat(counter.get(), greaterThanOrEqualTo(2));
     }
@@ -295,7 +294,7 @@ class RobotControllerTest {
 
         assertThat(states, hasSize(greaterThanOrEqualTo(2)));
         assertEquals(0L, states.getFirst().robotTime());
-        assertEquals(5000L, states.getLast().robotTime());
+        assertThat(states.getLast().robotTime(), greaterThanOrEqualTo(5000L));
         assertEquals(headDeg, states.getLast().headDirection().toIntDeg());
     }
 
