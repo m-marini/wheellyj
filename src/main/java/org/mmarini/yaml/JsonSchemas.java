@@ -53,7 +53,7 @@ public class JsonSchemas {
 
     public static JsonSchemas loadPath(Path path) {
         SchemaValidatorsConfig config = new SchemaValidatorsConfig();
-        config.setLocale(Locale.ENGLISH);
+        config.setLocale(Locale.ROOT);
 
         JsonSchemaFactory factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012);
         Map<String, JsonSchema> schemaMap = null;

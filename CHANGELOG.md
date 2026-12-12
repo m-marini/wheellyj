@@ -11,16 +11,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 - Issue [#677](https://github.com/m-marini/wheellyj/issues/677): Support macro action on fsm agent
 
-### Fixed
-
-- Issue [#673](https://github.com/m-marini/wheellyj/issues/673): Fix policy report positive lg10 probability
-- Issue [#676](https://github.com/m-marini/wheellyj/issues/676): Wheelly simulation freeze
-
 ### Changed
 
 - Issue [#670](https://github.com/m-marini/wheellyj/issues/670): Refactor protobuf migration
 - Issue [#671](https://github.com/m-marini/wheellyj/issues/671): Protobuf inference file and java.nio files
+- Issue [#682](https://github.com/m-marini/wheellyj/issues/682): JSON validator in english
 
+### Fixed
+
+- Issue [#673](https://github.com/m-marini/wheellyj/issues/673): Fix policy report positive lg10 probability
+- Issue [#676](https://github.com/m-marini/wheellyj/issues/676): Wheelly simulation freeze
 
 ## [[0.29.0]](https://github.com/m-marini/wheellyj/releases/tag/v0.29.0) 2026-09-17
 
