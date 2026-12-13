@@ -1,4 +1,4 @@
-$env:WORKPATH = "C:\wheelly-data"
+$env:WORKPATH = "D:\wheelly-data"
 $env:MODEL = ".\model"
 $env:REPORT = ".\report"
 $env:KPIS = "$env:WORKPATH\kpis"
