@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 - Issue [#673](https://github.com/m-marini/wheellyj/issues/673): Fix policy report positive lg10 probability
 - Issue [#676](https://github.com/m-marini/wheellyj/issues/676): Wheelly simulation freeze
+- Issue [#689](https://github.com/m-marini/wheellyj/issues/689): Fix batch training stale
 
 ## [[0.29.0]](https://github.com/m-marini/wheellyj/releases/tag/v0.29.0) 2026-09-17
 

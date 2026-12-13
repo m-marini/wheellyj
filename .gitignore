@@ -20,3 +20,4 @@ docs/sonar-map.dxf~
 /csv/**/*
 /kpis/*
 /model/**/*
+/*.pb
