@@ -33,8 +33,6 @@ import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.processors.PublishProcessor;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import org.deeplearning4j.nn.graph.ComputationGraph;
-import org.mmarini.ParallelProcess;
-import org.mmarini.Tuple2;
 import org.mmarini.wheelly.rlagents.RLDatasetIterator;
 import org.mmarini.wheelly.rlagents.TrainingKpis;
 import org.mmarini.wheelly.rlagents.TrajectoryDataGenerator;
@@ -51,9 +49,11 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import static java.lang.Math.min;
 import static java.util.Objects.requireNonNull;
@@ -139,61 +139,43 @@ public class BinFilesDatasetIterator implements RLDatasetIterator, AutoCloseable
     }
 
     /**
-     * Asynchronously loads the state and action-mask data for a trajectory.
+     * Asynchronously loads a trajectory segment of length {@code n} from the configured
+     * state and action mask readers in parallel.
+     * <p>
+     * State arrays are read for {@code n + 1} steps starting at the current {@code datasetCursor}
+     * (to include the terminal or next state), whilst action mask arrays are read for {@code n} steps.
+     * The loaded {@link INDArray} slices are then collected into a two-element list where index
+     * {@code 0} maps state keys to their corresponding arrays and index {@code 1} maps action mask keys.
+     * </p>
      *
-     * <p>The state files and action-mask files are loaded in parallel using
-     * computation schedulers. Each file is read starting from the current
-     * {@code datasetCursor}.</p>
-     *
-     * <p>For state files, {@code n + 1} records are loaded because the trajectory
-     * requires both the current and next state. For action-mask files, exactly
-     * {@code n} records are loaded.</p>
-     *
-     * <p>The returned {@link Single} emits a list containing two maps:
-     * the first map contains the loaded states and the second map contains
-     * the loaded action masks. The keys of each map correspond to the keys
-     * of {@code statesFile} and {@code actionMasksFile}, respectively.</p>
-     *
-     * @param n the number of trajectory records to load
-     * @return a {@link Single} that emits the loaded state and action-mask maps
-     * @throws RuntimeException if an error occurs while reading one of the
-     *                          underlying binary files
+     * @param n the number of trajectory steps to load
+     * @return a {@link Single} emitting a two-element {@link List} containing the state map at index
+     * {@code 0} and the action mask map at index {@code 1}
      */
     private Single<List<Map<String, INDArray>>> asyncLoadTrajectory(long n) {
-        Single<Map<String, INDArray>> statesFlow = Flowable.fromIterable(statesFile.entrySet())
+        Stream<ParallelTaskData<? extends ArrayReader>> stateLoaders = statesFile.entrySet().stream()
+                .map(entry ->
+                        new ParallelTaskData<>(0, entry.getKey(), entry.getValue()));
+        Stream<ParallelTaskData<? extends ArrayReader>> actionLoaders = actionMasksFile.entrySet().stream()
+                .map(entry ->
+                        new ParallelTaskData<>(1, entry.getKey(), entry.getValue()));
+        return Flowable.fromIterable(Stream.concat(stateLoaders, actionLoaders).toList())
                 .parallel()
-                .runOn(Schedulers.computation())
-                .map(entry -> {
-                    logger.atDebug().log("Loading states for {}", entry.getKey());
-                    Tuple2<String, INDArray> data = Tuple2.of(entry.getKey(),
-                            entry.getValue().seek(datasetCursor)
-                                    .read(n + 1));
-                    logger.atDebug().log("Loaded states for {}", entry.getKey());
-                    return data;
+                .runOn(Schedulers.io())
+                .map(loader -> {
+                    long pos = loader.reader().position();
+                    logger.atInfo().log("Loading {} from {} ...", loader.key(), pos);
+                    INDArray data = loader.reader()
+                            .seek(datasetCursor)
+                            .read(loader.idx == 0 ? n + 1 : n);
+                    logger.atInfo().log("Loaded {} from {} ...", loader.key(), pos);
+                    return new ParallelTaskData<>(loader.idx(), loader.key(), data);
                 })
                 .sequential()
-                .toList()
-                .map(l ->
-                        l.stream().collect(Tuple2.toMap()));
-        Single<Map<String, INDArray>> actionMasksFlow = Flowable.fromIterable(actionMasksFile.entrySet())
-                .parallel()
-                .runOn(Schedulers.computation())
-                .map(entry -> {
-                    logger.atDebug().log("Loading actions for {}", entry.getKey());
-                    Tuple2<String, INDArray> data = Tuple2.of(entry.getKey(),
-                            entry.getValue().seek(datasetCursor)
-                                    .read(n));
-                    logger.atDebug().log("Loaded actions for {}", entry.getKey());
-                    return data;
-                })
-                .sequential()
-                .toList()
-                .map(l ->
-                        l.stream().collect(Tuple2.toMap()));
-        return ParallelProcess.<Map<String, INDArray>>listCollector(List.of(
-                statesFlow::blockingGet,
-                actionMasksFlow::blockingGet
-        )).build();
+                .collect(() ->
+                                List.of(new HashMap<>(), new HashMap<>()),
+                        (list, data) ->
+                                list.get(data.idx()).put(data.key(), data.reader()));
     }
 
     @Override
@@ -275,6 +257,7 @@ public class BinFilesDatasetIterator implements RLDatasetIterator, AutoCloseable
         long n = min(trajectorySize, size() - datasetCursor);
         INDArray rewards = rewardsFile.seek(datasetCursor).read(n);
         List<Map<String, INDArray>> dataList = asyncLoadTrajectory(n).blockingGet();
+        logger.atDebug().log("Read trajectory");
         Map<String, INDArray> states = dataList.get(0);
         Map<String, INDArray> actionMasks = dataList.get(1);
         this.trajectoryCursor = 0;
@@ -381,7 +364,6 @@ public class BinFilesDatasetIterator implements RLDatasetIterator, AutoCloseable
         return true;
     }
 
-
     /**
      * Returns the total number of records in the dataset.
      *
@@ -397,5 +379,8 @@ public class BinFilesDatasetIterator implements RLDatasetIterator, AutoCloseable
     @Override
     public void stop() {
         stop = true;
+    }
+
+    record ParallelTaskData<T>(int idx, String key, T reader) {
     }
 }
