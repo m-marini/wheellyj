@@ -52,7 +52,7 @@ import static org.mmarini.wheelly.rlagents.NNRLTrainingDataGenerator.CRITIC_ID;
  * @param avgReward   the mean reward observed across the minibatch
  */
 public record TrainingKpis(Map<String, INDArray> predictions, INDArray deltas,
-                           float avgReward) implements AutoCloseable {
+                           float avgReward) {
 
     public static final String DELTAS_ID = "deltas";
     public static final String AVG_REWARD_ID = "avgReward";
@@ -137,16 +137,6 @@ public record TrainingKpis(Map<String, INDArray> predictions, INDArray deltas,
                                 : computePolicyKpis(values))
                 .toMap();
         return new TrainingKpis(map, deltas, avgReward);
-    }
-
-    @Override
-    public void close() {
-        /*
-        MapStream.of(predictions)
-                .filterKeys(id -> !CRITIC_ID.equals(id))
-                .forEach((id, ary) -> ary.close());
-
-         */
     }
 
     /**

@@ -15,5 +15,5 @@ $JavaFlags = @(
     "-Xms2G",
     "-Xmx4G",
     "-Dorg.bytedeco.javacpp.maxbytes=8G",
-    "-Dorg.bytedeco.javacpp.maxphysicalbytes=12G"
+    "-Dorg.bytedeco.javacpp.maxphysicalbytes=0"
 )

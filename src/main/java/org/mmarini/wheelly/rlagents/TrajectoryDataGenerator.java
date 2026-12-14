@@ -197,42 +197,35 @@ public class TrajectoryDataGenerator {
     public TrajectoryTrainingData build(float avgReward) {
         logger.atDebug().log("Computing prediction on trajectory size {}", inputs[0].size(0));
         WorkspaceConfiguration wsConfig = WorkspaceConfiguration.builder()
-                .initialSize(256*1024*1024)
+                .initialSize(256 * 1024 * 1024)
                 .policyAllocation(AllocationPolicy.STRICT)
                 .policyLearning(LearningPolicy.FIRST_LOOP)
                 .build();
-        try (MemoryWorkspace mws = Nd4j.getWorkspaceManager().getAndActivateWorkspace(wsConfig, "TRAJECTORY_WS")) {
-            INDArray[] predictions = network.output(inputs);
-
+        INDArray[] predictions = network.output(inputs);
+        INDArray[] labels;
+        INDArray[] inps;
+        try (MemoryWorkspace ignored = Nd4j.getWorkspaceManager().getAndActivateWorkspace(wsConfig, "TRAJECTORY_WS")) {
             // Computes the deltas and the average rewards
             logger.atDebug().log("Computing TD errors on trajectory");
             Tuple2<INDArray, Float> rlData = computeTDErrors(rewards, predictions[criticIdx], avgReward);
-            INDArray[] labels;
-            try (INDArray deltas = rlData.v1()) {
-                // Creates the training data
-                labels = createLabels(predictions, deltas);
-                for (INDArray label : labels) {
-                    label.detach();
-                }
-                avgReward = rlData.v2();
-                // kpis
-                if (onKpis != null) {
-                    try (TrainingKpis kpis = TrainingKpis.create(network.getConfiguration().getNetworkOutputs(), predictions, deltas, avgReward)) {
-                        onKpis.accept(kpis);
-                    }
-                }
+            INDArray deltas = rlData.v1();
+            // Creates the training data
+            labels = createLabels(predictions, deltas);
+            for (int i = 0; i < labels.length; i++) {
+                labels[i] = labels[i].leverage();
             }
-            for (INDArray prediction : predictions) {
-                prediction.close();
+            avgReward = rlData.v2();
+            // kpis
+            if (onKpis != null) {
+                TrainingKpis kpis = TrainingKpis.create(network.getConfiguration().getNetworkOutputs(), predictions, deltas, avgReward);
+                onKpis.accept(kpis);
             }
-
-            INDArray[] inps = Arrays.stream(this.inputs)
-                    .map(ary ->
-                            ary.get(NDArrayIndex.interval(0, ary.size(0) - 1), NDArrayIndex.all())
-                                    .detach())
-                    .toArray(INDArray[]::new);
-            return new TrajectoryTrainingData(inps, labels, avgReward);
         }
+        inps = Arrays.stream(this.inputs)
+                .map(ary ->
+                        ary.get(NDArrayIndex.interval(0, ary.size(0) - 1), NDArrayIndex.all()))
+                .toArray(INDArray[]::new);
+        return new TrajectoryTrainingData(inps, labels, avgReward);
     }
 
     /**
