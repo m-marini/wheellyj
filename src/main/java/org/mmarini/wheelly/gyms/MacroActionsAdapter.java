@@ -57,7 +57,7 @@ import static org.mmarini.yaml.Utils.EMPTY_OBJECTS;
  * and converting agent actions back into low-level robot commands.
  * </p>
  */
-public class MacroActionsAdapter implements GymAdapter {
+public class MacroActionsAdapter implements GymAdapter, WithRewardCallback {
     public static final String SCHEMA_NAME = "https://mmarini.org/wheelly/env-macro-actions-schema-0.1";
     public static final String ACTION_MOVE_ID = "action-move";
     public static final String ACTION_HEAD_ID = "action-head";
@@ -238,6 +238,7 @@ public class MacroActionsAdapter implements GymAdapter {
      * @param callback the consumer function that receives the reward value
      * @return this environment instance for method chaining
      */
+    @Override
     public MacroActionsAdapter onReward(DoubleConsumer callback) {
         this.onReward = onReward != null ? onReward.andThen(callback) : callback;
         return this;

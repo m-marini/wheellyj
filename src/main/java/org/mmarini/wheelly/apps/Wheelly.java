@@ -350,9 +350,11 @@ public class Wheelly {
         // Adapter monitoring
         if (adapter instanceof WithRewardCallback rewardProducer) {
             rewardProducer.onReward(reward -> {
-                logger.atInfo().log("on reward");
-                envPanel.setReward(reward);
-                sensorMonitor.onReward(reward);
+                logger.atDebug().log("on reward");
+                SwingUtilities.invokeLater(() -> {
+                    envPanel.setReward(reward);
+                    sensorMonitor.onReward(reward);
+                });
             });
         }
 

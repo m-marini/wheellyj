@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Issue [#671](https://github.com/m-marini/wheellyj/issues/671): Protobuf inference file and java.nio files
 - Issue [#682](https://github.com/m-marini/wheellyj/issues/682): JSON validator in english
 - Issue [#685](https://github.com/m-marini/wheellyj/issues/685): Convert cmd to ps1
+- Issue [#691](https://github.com/m-marini/wheellyj/issues/685): Workspace usage for data loading
 
 ### Fixed
 

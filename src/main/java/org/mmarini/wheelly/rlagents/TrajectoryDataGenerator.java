@@ -30,7 +30,12 @@ package org.mmarini.wheelly.rlagents;
 
 import org.deeplearning4j.nn.graph.ComputationGraph;
 import org.mmarini.Tuple2;
+import org.nd4j.linalg.api.memory.MemoryWorkspace;
+import org.nd4j.linalg.api.memory.conf.WorkspaceConfiguration;
+import org.nd4j.linalg.api.memory.enums.AllocationPolicy;
+import org.nd4j.linalg.api.memory.enums.LearningPolicy;
 import org.nd4j.linalg.api.ndarray.INDArray;
+import org.nd4j.linalg.factory.Nd4j;
 import org.nd4j.linalg.indexing.NDArrayIndex;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,6 +65,8 @@ import static org.mmarini.wheelly.rlagents.NNRLTrainingDataGenerator.*;
  * the critic predictions associated with the current states.
  */
 public class TrajectoryDataGenerator {
+    private static final Logger logger = LoggerFactory.getLogger(TrajectoryDataGenerator.class);
+
     /**
      * Creates a trajectory data generator from a neural network and a
      * trajectory.
@@ -174,7 +181,6 @@ public class TrajectoryDataGenerator {
         this.beta = beta;
         this.criticIdx = criticIdx;
     }
-private static final Logger logger= LoggerFactory.getLogger(TrajectoryDataGenerator.class);
 
     /**
      * Builds the training data for the current trajectory.
@@ -190,31 +196,43 @@ private static final Logger logger= LoggerFactory.getLogger(TrajectoryDataGenera
      */
     public TrajectoryTrainingData build(float avgReward) {
         logger.atDebug().log("Computing prediction on trajectory size {}", inputs[0].size(0));
-        INDArray[] predictions = network.output(inputs);
+        WorkspaceConfiguration wsConfig = WorkspaceConfiguration.builder()
+                .initialSize(256*1024*1024)
+                .policyAllocation(AllocationPolicy.STRICT)
+                .policyLearning(LearningPolicy.FIRST_LOOP)
+                .build();
+        try (MemoryWorkspace mws = Nd4j.getWorkspaceManager().getAndActivateWorkspace(wsConfig, "TRAJECTORY_WS")) {
+            INDArray[] predictions = network.output(inputs);
 
-        // Computes the deltas and the average rewards
-        logger.atDebug().log("Computing TD errors on trajectory");
-        Tuple2<INDArray, Float> rlData = computeTDErrors(rewards, predictions[criticIdx], avgReward);
-        INDArray[] labels;
-        try (INDArray deltas = rlData.v1()) {
-            // Creates the training data
-            labels = createLabels(predictions, deltas);
-            avgReward = rlData.v2();
-            // kpis
-            if (onKpis != null) {
-                try (TrainingKpis kpis = TrainingKpis.create(network.getConfiguration().getNetworkOutputs(), predictions, deltas, avgReward)) {
-                    onKpis.accept(kpis);
+            // Computes the deltas and the average rewards
+            logger.atDebug().log("Computing TD errors on trajectory");
+            Tuple2<INDArray, Float> rlData = computeTDErrors(rewards, predictions[criticIdx], avgReward);
+            INDArray[] labels;
+            try (INDArray deltas = rlData.v1()) {
+                // Creates the training data
+                labels = createLabels(predictions, deltas);
+                for (INDArray label : labels) {
+                    label.detach();
+                }
+                avgReward = rlData.v2();
+                // kpis
+                if (onKpis != null) {
+                    try (TrainingKpis kpis = TrainingKpis.create(network.getConfiguration().getNetworkOutputs(), predictions, deltas, avgReward)) {
+                        onKpis.accept(kpis);
+                    }
                 }
             }
-        }
-        for (INDArray prediction : predictions) {
-            prediction.close();
-        }
+            for (INDArray prediction : predictions) {
+                prediction.close();
+            }
 
-        INDArray[] inps = Arrays.stream(this.inputs)
-                .map(ary -> ary.get(NDArrayIndex.interval(0, ary.size(0) - 1), NDArrayIndex.all()))
-                .toArray(INDArray[]::new);
-        return new TrajectoryTrainingData(inps, labels, avgReward);
+            INDArray[] inps = Arrays.stream(this.inputs)
+                    .map(ary ->
+                            ary.get(NDArrayIndex.interval(0, ary.size(0) - 1), NDArrayIndex.all())
+                                    .detach())
+                    .toArray(INDArray[]::new);
+            return new TrajectoryTrainingData(inps, labels, avgReward);
+        }
     }
 
     /**
