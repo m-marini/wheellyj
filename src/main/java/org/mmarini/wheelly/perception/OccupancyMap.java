@@ -41,10 +41,11 @@ import static java.util.Objects.requireNonNull;
  * positive values indicate likely occupancy, and negative values indicate likely free space.
  * </p>
  *
- * @param topology     the spatial layout, resolution, and dimensions of the grid
- * @param lidarLogOdds the flattened array of log-odds occupancy values for each grid cell
+ * @param topology        the spatial layout, resolution, and dimensions of the grid
+ * @param lidarLogOdds    the flattened array of log-odds occupancy values for each grid cell
+ * @param contactsLogOdds
  */
-public record OccupancyMap(GridTopology topology, float[] lidarLogOdds) {
+public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] contactsLogOdds) {
     private static final Logger logger = LoggerFactory.getLogger(OccupancyMap.class);
 
     /**
@@ -55,7 +56,8 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds) {
      */
     public static OccupancyMap empty(GridTopology topology) {
         float[] logOdds = new float[topology.width() * topology.height()];
-        return new OccupancyMap(topology, logOdds);
+        float[] contactsLogOdds = new float[topology.width() * topology.height()];
+        return new OccupancyMap(topology, logOdds, contactsLogOdds);
     }
 
     /**
@@ -66,6 +68,7 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds) {
     public OccupancyMap {
         requireNonNull(topology);
         requireNonNull(lidarLogOdds);
+        requireNonNull(contactsLogOdds);
     }
 
     /**

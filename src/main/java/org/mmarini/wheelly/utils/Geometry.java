@@ -51,6 +51,26 @@ public interface Geometry {
     Angle HALF_DEG_COMPLEX = Angle.fromDeg(0.5);
     double BROAD_ANGLE = toRadians(89.5);
 
+    static Stream<Angle> arcAngles(double direction, double size, double step) {
+        double halfSize = size / 2;
+        double min = direction - halfSize;
+        double max = direction + halfSize;
+        int n = (int) ceil(halfSize / step);
+        return IntStream.range(-n, n + 1)
+                .mapToObj(i -> {
+                            double clamp = clamp(i * step + direction, min, max);
+                            return fromRad(clamp);
+                        }
+                );
+    }
+
+    static Stream<Point2D> arcPoints(Point2D center, double radius, Angle centerAngle, double size, double arcSize) {
+        return arcAngles(centerAngle.toRad(), size, arcSize / radius)
+                .map(a ->
+                        a.at(center, radius)
+                );
+    }
+
     /**
      * Returns all the safe points from the vertices with the direction from the nearest point
      * Each safe point is located at same direction of vertex from the center and at a distance from vertex equals

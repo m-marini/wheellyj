@@ -18,13 +18,19 @@ class OccupancyMapperTest {
 
     public static final GridTopology TOPOLOGY = GridTopology.create(new Point2D.Double(), 5, 5, 0.2);
     public static final GridTopology EGO_TOPOLOGY = GridTopology.create(new Point2D.Double(), 7, 7, 0.2);
-    static final float i = DEFAULT_OCCUPANCY_MAPPER.logFree();
-    static final float I = DEFAULT_OCCUPANCY_MAPPER.logMin();
-    static final float x = DEFAULT_OCCUPANCY_MAPPER.logOcc();
-    static final float X = DEFAULT_OCCUPANCY_MAPPER.logMax();
+    static final float i = DEFAULT_OCCUPANCY_MAPPER.lidarLogFree();
+    static final float I = DEFAULT_OCCUPANCY_MAPPER.lidarLogMin();
+    static final float x = DEFAULT_OCCUPANCY_MAPPER.lidarLogOcc();
+    static final float X = DEFAULT_OCCUPANCY_MAPPER.lidarLogMax();
 
     public static Stream<Arguments> dataEgocentric() {
         OccupancyMap map = new OccupancyMap(TOPOLOGY, new float[]{
+                0, 0, x, 0, 0,
+                0, 0, i, 0, 0,
+                0, 0, i, 0, 0,
+                0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0
+        }, new float[]{
                 0, 0, x, 0, 0,
                 0, 0, i, 0, 0,
                 0, 0, i, 0, 0,
@@ -95,8 +101,8 @@ class OccupancyMapperTest {
         OccupancyMap updated = mapper.updateRay(map, new Point2D.Double(), DEG0, 0.4, true);
         updated = mapper.updateRay(updated, new Point2D.Double(), DEG0, 0.4, true);
         assertNotNull(updated);
-        float x = mapper.logFree() * 2;
-        float o = mapper.logOcc() * 2;
+        float x = mapper.lidarLogFree() * 2;
+        float o = mapper.lidarLogOcc() * 2;
         assertArrayEquals(new float[]{
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,

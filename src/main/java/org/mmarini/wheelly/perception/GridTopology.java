@@ -36,6 +36,7 @@ import java.util.Set;
 import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static java.lang.Math.round;
 import static java.util.Objects.requireNonNull;
@@ -268,6 +269,23 @@ public record GridTopology(Point2D center, int width, int height, double cellSiz
      */
     public IntStream indicesByArea(AreaExpression area) {
         return indices().filter(inArea(area));
+    }
+
+    /**
+     * Maps a stream of 2D spatial points to their corresponding distinct, valid grid cell indices.
+     * <p>
+     * Any points falling outside
+     * e the bounds of the grid topology (where {@link #indexOf(Point2D)}
+     * returns a negative value) are discarded.
+     * </p>
+     *
+     * @param points the stream of {@link Point2D} coordinates to resolve into cell indices
+     * @return an {@link IntStream} containing unique, non-negative cell indices within the grid
+     */
+    public IntStream indicesByPoints(Stream<Point2D> points) {
+        return points.mapToInt(this::indexOf)
+                .filter(i -> i >= 0)
+                .distinct();
     }
 
     /**
