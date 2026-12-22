@@ -103,7 +103,7 @@ class OccupancyMapperTest {
                 0, 0, x, 0, 0,
                 0, 0, x, 0, 0,
                 0, 0, o, 0, 0,
-        }, updated.logOdds());
+        }, updated.lidarLogOdds());
     }
 
     @ParameterizedTest
@@ -111,7 +111,7 @@ class OccupancyMapperTest {
     void testEgocentric(OccupancyMap map, Point2D centre, Angle dir, float[] expected) {
         OccupancyMap egoMap = mapper.egocentricMap(map, centre, dir, EGO_TOPOLOGY);
         assertEquals(EGO_TOPOLOGY, egoMap.topology());
-        assertArrayEquals(expected, egoMap.logOdds());
+        assertArrayEquals(expected, egoMap.lidarLogOdds());
     }
 
     @Test
@@ -128,7 +128,7 @@ class OccupancyMapperTest {
                 0, 0, I, 0, 0,
                 0, 0, I, 0, 0,
                 0, 0, X, 0, 0,
-        }, updated.logOdds());
+        }, updated.lidarLogOdds());
     }
 
     @Test
@@ -145,7 +145,7 @@ class OccupancyMapperTest {
                 0, 0, 0, 0, x,
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
-        }, updated.logOdds());
+        }, updated.lidarLogOdds());
     }
 
     @Test
@@ -162,7 +162,7 @@ class OccupancyMapperTest {
                 0, i, 0, 0, 0,
                 0, i, 0, 0, 0,
                 0, 0, x, 0, 0,
-        }, updated.logOdds());
+        }, updated.lidarLogOdds());
     }
 
     @Test
@@ -175,7 +175,7 @@ class OccupancyMapperTest {
                 0, 0, i, 0, 0,
                 0, 0, i, 0, 0,
                 0, 0, i, 0, 0,
-        }, updated.logOdds());
+        }, updated.lidarLogOdds());
     }
 
     @Test
@@ -188,7 +188,7 @@ class OccupancyMapperTest {
                 0, 0, i, 0, 0,
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
-        }, updated.logOdds());
+        }, updated.lidarLogOdds());
     }
 
     @Test
@@ -201,7 +201,7 @@ class OccupancyMapperTest {
                 i, i, i, 0, 0,
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
-        }, updated.logOdds());
+        }, updated.lidarLogOdds());
     }
 
     @Test
@@ -214,7 +214,7 @@ class OccupancyMapperTest {
                 0, 0, i, i, i,
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
-        }, updated.logOdds());
+        }, updated.lidarLogOdds());
     }
 
     @Test
@@ -227,7 +227,7 @@ class OccupancyMapperTest {
                 0, 0, i, 0, 0,
                 0, 0, i, 0, 0,
                 0, 0, x, 0, 0,
-        }, updated.logOdds());
+        }, updated.lidarLogOdds());
     }
 
     @Test
@@ -240,7 +240,7 @@ class OccupancyMapperTest {
                 0, 0, i, 0, 0,
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
-        }, updated.logOdds());
+        }, updated.lidarLogOdds());
     }
 
     @Test
@@ -253,7 +253,7 @@ class OccupancyMapperTest {
                 x, i, i, 0, 0,
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
-        }, updated.logOdds());
+        }, updated.lidarLogOdds());
     }
 
     @Test
@@ -266,7 +266,7 @@ class OccupancyMapperTest {
                 0, 0, i, i, x,
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
-        }, updated.logOdds());
+        }, updated.lidarLogOdds());
     }
 
     @Test
@@ -279,6 +279,6 @@ class OccupancyMapperTest {
                 i, i, i, i, i,
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
-        }, updated.logOdds());
+        }, updated.lidarLogOdds());
     }
 }

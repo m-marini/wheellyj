@@ -46,7 +46,7 @@ class OccupancyMapTest {
         };
         OccupancyMap map = new OccupancyMap(TOPOLOGY, logOdds);
         assertNotNull(map);
-        assertEquals(logOdds, map.logOdds());
+        assertEquals(logOdds, map.lidarLogOdds());
         float y_1 = 1.0f / (1.0f + (float) Math.E);
         float y1 = 1.0f / (1.0f + 1f / (float) Math.E);
         assertArrayEquals(new float[]{
@@ -64,7 +64,7 @@ class OccupancyMapTest {
                 0, 0, 0,
                 0, 0, 0,
                 0, 0, 0
-        }, map.logOdds());
+        }, map.lidarLogOdds());
         assertArrayEquals(new float[]{
                 0.5f, 0.5f, 0.5f,
                 0.5f, 0.5f, 0.5f,
