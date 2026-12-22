@@ -100,7 +100,7 @@ public class RadarMapBuilder {
      * @param mapText  the map text
      */
     public static Stream<Tuple2<Integer, String>> parseMapByIndices(GridTopology topology, String mapText) {
-        return parseMap(topology.gridSize(), mapText)
+        return parseMap(topology.cellSize(), mapText)
                 .map(t ->
                         t.v1(topology.indexOf(t.v1())))
                 .filter(t -> t.v1() >= 0);

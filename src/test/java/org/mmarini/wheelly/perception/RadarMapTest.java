@@ -102,7 +102,7 @@ public class RadarMapTest {
     void testCreate() {
         RadarMap map = createRadarMap();
 
-        assertEquals(GRID_SIZE, map.topology().gridSize());
+        assertEquals(GRID_SIZE, map.topology().cellSize());
 
         MapCell cell0 = map.cells()[0];
         assertThat(cell0.location(), pointCloseTo(-1, -1, 1e-3));

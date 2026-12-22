@@ -363,7 +363,7 @@ class InferenceFileTest {
             reader.init();
             assertEquals(TOPOLOGY.width(), reader.topology().width());
             assertEquals(TOPOLOGY.height(), reader.topology().height());
-            assertEquals(TOPOLOGY.gridSize(), reader.topology().gridSize(), MM);
+            assertEquals(TOPOLOGY.cellSize(), reader.topology().cellSize(), MM);
             assertThat(reader.topology().center(), pointCloseTo(TOPOLOGY.center(), MM));
             assertEquals(WORLD_MODEL_SPEC.robotMapSize(), reader.worldSpec().robotMapSize());
             RobotSpec robotSpec = reader.worldSpec().robotSpec();

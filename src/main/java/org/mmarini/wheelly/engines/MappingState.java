@@ -68,7 +68,6 @@ public class MappingState extends TimeOutState {
     public static final String TURN_ANGLE_ID = "turnAngle";
     public static final int DEFAULT_TURN_ANGLE = 120;
     public static final int MIN_TURN_DEG = 2;
-    public static final double EPSILON = sin(toRadians(1));
     public static final String TIMEOUT_ID = "timeout";
     public static final int DEFAULT_MIN_NUMBER_OF_SAMPLES = 1;
     public static final String MIN_NUMBER_OF_SAMPLES_ID = "minNumberOfSamples";
@@ -113,7 +112,7 @@ public class MappingState extends TimeOutState {
         if (distance == 0) {
             distance = status.robotSpec().maxRadarDistance();
         }
-        int dAngle = (int) round(toDegrees(asin(ctx.worldModel().getRadarMap().topology().gridSize() / sqrt(2) / distance) * 2));
+        int dAngle = (int) round(toDegrees(asin(ctx.worldModel().getRadarMap().topology().cellSize() / sqrt(2) / distance) * 2));
         dAngle = max(dAngle, MIN_TURN_DEG);
         // Turn right sensor
         Angle sensorDir = status.headDirection();

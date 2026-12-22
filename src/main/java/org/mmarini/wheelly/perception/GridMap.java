@@ -57,7 +57,7 @@ public record GridMap(GridTopology topology, MapCell[] cells, Point2D center, An
     public static GridMap create(RadarMap map, Point2D center, Angle direction, int mapSize) {
         GridTopology radarTopology = map.topology();
         Point2D mapCenter = radarTopology.outerSnap(center);
-        GridTopology mapTopology = GridTopology.create(new Point2D.Float(), mapSize, mapSize, radarTopology.gridSize());
+        GridTopology mapTopology = GridTopology.create(new Point2D.Float(), mapSize, mapSize, radarTopology.cellSize());
         int n = mapSize * mapSize;
         MapCell[] cells = new MapCell[n];
         Angle mapDirection = gridDirection(direction);

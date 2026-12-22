@@ -126,7 +126,7 @@ public record RangeRadarModeller(GridTopology topology,
         Point2D sensorLocation = signal.location();
         double distance = signal.distance();
         // Search for bound points of cell (nearest and farthest) related to the given signal
-        Tuple2<Point2D, Point2D> interval = Geometry.squareArcInterval(cell.location(), topology.gridSize(), sensorLocation,
+        Tuple2<Point2D, Point2D> interval = Geometry.squareArcInterval(cell.location(), topology.cellSize(), sensorLocation,
                 signal.direction(),
                 robotSpec.lidarFOV().div(2));
         if (interval == null) {

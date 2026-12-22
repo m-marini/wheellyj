@@ -46,8 +46,7 @@ import java.util.stream.Stream;
 import static java.lang.Math.clamp;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.wheelly.TestFunctions.matrixCloseTo;
 
 class UtilsTest {
@@ -117,6 +116,14 @@ class UtilsTest {
         assertThat(result.castTo(DataType.FLOAT), matrixCloseTo(new long[]{2}, 1e-2,
                 2.0f,
                 0.110557f));
+    }
+
+    @Test
+    void testINDGetIndexing() {
+        INDArray t = Nd4j.arange(0, 8, 1).castTo(DataType.FLOAT).reshape(4, 2);
+        INDArray i = Nd4j.createFromArray(1, 2);
+        INDArray r = t.get(i);
+        assertArrayEquals(new long[]{3, 2}, r.shape());
     }
 
     @ParameterizedTest

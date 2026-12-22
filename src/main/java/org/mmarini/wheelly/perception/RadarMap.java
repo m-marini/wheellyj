@@ -193,11 +193,11 @@ public record RadarMap(GridTopology topology, MapCell[] cells,
      * @param safeDistance safe distance (m)
      */
     public boolean freeTrajectory(Point2D from, Point2D to, double safeDistance) {
-        double size = topology.gridSize();
+        double size = topology.cellSize();
         Angle dir = Angle.direction(from, to);
         double distance = from.distance(to);
         double maxDistance = distance + safeDistance;
-        double width = safeDistance + topology.gridSize() / sqrt(2);
+        double width = safeDistance + topology.cellSize() / sqrt(2);
         AreaExpression sensibleArea = AreaExpression.roundSegment(from, to, width);
         return topology.indices()
                 .filter(cellIs(MapCell::hindered))

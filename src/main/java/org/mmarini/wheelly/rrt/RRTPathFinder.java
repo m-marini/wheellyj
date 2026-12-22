@@ -217,7 +217,7 @@ public class RRTPathFinder {
     protected RRTPathFinder(Config config, RadarMap map, Set<Point2D> targets, List<Point2D> freeLocations, Random random) {
         this.map = requireNonNull(map);
         this.config = requireNonNull(config);
-        this.safetyDistance = ROBOT_RADIUS + map.topology().gridSize() / sqrt(2);
+        this.safetyDistance = ROBOT_RADIUS + map.topology().cellSize() / sqrt(2);
         this.freeLocations = new ArrayList<>(freeLocations);
         this.targets = requireNonNull(targets);
         this.random = requireNonNull(random);
