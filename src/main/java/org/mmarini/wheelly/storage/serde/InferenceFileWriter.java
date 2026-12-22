@@ -147,7 +147,7 @@ public class InferenceFileWriter implements InferenceWriter {
                 .setCenter(centre)
                 .setWidth(topology.width())
                 .setHeight(topology.height())
-                .setGridSize((float) topology.gridSize())
+                .setGridSize((float) topology.cellSize())
                 .build();
     }
 

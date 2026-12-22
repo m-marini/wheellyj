@@ -29,6 +29,7 @@
 package org.mmarini.wheelly.batch;
 
 import io.reactivex.rxjava3.core.Flowable;
+import io.reactivex.rxjava3.core.Scheduler;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.processors.PublishProcessor;
 import io.reactivex.rxjava3.schedulers.Schedulers;
@@ -52,6 +53,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -84,6 +86,7 @@ import static java.util.Objects.requireNonNull;
  */
 public class BinFilesDatasetIterator implements RLDatasetIterator, AutoCloseable {
     private static final Logger logger = LoggerFactory.getLogger(BinFilesDatasetIterator.class);
+    private static final Scheduler IO_SCHEDULER = Schedulers.from(Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors()));
     private final Map<String, ? extends ArrayReader> statesFile;
     private final Map<String, ? extends ArrayReader> actionMasksFile;
     private final ArrayReader rewardsFile;
@@ -161,14 +164,16 @@ public class BinFilesDatasetIterator implements RLDatasetIterator, AutoCloseable
                         new ParallelTaskData<>(1, entry.getKey(), entry.getValue()));
         return Flowable.fromIterable(Stream.concat(stateLoaders, actionLoaders).toList())
                 .parallel()
-                .runOn(Schedulers.io())
+                .runOn(IO_SCHEDULER)
                 .map(loader -> {
-                    long pos = loader.reader().position();
-                    logger.atInfo().log("Loading {} from {} ...", loader.key(), pos);
+                    long m = loader.idx == 0 ? n + 1 : n;
+                    logger.atInfo().log("Loading {} from {} size {} ...",
+                            loader.key(), datasetCursor, m);
                     INDArray data = loader.reader()
                             .seek(datasetCursor)
-                            .read(loader.idx == 0 ? n + 1 : n);
-                    logger.atInfo().log("Loaded {} from {} ...", loader.key(), pos);
+                            .read(m);
+                    logger.atInfo().log("Loaded {} from {} size {} ...",
+                            loader.key(), datasetCursor, m);
                     return new ParallelTaskData<>(loader.idx(), loader.key(), data);
                 })
                 .sequential()

@@ -110,7 +110,7 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
 
     public T applyMap(String mapText) {
         radarMapBuilder.radarMap(mapText);
-        markersBuilder.markers(radarMapBuilder.topology().gridSize(), mapText);
+        markersBuilder.markers(radarMapBuilder.topology().cellSize(), mapText);
         robotLocation(mapText, ROBOT_ID);
         return (T) this;
     }
@@ -288,7 +288,7 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
     }
 
     public T robotLocation(String mapText, String id) {
-        robotStatusBuilder.robotLocation(RadarMapBuilder.parseMap(radarMapBuilder.topology().gridSize(), mapText)
+        robotStatusBuilder.robotLocation(RadarMapBuilder.parseMap(radarMapBuilder.topology().cellSize(), mapText)
                 .filter(t -> id.equals(t.v2()))
                 .map(Tuple2::v1)
                 .findAny()

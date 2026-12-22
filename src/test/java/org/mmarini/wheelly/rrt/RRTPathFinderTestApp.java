@@ -111,7 +111,7 @@ public class RRTPathFinderTestApp {
     private static RadarMap createMap(String map) {
         return new RadarMapBuilder()
                 .radarSize(DEFAULT_TOPOLOGY.width(), DEFAULT_TOPOLOGY.height())
-                .gridSize(DEFAULT_TOPOLOGY.gridSize())
+                .gridSize(DEFAULT_TOPOLOGY.cellSize())
                 .radarMap(map)
                 .build();
     }

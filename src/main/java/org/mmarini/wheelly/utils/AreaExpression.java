@@ -394,7 +394,7 @@ public interface AreaExpression {
             }
             int i = idx % w;
             int j = idx / w;
-            double grid = topology.gridSize();
+            double grid = topology.cellSize();
             double ox = -w * grid / 2;
             double oy = -topology.height() * grid / 2;
             double x0 = p0.getX();
@@ -413,7 +413,7 @@ public interface AreaExpression {
                 x = (i + 1) * grid + ox;
                 // Compute y intersection
                 double y = x * m + p;
-                if (topology.contains(i, j)) {
+                if (topology.contains(j, i)) {
                     builder.add(i + j * w);
                 }
                 if (dy >= 0) {
@@ -422,7 +422,7 @@ public interface AreaExpression {
                     if (y >= yc) {
                         // intersect in upper cell
                         j++;
-                        if (topology.contains(i, j)) {
+                        if (topology.contains(j, i)) {
                             builder.add(i + j * w);
                         }
                     }
@@ -432,7 +432,7 @@ public interface AreaExpression {
                     if (y <= yc) {
                         // intersect in upper cell
                         j--;
-                        if (topology.contains(i, j)) {
+                        if (topology.contains(j, i)) {
                             builder.add(i + j * w);
                         }
                     }
@@ -452,7 +452,7 @@ public interface AreaExpression {
             }
             int i = idx % w;
             int j = idx / w;
-            double grid = topology.gridSize();
+            double grid = topology.cellSize();
             double ox = -w * grid / 2;
             double oy = -topology.height() * grid / 2;
             double x0 = p0.getX();
@@ -471,7 +471,7 @@ public interface AreaExpression {
                 y = (j + 1) * grid + oy;
                 // Compute x intersection
                 double x = y * m + p;
-                if (topology.contains(i, j)) {
+                if (topology.contains(j, i)) {
                     builder.add(i + j * w);
                 }
                 if (dx >= 0) {
@@ -480,7 +480,7 @@ public interface AreaExpression {
                     if (x >= xc) {
                         // intersect in upper cell
                         i++;
-                        if (topology.contains(i, j)) {
+                        if (topology.contains(j, i)) {
                             builder.add(i + j * w);
                         }
                     }
@@ -490,7 +490,7 @@ public interface AreaExpression {
                     if (x <= xc) {
                         // intersect in upper cell
                         i--;
-                        if (topology.contains(i, j)) {
+                        if (topology.contains(j, i)) {
                             builder.add(i + j * w);
                         }
                     }

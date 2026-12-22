@@ -50,7 +50,7 @@ import static org.mmarini.wheelly.utils.AppYaml.loadDoubleArray;
 public record MapBuilder(int size, double gridSize, AreaExpression exp, Map<String, AreaExpression> labelAreas) {
     public static final String SCHEMA_NAME = "https://mmarini.org/wheelly/map-schema-1.0";
     public static final String SIZE_ID = "size";
-    public static final String GRID_SIZE_ID = "gridSize";
+    public static final String GRID_SIZE_ID = "cellSize";
     public static final String SHAPES_ID = "shapes";
     public static final String RADIUS_ID = "radius";
     public static final String COMPONENTS_ID = "components";

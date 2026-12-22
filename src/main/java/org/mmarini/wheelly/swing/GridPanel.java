@@ -53,7 +53,7 @@ public class GridPanel extends BaseRadarPanel {
      */
     private static BaseShape createMap(GridMap map) {
         return map != null
-                ? createMapShape((float) map.topology().gridSize(), map.cells())
+                ? createMapShape((float) map.topology().cellSize(), map.cells())
                 : null;
     }
 
@@ -89,8 +89,8 @@ public class GridPanel extends BaseRadarPanel {
         GridTopology topology = map.topology();
         setGridShape(topology, GRID_SIZE);
         setPreferredSize(new Dimension(
-                (int) (getScale() * topology.width() / topology.gridSize() / DEFAULT_WORLD_SIZE),
-                (int) (getScale() * topology.height() / topology.gridSize() / DEFAULT_WORLD_SIZE)));
+                (int) (getScale() * topology.width() / topology.cellSize() / DEFAULT_WORLD_SIZE),
+                (int) (getScale() * topology.height() / topology.cellSize() / DEFAULT_WORLD_SIZE)));
         repaint();
     }
 

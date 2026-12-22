@@ -190,7 +190,7 @@ public class MapPanel extends LayeredCanvas {
      */
     public void radarMap(RadarMap radarMap) {
         GridTopology topology = radarMap.topology();
-        double gridSize = topology.gridSize();
+        double gridSize = topology.cellSize();
         int worldSize = max(topology.width(), topology.height());
         int size = round(scale() * worldSize * gridSize + MAP_INSETS);
         setLayer(Layers.GRID.ordinal(), BaseShape.createGridShape(topology, GRID_SIZE));

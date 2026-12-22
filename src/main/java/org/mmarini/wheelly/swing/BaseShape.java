@@ -130,7 +130,7 @@ public interface BaseShape {
      * @param gridSize the grid size (m)
      */
     static BaseShape createGridShape(GridTopology topology, float gridSize) {
-        float size = (float) (max(topology.width(), topology.height()) * topology.gridSize());
+        float size = (float) (max(topology.width(), topology.height()) * topology.cellSize());
         return createGridShape(size, gridSize);
     }
 
