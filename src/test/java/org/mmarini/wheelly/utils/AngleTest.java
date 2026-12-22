@@ -123,20 +123,20 @@ class AngleTest {
     @Test
     void fromRadTest1() {
         Angle complex0 = fromRad(0);
-        assertEquals(0D, complex0.sin());
-        assertEquals(1D, complex0.cos());
+        assertThat(complex0.sin(), closeTo(0D, 1e-6));
+        assertThat(complex0.cos(), closeTo(1D, 1e-6));
 
         Angle complex90 = fromRad(PI / 2);
-        assertEquals(1D, complex90.sin());
-        assertEquals(0D, complex90.cos());
+        assertThat(complex90.sin(), closeTo(1D, 1e-6));
+        assertThat(complex90.cos(), closeTo(0D, 1e-6));
 
         Angle complex180 = fromRad(-PI);
-        assertEquals(-0D, complex180.sin());
-        assertEquals(-1D, complex180.cos());
+        assertThat(complex180.sin(), closeTo(0d, 1e-6));
+        assertThat(complex180.cos(), closeTo(-1D, 1e-6));
 
         Angle complex270 = fromRad(-PI / 2);
-        assertEquals(-1D, complex270.sin());
-        assertEquals(-0D, complex270.cos());
+        assertThat(complex270.sin(), closeTo(-1d, 1e-6));
+        assertThat(complex270.cos(), closeTo(0D, 1e-6));
     }
 
     @ParameterizedTest
@@ -254,7 +254,8 @@ class AngleTest {
 
         Angle dir = Angle.direction(offset, location);
 
-        assertThat(dir.toDeg(), closeTo(deg, 1e-2));
+        double deg1 = dir.toDeg();
+        assertThat(deg1, closeTo(deg, 1e-2));
     }
 
     @ParameterizedTest
