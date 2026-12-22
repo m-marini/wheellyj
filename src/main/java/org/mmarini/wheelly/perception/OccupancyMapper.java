@@ -33,12 +33,12 @@ import org.mmarini.wheelly.utils.Angle;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
 import java.util.Arrays;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
-import java.util.stream.IntStream;
 
 import static java.lang.Math.PI;
 import static java.lang.Math.clamp;
-import static org.mmarini.wheelly.utils.Geometry.arcPoints;
+import static org.mmarini.wheelly.utils.Geometry.forEachArcPoints;
 
 /**
  * Updates and transforms occupancy grid maps using log-odds probability representation.
@@ -126,42 +126,82 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
     public OccupancyMap updateContacts(OccupancyMap map, Point2D centre, Angle dir, double distance, boolean frontClearance, boolean rearClearance) {
         GridTopology topology = map.topology();
         float[] contactsLogOdds = Arrays.copyOf(map.contactsLogOdds(), map.contactsLogOdds().length);
-        IntStream frontCells = topology.indicesByPoints(arcPoints(centre, distance, dir, PI, topology.cellSize()));
-        IntStream rearCells = topology.indicesByPoints(arcPoints(centre, distance, dir.opposite(), PI, topology.cellSize()));
-        IntConsumer clearConsumer = i -> contactsLogOdds[i] += contactLogFree;
-        IntConsumer contactConsumer = i -> contactsLogOdds[i] += contactLogOcc;
-        frontCells.forEach(frontClearance ? clearConsumer : contactConsumer);
-        rearCells.forEach(rearClearance ? clearConsumer : contactConsumer);
-        for (int i = 0; i < contactsLogOdds.length; i++) {
-            contactsLogOdds[i] = clamp(contactsLogOdds[i], contactLogMin, contactLogMax);
+        boolean[] visited = new boolean[topology.numCells()];
+        Consumer<Point2D> clearConsumer = p -> {
+            int i = topology.indexOf(p);
+            if (i >= 0 && !visited[i]) {
+                contactsLogOdds[i] += contactLogFree;
+                visited[i] = true;
+            }
+        };
+        Consumer<Point2D> contactConsumer = p -> {
+            int i = topology.indexOf(p);
+            if (i >= 0 && !visited[i]) {
+                contactsLogOdds[i] += contactLogOcc;
+                visited[i] = true;
+            }
+        };
+
+        if (!frontClearance) {
+            forEachArcPoints(centre, distance, dir, PI, topology.cellSize(), contactConsumer);
+        }
+        forEachArcPoints(centre, distance, dir.opposite(), PI, topology.cellSize(),
+                rearClearance ? clearConsumer : contactConsumer);
+        if (frontClearance) {
+            forEachArcPoints(centre, distance, dir, PI, topology.cellSize(), clearConsumer);
         }
         return new OccupancyMap(topology, map.lidarLogOdds(), contactsLogOdds);
     }
 
     /**
-     * Updates an occupancy map by casting a single sensor ray and adjusting cell log-odds along its path.
+     * Updates the LiDAR log-odds occupancy grid using new measurements from both front and rear LiDAR sensors.
      * <p>
-     * Cells traversed along the ray are updated with {@link #lidarLogFree}. If {@code signal} is {@code true},
-     * the terminal cell at the given {@code distance} is instead updated with {@link #lidarLogOcc}.
-     * All updated values are clamped between {@link #lidarLogMin} and {@link #lidarLogMax}.
+     * For each sensor, a ray is traced along the beam trajectory using Bresenham's line algorithm.
+     * Cells along the free path have their occupancy log-odds decreased by {@code lidarLogFree}, whereas
+     * the terminal target cell has its log-odds increased by {@code lidarLogOcc} if an obstacle echo
+     * ({@code frontSignal} or {@code rearSignal}) was detected. When both beams intersect the same cell,
+     * the update is applied only once. All resulting log-odds values are clamped within
+     * {@code [lidarLogMin, lidarLogMax]}.
      * </p>
      *
-     * @param map      the initial occupancy map to update
-     * @param from     the starting coordinates of the sensor ray
-     * @param dir      the direction angle of the sensor ray
-     * @param distance the measured distance along the ray
-     * @param signal   {@code true} if an obstacle hit was detected at the end of the ray; {@code false} otherwise
-     * @return a new {@link OccupancyMap} containing the updated log-odds values
+     * @param map           the current {@link OccupancyMap} to update
+     * @param dir           the heading {@link Angle} of the robot (forward direction)
+     * @param frontLocation the world coordinates of the front LiDAR sensor
+     * @param frontDistance the measured distance along the front LiDAR beam
+     * @param frontSignal   {@code true} if the front LiDAR detected an obstacle echo at {@code frontDistance};
+     *                      {@code false} if the beam reached maximum range without a hit
+     * @param rearLocation  the world coordinates of the rear LiDAR sensor
+     * @param rearDistance  the measured distance along the rear LiDAR beam
+     * @param rearSignal    {@code true} if the rear LiDAR detected an obstacle echo at {@code rearDistance};
+     *                      {@code false} if the beam reached maximum range without a hit
+     * @return a new {@link OccupancyMap} containing the updated LiDAR log-odds values and unchanged contact log-odds
+     * @throws NullPointerException if {@code map}, {@code dir}, {@code frontLocation}, or {@code rearLocation} is null
      */
-    public OccupancyMap updateRay(OccupancyMap map, Point2D from, Angle dir, double distance, boolean signal) {
-        Point2D to = dir.at(from, distance);
-        int last = map.topology().indexOf(to);
+    public OccupancyMap updateLidars(OccupancyMap map, Angle dir,
+                                     Point2D frontLocation, double frontDistance, boolean frontSignal,
+                                     Point2D rearLocation, double rearDistance, boolean rearSignal) {
         float[] oddCells = Arrays.copyOf(map.lidarLogOdds(), map.lidarLogOdds().length);
-        map.topology().bresenham(from, to, i ->
-                oddCells[i] = clamp(oddCells[i] + (i == last && signal
-                                ? lidarLogOcc
-                                : lidarLogFree),
-                        lidarLogMin, lidarLogMax));
-        return new OccupancyMap(map.topology(), oddCells, oddCells);
+
+        Point2D frontTo = dir.at(frontLocation, frontDistance);
+        int frontTarget = map.topology().indexOf(frontTo);
+
+        boolean[] visited = new boolean[map.topology().numCells()];
+
+        Point2D rearTo = dir.opposite().at(rearLocation, rearDistance);
+        int rearTarget = map.topology().indexOf(rearTo);
+        IntConsumer consumer = i -> {
+            if (!visited[i]) {
+                float deltaLog = (i == frontTarget && frontSignal)
+                        || (i == rearTarget && rearSignal)
+                        ? lidarLogOcc
+                        : lidarLogFree;
+                oddCells[i] = clamp(oddCells[i] + deltaLog, lidarLogMin, lidarLogMax);
+                visited[i] = true;
+            }
+        };
+        map.topology().bresenham(frontLocation, frontTo, consumer);
+        map.topology().bresenham(rearLocation, rearTo, consumer);
+
+        return new OccupancyMap(map.topology(), oddCells, map.contactsLogOdds());
     }
 }

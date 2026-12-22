@@ -36,7 +36,6 @@ import java.util.Set;
 import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 import static java.lang.Math.round;
 import static java.util.Objects.requireNonNull;
@@ -131,30 +130,11 @@ public record GridTopology(Point2D center, int width, int height, double cellSiz
     }
 
     /**
-     * Traces a straight line between two grid cells specified by their linear indices using
-     * Bresenham's line algorithm, passing each intersected cell index within the grid boundaries
-     * to the specified consumer.
-     * <p>
-     * Both indices are converted into {@code (row, column)} coordinates assuming row-major ordering
-     * ({@code row = index / width}, {@code column = index % width}) before delegating to
-     * {@link #bresenham(int, int, int, int, IntConsumer)}.
-     * </p>
-     *
-     * @param i0       the starting linear cell index (inclusive)
-     * @param i1       the ending linear cell index (inclusive)
-     * @param consumer the {@link IntConsumer} accepting the linear cell index for each valid cell along the line
-     * @throws NullPointerException if {@code consumer} is null and at least one valid cell is visited
-     */
-    public void bresenham(int i0, int i1, IntConsumer consumer) {
-        bresenham(i0 / width, i0 % width, i1 / width, i1 % width, consumer);
-    }
-
-    /**
      * Traces a straight line between two 2D world points using Bresenham's line algorithm,
      * passing the linear index of each intersected cell within the grid boundaries to the specified consumer.
      * <p>
      * Both endpoints are first snapped to their nearest unbounded {@code [row, column]} grid indices
-     * via {@link #snapToGridIndex(double, double)} before delegating to
+     * via {@link #snapToGridIndex(Point2D)} before delegating to
      * {@link #bresenham(int, int, int, int, IntConsumer)}. This allows lines starting or ending
      * outside the grid to be accurately clipped to the grid boundaries.
      * </p>
@@ -168,7 +148,7 @@ public record GridTopology(Point2D center, int width, int height, double cellSiz
     public void bresenham(Point2D from, Point2D to, IntConsumer consumer) {
         int[] fromIdx = snapToGridIndex(from);
         int[] toIdx = snapToGridIndex(to);
-        bresenham(fromIdx[0], fromIdx[1], toIdx[0], toIdx[1], consumer);
+         bresenham(fromIdx[0], fromIdx[1], toIdx[0], toIdx[1],consumer);
     }
 
     /**
@@ -272,23 +252,6 @@ public record GridTopology(Point2D center, int width, int height, double cellSiz
     }
 
     /**
-     * Maps a stream of 2D spatial points to their corresponding distinct, valid grid cell indices.
-     * <p>
-     * Any points falling outside
-     * e the bounds of the grid topology (where {@link #indexOf(Point2D)}
-     * returns a negative value) are discarded.
-     * </p>
-     *
-     * @param points the stream of {@link Point2D} coordinates to resolve into cell indices
-     * @return an {@link IntStream} containing unique, non-negative cell indices within the grid
-     */
-    public IntStream indicesByPoints(Stream<Point2D> points) {
-        return points.mapToInt(this::indexOf)
-                .filter(i -> i >= 0)
-                .distinct();
-    }
-
-    /**
      * Snaps a 2D point to the centre of the nearest grid cell, constrained within the grid boundaries.
      *
      * @param point the point to snap
@@ -340,6 +303,15 @@ public record GridTopology(Point2D center, int width, int height, double cellSiz
         return new Point2D.Double(
                 (2 * j - width + 1) * cellSize / 2 + center.getX(),
                 (2 * i - height + 1) * cellSize / 2 + center.getY());
+    }
+
+    /**
+     * Returns the total number of cells in the grid.
+     *
+     * @return the product of {@code width} and {@code height}
+     */
+    public int numCells() {
+        return width * height;
     }
 
     /**

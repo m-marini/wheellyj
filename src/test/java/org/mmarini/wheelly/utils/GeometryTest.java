@@ -39,6 +39,7 @@ import org.mmarini.Tuple2;
 
 import java.awt.geom.Point2D;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -50,8 +51,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mmarini.Matchers.*;
 import static org.mmarini.wheelly.TestFunctions.jsonFileArguments;
 import static org.mmarini.wheelly.utils.Angle.fromDeg;
-import static org.mmarini.wheelly.utils.Geometry.arcAngles;
-import static org.mmarini.wheelly.utils.Geometry.arcPoints;
+import static org.mmarini.wheelly.utils.Geometry.forEachArcAngles;
+import static org.mmarini.wheelly.utils.Geometry.forEachArcPoints;
 
 class GeometryTest {
 
@@ -101,7 +102,7 @@ class GeometryTest {
 
     /**
      * Returns the dataset for test
-     * center, from, directionDeg, expected list
+     * centre, from, directionDeg, expected list
      */
     public static Stream<Arguments> lineSquareProjectionsDataset() {
         return Stream.of(
@@ -359,7 +360,7 @@ class GeometryTest {
     @MethodSource("lineSquareProjectionsDataset")
     void lineSquareProjectionsTest(Point2D center, Point2D from, int direction, List<Point2D> expected) {
         // Given a departure point
-        // And the square center
+        // And the square centre
         // And the square size
         double size = 1;
 
@@ -389,7 +390,7 @@ class GeometryTest {
             "1,1, 45, 2,2, 0,1.414",
     })
     void projectLineTest(double xc, double yc, int direction, double xt, double yt, double xp, double yp) {
-        // Given a center point and a directionDeg
+        // Given a centre point and a directionDeg
         Point2D center = new Point2D.Double(xc, yc);
         // And a target point
         Point2D to = new Point2D.Double(xt, yt);
@@ -443,7 +444,8 @@ class GeometryTest {
         double dir = 0;
         double size = PI;
         double step = PI / 6;
-        List<Angle> angles = arcAngles(dir, size, step).toList();
+        List<Angle> angles = new ArrayList<>();
+        forEachArcAngles(dir, size, step, angles::add);
         assertThat(angles, contains(
                 angleCloseTo(-90),
                 angleCloseTo(-60),
@@ -460,7 +462,8 @@ class GeometryTest {
         double dir = toRadians(15);
         double size = toRadians(20);
         double step = toRadians(3);
-        List<Angle> angles = arcAngles(dir, size, step).toList();
+        List<Angle> angles = new ArrayList<>();
+        forEachArcAngles(dir, size, step, angles::add);
         assertThat(angles, contains(
                 angleCloseTo(-10 + 15),
                 angleCloseTo(-9 + 15),
@@ -481,7 +484,8 @@ class GeometryTest {
         Point2D center = new Point2D.Double(x, y);
         double angleSize = toRadians(20);
         double step = toRadians(6) * radius;
-        List<Point2D> angles = arcPoints(center, radius, direction, angleSize, step).toList();
+        List<Point2D> angles = new ArrayList<>();
+        forEachArcPoints(center, radius, direction, angleSize, step, angles::add);
         assertThat(angles, contains(
                 pointCloseTo(x + radius * sin(toRadians(dirDeg - 10)), y + radius * cos(toRadians(dirDeg - 10)), 1e-3),
                 pointCloseTo(x + radius * sin(toRadians(dirDeg - 6)), y + radius * cos(toRadians(dirDeg - 6)), 1e-3),

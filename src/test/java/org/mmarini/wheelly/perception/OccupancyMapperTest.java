@@ -98,17 +98,22 @@ class OccupancyMapperTest {
 
     @Test
     void testDoubleUpdateLidarSignal0() {
-        OccupancyMap updated = mapper.updateRay(map, new Point2D.Double(), DEG0, 0.4, true);
-        updated = mapper.updateRay(updated, new Point2D.Double(), DEG0, 0.4, true);
+        OccupancyMap updated = mapper.updateLidars(map, DEG0,
+                new Point2D.Double(), 0.4, true,
+                new Point2D.Double(), 0.2, true);
+
+        updated = mapper.updateLidars(updated, DEG0,
+                new Point2D.Double(), 0.4, true,
+                new Point2D.Double(), 0.2, true);
         assertNotNull(updated);
-        float x = mapper.lidarLogFree() * 2;
-        float o = mapper.lidarLogOcc() * 2;
+        float i = mapper.lidarLogFree() * 2;
+        float x = mapper.lidarLogOcc() * 2;
         assertArrayEquals(new float[]{
                 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0,
                 0, 0, x, 0, 0,
+                0, 0, i, 0, 0,
+                0, 0, i, 0, 0,
                 0, 0, x, 0, 0,
-                0, 0, o, 0, 0,
         }, updated.lidarLogOdds());
     }
 
@@ -125,12 +130,14 @@ class OccupancyMapperTest {
         OccupancyMap updated = map;
 
         for (int i = 0; i < 8; i++) {
-            updated = mapper.updateRay(updated, new Point2D.Double(), DEG0, 0.4, true);
+            updated = mapper.updateLidars(updated, DEG0,
+                    new Point2D.Double(), 0.4, true,
+                    new Point2D.Double(), 0.2, true);
         }
         assertNotNull(updated);
         assertArrayEquals(new float[]{
                 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0,
+                0, 0, X, 0, 0,
                 0, 0, I, 0, 0,
                 0, 0, I, 0, 0,
                 0, 0, X, 0, 0,
@@ -143,7 +150,9 @@ class OccupancyMapperTest {
         Point2D to = new Point2D.Double(0.4, 0);
         Angle a = direction(from, to);
         double d = from.distance(to);
-        OccupancyMap updated = mapper.updateRay(map, from, a, d, true);
+        OccupancyMap updated = mapper.updateLidars(map, a,
+                from, d, true,
+                from, 1, false);
         assertNotNull(updated);
         assertArrayEquals(new float[]{
                 i, i, 0, 0, 0,
@@ -160,7 +169,9 @@ class OccupancyMapperTest {
         Point2D to = new Point2D.Double(0, 0.4);
         Angle a = direction(from, to);
         double d = from.distance(to);
-        OccupancyMap updated = mapper.updateRay(map, from, a, d, true);
+        OccupancyMap updated = mapper.updateLidars(map, a,
+                from, d, true,
+                from, 1, false);
         assertNotNull(updated);
         assertArrayEquals(new float[]{
                 i, 0, 0, 0, 0,
@@ -173,11 +184,13 @@ class OccupancyMapperTest {
 
     @Test
     void testUpdateLidarNoSignal0() {
-        OccupancyMap updated = mapper.updateRay(map, new Point2D.Double(), DEG0, 0.4, false);
+        OccupancyMap updated = mapper.updateLidars(map, DEG0,
+                new Point2D.Double(), 0.4, false,
+                new Point2D.Double(), 0.2, false);
         assertNotNull(updated);
         assertArrayEquals(new float[]{
                 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0,
+                0, 0, i, 0, 0,
                 0, 0, i, 0, 0,
                 0, 0, i, 0, 0,
                 0, 0, i, 0, 0,
@@ -186,25 +199,29 @@ class OccupancyMapperTest {
 
     @Test
     void testUpdateLidarNoSignal180() {
-        OccupancyMap updated = mapper.updateRay(map, new Point2D.Double(), DEG180, 0.4, false);
+        OccupancyMap updated = mapper.updateLidars(map, DEG180,
+                new Point2D.Double(), 0.4, false,
+                new Point2D.Double(), 0.2, false);
         assertNotNull(updated);
         assertArrayEquals(new float[]{
                 0, 0, i, 0, 0,
                 0, 0, i, 0, 0,
                 0, 0, i, 0, 0,
-                0, 0, 0, 0, 0,
+                0, 0, i, 0, 0,
                 0, 0, 0, 0, 0,
         }, updated.lidarLogOdds());
     }
 
     @Test
     void testUpdateLidarNoSignal270() {
-        OccupancyMap updated = mapper.updateRay(map, new Point2D.Double(), DEG270, 0.4, false);
+        OccupancyMap updated = mapper.updateLidars(map, DEG270,
+                new Point2D.Double(), 0.4, false,
+                new Point2D.Double(), 0.2, false);
         assertNotNull(updated);
         assertArrayEquals(new float[]{
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
-                i, i, i, 0, 0,
+                i, i, i, i, 0,
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
         }, updated.lidarLogOdds());
@@ -212,12 +229,14 @@ class OccupancyMapperTest {
 
     @Test
     void testUpdateLidarNoSignal90() {
-        OccupancyMap updated = mapper.updateRay(map, new Point2D.Double(), DEG90, 0.4, false);
+        OccupancyMap updated = mapper.updateLidars(map, DEG90,
+                new Point2D.Double(), 0.4, false,
+                new Point2D.Double(), 0.2, false);
         assertNotNull(updated);
         assertArrayEquals(new float[]{
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
-                0, 0, i, i, i,
+                0, i, i, i, i,
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
         }, updated.lidarLogOdds());
@@ -225,11 +244,13 @@ class OccupancyMapperTest {
 
     @Test
     void testUpdateLidarSignal0() {
-        OccupancyMap updated = mapper.updateRay(map, new Point2D.Double(), DEG0, 0.4, true);
+        OccupancyMap updated = mapper.updateLidars(map, DEG0,
+                new Point2D.Double(), 0.4, true,
+                new Point2D.Double(), 0.2, true);
         assertNotNull(updated);
         assertArrayEquals(new float[]{
                 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0,
+                0, 0, x, 0, 0,
                 0, 0, i, 0, 0,
                 0, 0, i, 0, 0,
                 0, 0, x, 0, 0,
@@ -238,25 +259,29 @@ class OccupancyMapperTest {
 
     @Test
     void testUpdateLidarSignal180() {
-        OccupancyMap updated = mapper.updateRay(map, new Point2D.Double(), DEG180, 0.4, true);
+        OccupancyMap updated = mapper.updateLidars(map, DEG180,
+                new Point2D.Double(), 0.4, true,
+                new Point2D.Double(), 0.2, true);
         assertNotNull(updated);
         assertArrayEquals(new float[]{
                 0, 0, x, 0, 0,
                 0, 0, i, 0, 0,
                 0, 0, i, 0, 0,
-                0, 0, 0, 0, 0,
+                0, 0, x, 0, 0,
                 0, 0, 0, 0, 0,
         }, updated.lidarLogOdds());
     }
 
     @Test
     void testUpdateLidarSignal270() {
-        OccupancyMap updated = mapper.updateRay(map, new Point2D.Double(), DEG270, 0.4, true);
+        OccupancyMap updated = mapper.updateLidars(map, DEG270,
+                new Point2D.Double(), 0.4, true,
+                new Point2D.Double(), 0.2, true);
         assertNotNull(updated);
         assertArrayEquals(new float[]{
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
-                x, i, i, 0, 0,
+                x, i, i, x, 0,
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
         }, updated.lidarLogOdds());
@@ -264,12 +289,14 @@ class OccupancyMapperTest {
 
     @Test
     void testUpdateLidarSignal90() {
-        OccupancyMap updated = mapper.updateRay(map, new Point2D.Double(), DEG90, 0.4, true);
+        OccupancyMap updated = mapper.updateLidars(map, DEG90,
+                new Point2D.Double(), 0.4, true,
+                new Point2D.Double(), 0.2, true);
         assertNotNull(updated);
         assertArrayEquals(new float[]{
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
-                0, 0, i, i, x,
+                0, x, i, i, x,
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
         }, updated.lidarLogOdds());
@@ -277,7 +304,9 @@ class OccupancyMapperTest {
 
     @Test
     void testUpdateLidarSignalOutOfRange() {
-        OccupancyMap updated = mapper.updateRay(map, new Point2D.Double(-1, 0), DEG90, 2, true);
+        OccupancyMap updated = mapper.updateLidars(map, DEG90,
+                new Point2D.Double(-1, 0), 2, true,
+                new Point2D.Double(-1, 0), 2, true);
         assertNotNull(updated);
         assertArrayEquals(new float[]{
                 0, 0, 0, 0, 0,
