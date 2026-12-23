@@ -45,7 +45,6 @@ import static java.util.Objects.requireNonNull;
  * @param robotStatus     the current pose, velocity, and sensor readings of the robot
  * @param radarMap        the map built from radar distance measurements
  * @param markers         a map associating marker identifiers with detected {@link FiducialMarker} instances
- * @param gridMap         the discrete grid-based representation of the environment
  * @param prevCameraEvent the most recent correlated camera event processed by the perception pipeline
  * @param occupancyMap    the probabilistic occupancy grid combining LiDAR and contact sensor log-odds
  * @param egocentricMap
@@ -53,10 +52,9 @@ import static java.util.Objects.requireNonNull;
 public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
                          RadarMap radarMap,
                          Map<Integer, FiducialMarker> markers,
-                         GridMap gridMap,
                          CorrelatedCameraEvent prevCameraEvent,
                          OccupancyMap occupancyMap, OccupancyMap egocentricMap) implements
-        WithRadarMap, WithRobotStatus, WithFiducialMarkers, WithGridMap, WithOccupancyMap {
+        WithRadarMap, WithRobotStatus, WithFiducialMarkers, WithOccupancyMap {
 
     /**
      * Creates the world model
@@ -65,7 +63,6 @@ public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
      * @param robotStatus     the robot status
      * @param radarMap        the radar map
      * @param markers         the markers
-     * @param gridMap         the grid map
      * @param prevCameraEvent the previous camera event
      * @param occupancyMap    the occupancy map
      * @param egocentricMap   the egocentric map
@@ -81,7 +78,7 @@ public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
     public WorldModel egocentricMap(OccupancyMap egocentricMap) {
         return Objects.equals(egocentricMap, this.egocentricMap)
                 ? this
-                : new WorldModel(worldSpec, robotStatus, radarMap, markers, gridMap, prevCameraEvent, occupancyMap, egocentricMap);
+                : new WorldModel(worldSpec, robotStatus, radarMap, markers, prevCameraEvent, occupancyMap, egocentricMap);
     }
 
     @Override
@@ -97,7 +94,7 @@ public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
     public WorldModel setRadarMap(RadarMap radarMap) {
         return Objects.equals(radarMap, this.radarMap)
                 ? this
-                : new WorldModel(worldSpec, robotStatus, radarMap, markers, gridMap, prevCameraEvent, occupancyMap, egocentricMap);
+                : new WorldModel(worldSpec, robotStatus, radarMap, markers, prevCameraEvent, occupancyMap, egocentricMap);
     }
 
     @Override
@@ -113,18 +110,7 @@ public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
     public WorldModel setRobotStatus(RobotStatus robotStatus) {
         return Objects.equals(robotStatus, this.robotStatus)
                 ? this
-                : new WorldModel(worldSpec, robotStatus, radarMap, markers, gridMap, prevCameraEvent, occupancyMap, egocentricMap);
-    }
-
-    /**
-     * Returns the world model with the grid map
-     *
-     * @param gridMap the grid map
-     */
-    public WorldModel setGridMap(GridMap gridMap) {
-        return Objects.equals(gridMap, this.gridMap)
-                ? this
-                : new WorldModel(worldSpec, robotStatus, radarMap, markers, gridMap, prevCameraEvent, occupancyMap, egocentricMap);
+                : new WorldModel(worldSpec, robotStatus, radarMap, markers, prevCameraEvent, occupancyMap, egocentricMap);
     }
 
     /**
@@ -135,7 +121,7 @@ public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
     public WorldModel setMarkers(Map<Integer, FiducialMarker> markers) {
         return Objects.equals(markers, this.markers)
                 ? this
-                : new WorldModel(worldSpec, robotStatus, radarMap, markers, gridMap, prevCameraEvent, occupancyMap, egocentricMap);
+                : new WorldModel(worldSpec, robotStatus, radarMap, markers, prevCameraEvent, occupancyMap, egocentricMap);
     }
 
     /**
@@ -152,7 +138,7 @@ public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
     public WorldModel setOccupancyMap(OccupancyMap occupancyMap) {
         return Objects.equals(occupancyMap, this.occupancyMap)
                 ? this
-                : new WorldModel(worldSpec, robotStatus, radarMap, markers, gridMap, prevCameraEvent, occupancyMap, egocentricMap);
+                : new WorldModel(worldSpec, robotStatus, radarMap, markers, prevCameraEvent, occupancyMap, egocentricMap);
     }
 
     /**
@@ -163,6 +149,6 @@ public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
     public WorldModel setPrevCameraEvent(CorrelatedCameraEvent prevCameraEvent) {
         return Objects.equals(prevCameraEvent, this.prevCameraEvent)
                 ? this
-                : new WorldModel(worldSpec, robotStatus, radarMap, markers, gridMap, prevCameraEvent, occupancyMap, egocentricMap);
+                : new WorldModel(worldSpec, robotStatus, radarMap, markers, prevCameraEvent, occupancyMap, egocentricMap);
     }
 }

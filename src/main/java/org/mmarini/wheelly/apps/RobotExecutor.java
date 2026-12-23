@@ -42,7 +42,6 @@ import org.mmarini.wheelly.engines.ProcessorContextApi;
 import org.mmarini.wheelly.engines.StateMachineAgent;
 import org.mmarini.wheelly.mqtt.MqttRobot;
 import org.mmarini.wheelly.perception.FiducialMarker;
-import org.mmarini.wheelly.perception.GridMap;
 import org.mmarini.wheelly.perception.Perceptor;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.robots.Obstacle;
@@ -517,13 +516,12 @@ public class RobotExecutor {
         this.prevRealStep = clock;
 
         Map<Integer, FiducialMarker> markers = worldModel.markers();
-        GridMap map = worldModel.gridMap();
         Angle robotDir = status.direction();
         /*
          * Transforms the marker locations to grid map coordinates
          */
         AffineTransform tr = AffineTransform.getRotateInstance(robotDir.toRad());
-        Point2D center = map.center();
+        Point2D center = status.location();
         tr.translate(-center.getX(), -center.getY());
         List<Point2D> mks = markers.values().stream()
                 .map(p -> tr.transform(p.location(), null))

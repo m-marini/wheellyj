@@ -41,6 +41,7 @@ import org.mmarini.wheelly.utils.WheellyJsonSchemas;
 import org.mmarini.yaml.Locator;
 import org.mmarini.yaml.Utils;
 
+import java.awt.geom.Point2D;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Map;
@@ -95,6 +96,7 @@ public class WorldModeller implements Perceptor {
     private final RadarModeller radarModeller;
     private final MarkerLocator markerLocator;
     private final OccupancyMapper mapper;
+    private final GridTopology egocentricTopology;
     private Consumer<Tuple2<WorldModel, RobotCommand>> onDecision;
     private WorldModelSpec worldSpec;
     private WorldModel currentModel;
@@ -116,6 +118,7 @@ public class WorldModeller implements Perceptor {
         this.mapper = requireNonNull(mapper);
         this.onDecision = onDecision;
         this.worldSpec = new WorldModelSpec(null, robotMapSize);
+        this.egocentricTopology = GridTopology.create(new Point2D.Float(), robotMapSize, robotMapSize, radarModeller.topology().cellSize());
         this.markerLocator = requireNonNull(markerLocator);
     }
 
@@ -206,7 +209,7 @@ public class WorldModeller implements Perceptor {
             RadarMap radarMap = radarModeller.empty();
             OccupancyMap map = OccupancyMap.empty(radarMap.topology());
             Map<Integer, FiducialMarker> markers = Map.of();
-            model = new WorldModel(worldSpec, robotStatus, radarMap, markers, null, null, map, null);
+            model = new WorldModel(worldSpec, robotStatus, radarMap, markers, null, map, null);
         }
         model = this.updateStatus(model, robotStatus);
         currentModel = model;
@@ -232,10 +235,10 @@ public class WorldModeller implements Perceptor {
     public WorldModel updateForInference(WorldModel model) {
         RobotStatus robotStatus = model.robotStatus();
         // Create the robot-relative radar map
-        GridMap gridMap = GridMap.create(model.radarMap(), robotStatus.location(), robotStatus.direction(), worldSpec.robotMapSize());
-        OccupancyMap egoMap = mapper.egocentricMap(model.occupancyMap(), robotStatus.location(), robotStatus.direction(), gridMap.topology());
-        return model.setGridMap(gridMap)
-                .egocentricMap(egoMap);
+        OccupancyMap egoMap = mapper.egocentricMap(model.occupancyMap(),
+                robotStatus.location(), robotStatus.direction(),
+                egocentricTopology);
+        return model.egocentricMap(egoMap);
     }
 
     /**
@@ -278,9 +281,9 @@ public class WorldModeller implements Perceptor {
      */
     private OccupancyMap updatedOccupancyMap(OccupancyMap map, RobotStatus status) {
         double frontDistance = status.frontDistance();
-        boolean frontSignal = frontDistance < status.robotSpec().maxRadarDistance();
+        boolean frontSignal = frontDistance > 0 && frontDistance < status.robotSpec().maxRadarDistance();
         double rearDistance = status.rearDistance();
-        boolean rearSignal = rearDistance < status.robotSpec().maxRadarDistance();
+        boolean rearSignal = rearDistance > 0 && rearDistance < status.robotSpec().maxRadarDistance();
 
         OccupancyMap updatedMap = mapper.updateLidars(map, status.headAbsDirection(),
                 status.frontLidarLocation(), frontDistance, frontSignal,

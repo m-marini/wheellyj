@@ -51,7 +51,6 @@ import org.mmarini.wheelly.gyms.RewardFunction;
 import org.mmarini.wheelly.gyms.WithRewardCallback;
 import org.mmarini.wheelly.mqtt.MqttRobot;
 import org.mmarini.wheelly.perception.FiducialMarker;
-import org.mmarini.wheelly.perception.GridMap;
 import org.mmarini.wheelly.perception.Perceptor;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.rlagents.Agent;
@@ -183,10 +182,10 @@ public class Wheelly {
     private final AtomicBoolean shuttingDown;
     private final JFrame waitFrame;
     private final AtomicBoolean active;
+    private final GridPanel gridPanel;
     private long autosaveInstant;
     private long robotStartTimestamp;
     private Long sessionDuration;
-    private final GridPanel gridPanel;
     private long prevRobotStep;
     private long prevStep;
     private List<JFrame> allFrames;
@@ -680,11 +679,10 @@ public class Wheelly {
         WorldModel worldModel = inferenceResult.v1();
         RobotStatus robotStatus = worldModel.robotStatus();
         Map<Integer, FiducialMarker> markers = worldModel.markers();
-        GridMap map = worldModel.gridMap();
         long robotClock = robotStatus.robotTime();
         long time = System.currentTimeMillis();
         Angle robotDir = robotStatus.direction();
-        Point2D center = map.center();
+        Point2D center = robotStatus.location();
         /*
          * Transforms the marker locations to grid map coordinates
          */

@@ -35,8 +35,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mmarini.RandomArgumentsGenerator;
 import org.mmarini.wheelly.behaviours.*;
-import org.mmarini.wheelly.perception.GridMap;
 import org.mmarini.wheelly.perception.GridTopology;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.perception.WorldModelBuilder;
 import org.mmarini.wheelly.robots.HeadStatusId;
@@ -288,7 +288,7 @@ class MacroActionsStateFunctionTest {
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));
         Point2D mapCellLocation = cellDirRobotRelative.at(new Point2D.Double(), cellLocation.distance(robotLocation));
-        GridMap gridMap = model.gridMap();
+        OccupancyMap gridMap = model.egocentricMap();
         GridTopology topology = gridMap.topology();
         int idx = topology.indexOf(mapCellLocation);
         assertThat(idx, greaterThanOrEqualTo(0));
@@ -355,7 +355,7 @@ class MacroActionsStateFunctionTest {
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));
         Point2D mapCellLocation = cellDirRobotRelative.at(new Point2D.Double(), cellLocation.distance(robotLocation));
-        GridMap gridMap = model.gridMap();
+        OccupancyMap gridMap = model.egocentricMap();
         GridTopology topology = gridMap.topology();
         int idx = topology.indexOf(mapCellLocation);
         assertThat(idx, greaterThanOrEqualTo(0));
@@ -422,7 +422,7 @@ class MacroActionsStateFunctionTest {
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));
         Point2D mapCellLocation = cellDirRobotRelative.at(new Point2D.Double(), cellLocation.distance(robotLocation));
-        GridMap gridMap = model.gridMap();
+        OccupancyMap gridMap = model.occupancyMap();
         GridTopology topology = gridMap.topology();
         int idx = topology.indexOf(mapCellLocation);
         assertThat(idx, greaterThanOrEqualTo(0));
@@ -490,7 +490,7 @@ class MacroActionsStateFunctionTest {
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));
         Point2D mapCellLocation = cellDirRobotRelative.at(new Point2D.Double(), cellLocation.distance(robotLocation));
-        GridMap gridMap = model.gridMap();
+        OccupancyMap gridMap = model.occupancyMap();
         GridTopology topology = gridMap.topology();
         int idx = topology.indexOf(mapCellLocation);
         assertThat(idx, greaterThanOrEqualTo(0));
@@ -593,9 +593,6 @@ class MacroActionsStateFunctionTest {
         INDArray expected = Nd4j.zeros(2, ROBOT_SIGNAL_SIZE);
         double linSpeed = (leftPps + rightPps) / 2 / DEFAULT_ROBOT_SPEC.maxSpeed();
         double rotSpeed = (leftPps - rightPps) / 2 / DEFAULT_ROBOT_SPEC.maxSpeed();
-        Angle mapRelDir = model.gridMap().direction().sub(model.robotStatus().direction());
-        double sinMap = mapRelDir.sin();
-        double cosMap = mapRelDir.cos();
         Angle targetDir = Angle.fromDeg(targetDeg - robotDeg);
         double sinTarget = targetDir.sin();
         double cosTarget = targetDir.cos();
@@ -605,13 +602,11 @@ class MacroActionsStateFunctionTest {
         for (int i = 0; i < 2; i++) {
             expected.putScalar(i, 0, linSpeed);
             expected.putScalar(i, 1, rotSpeed);
-            expected.putScalar(i, 2, sinMap);
-            expected.putScalar(i, 3, cosMap);
-            expected.putScalar(i, 4 + status, 1);
-            expected.putScalar(i, 8, egoTargetX);
-            expected.putScalar(i, 9, egoTargetY);
-            expected.putScalar(i, 10, sinTarget);
-            expected.putScalar(i, 11, cosTarget);
+            expected.putScalar(i, 2 + status, 1);
+            expected.putScalar(i, 6, egoTargetX);
+            expected.putScalar(i, 7, egoTargetY);
+            expected.putScalar(i, 8, sinTarget);
+            expected.putScalar(i, 9, cosTarget);
         }
 
         // When ...

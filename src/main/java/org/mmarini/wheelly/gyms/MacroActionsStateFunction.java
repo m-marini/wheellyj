@@ -33,7 +33,9 @@ import org.mmarini.wheelly.behaviours.BehaviourState;
 import org.mmarini.wheelly.behaviours.HeadActionId;
 import org.mmarini.wheelly.behaviours.MoveActionId;
 import org.mmarini.wheelly.control.RobotStatus;
-import org.mmarini.wheelly.perception.*;
+import org.mmarini.wheelly.perception.OccupancyMap;
+import org.mmarini.wheelly.perception.WorldModel;
+import org.mmarini.wheelly.perception.WorldModelSpec;
 import org.mmarini.wheelly.robots.*;
 import org.mmarini.wheelly.utils.Angle;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
@@ -41,6 +43,7 @@ import org.mmarini.yaml.Locator;
 import org.nd4j.linalg.api.buffer.DataType;
 import org.nd4j.linalg.api.ndarray.INDArray;
 import org.nd4j.linalg.factory.Nd4j;
+import org.nd4j.linalg.ops.transforms.Transforms;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -70,7 +73,7 @@ public class MacroActionsStateFunction implements StateFunction {
      */
     public static final String MAP_SIGNAL_ID = "state-map";
 
-    public static final int CAMERA_SIGNAL_BASE_SIZE = 4;
+    public static final int CAMERA_SIGNAL_BASE_SIZE = 2;
     /**
      * Number of base categorical cell states inside the tracking grid.
      */
@@ -85,56 +88,47 @@ public class MacroActionsStateFunction implements StateFunction {
      * Channel index identifier for clear or empty sectors.
      */
     public static final int EMPTY_CHANNEL = 1;
-
-    /**
-     * Channel index identifier for tactile contact bumper sectors.
-     */
-    public static final int CONTACT_CHANNEL = 2;
-
     /**
      * Channel index identifier for radar or LiDAR distance echo sectors.
      */
     public static final int ECHO_CHANNEL = 3;
-
     /**
      * Configuration node key identifier for tracking marker definitions.
      */
     public static final String MARKER_LABELS_ID = "markerLabels";
-
     /**
      * Validation URI location matching the JSON schema definition for this function.
      */
     public static final String SCHEMA_NAME = "https://mmarini.org/wheelly/state-func-macro-actions-schema-0.1";
-
     /**
      * Identifier key for the robot chassis kinematics feature vector.
      */
     public static final String ROBOT_SIGNAL_ID = "state-robot";
-
     /**
      * Identifier key for the proximity, tactile contact, and hindrance vector.
      */
     public static final String PROXY_SIGNAL_ID = "state-proxy";
-
     /**
      * Identifier key for the autonomous scanning head telemetry vector.
      */
     public static final String HEAD_SIGNAL_ID = "state-head";
-
     /**
      * Identifier key for the web camera optical marker tracking vector.
      */
     public static final String CAMERA_SIGNAL_ID = "state-camera";
-
     /**
      * Identifier key for the concurrent high-level FSM action flags vector.
      */
     public static final String FSM_SIGNAL_ID = "state-fsm";
-
     public static final int ROBOT_SIGNAL_SIZE = 8 + MotionStatusId.values().length;
     public static final int PROXY_SIGNAL_SIZE = 4;
     public static final int HEAD_SIGNAL_SIZE = 7 + HeadStatusId.values().length;
     public static final int FSM_SIGNAL_SIZE = MoveActionId.values().length + HeadActionId.values().length;
+    public static final int NUM_MAP_CHANNELS = 2;
+    /**
+     * Channel index identifier for tactile contact bumper sectors.
+     */
+    public static final int CONTACT_CHANNEL = NUM_MAP_CHANNELS;
     private static final Logger logger = LoggerFactory.getLogger(MacroActionsStateFunction.class);
 
     /**
@@ -228,7 +222,7 @@ public class MacroActionsStateFunction implements StateFunction {
 
             signals.putScalar(i, 0, sinMarker);
             signals.putScalar(i, 1, cosMarker);
-            signals.putScalar(i, 2, correlation);
+            signals.putScalar(i, NUM_MAP_CHANNELS, correlation);
             signals.putScalar(i, CAMERA_SIGNAL_BASE_SIZE + qrCodeIdx, 1);
         }
         return signals;
@@ -296,7 +290,7 @@ public class MacroActionsStateFunction implements StateFunction {
 
             signals.putScalar(i, 0, sinHeadDir);
             signals.putScalar(i, 1, front);
-            signals.putScalar(i, 2, rear);
+            signals.putScalar(i, NUM_MAP_CHANNELS, rear);
             signals.putScalar(i, 3, xTarget);
             signals.putScalar(i, 4, yTarget);
             signals.putScalar(i, 5, sinHeadTarget);
@@ -321,56 +315,24 @@ public class MacroActionsStateFunction implements StateFunction {
      */
     INDArray mapSignals(BehaviourState... states) {
         int n = states.length;
-        long numMarkers = markers.size();
-        long numChannels = NUM_CELL_STATES + numMarkers;
         WorldModel model = states[0].worldModel();
-        GridMap map = model.gridMap();
+        OccupancyMap map = model.egocentricMap();
         int width = map.topology().width();
         int height = map.topology().height();
-        INDArray mapSignals = Nd4j.zeros(n, numChannels, width, height).castTo(DataType.FLOAT);
-
+        INDArray mapSignals = Nd4j.zeros(DataType.FLOAT, n, NUM_MAP_CHANNELS, width, height);
         for (int k = 0; k < n; k++) {
-            model = states[k].worldModel();
-            RobotStatus robotStatus = model.getRobotStatus();
-            Point2D robotLocation = robotStatus.location();
-            map = model.gridMap();
-            Angle mapDir = map.direction();
-
-            // Create marker state signals
-            Map<Integer, FiducialMarker> markerMap = model.markers();
-
-            MapCell[] cells = map.cells();
             int idx = 0;
+            float[] lidarLogOdds = map.lidarLogOdds();
+            float[] contactLogOdds = map.contactsLogOdds();
             for (int i = 0; i < height; i++) {
                 for (int j = 0; j < width; j++) {
-                    MapCell cell = cells[idx++];
-                    if (cell.empty()) {
-                        mapSignals.putScalar(new int[]{k, EMPTY_CHANNEL, i, j}, 1);
-                    } else if (cell.hasContact()) {
-                        mapSignals.putScalar(new int[]{k, CONTACT_CHANNEL, i, j}, 1);
-                    } else if (cell.echogenic()) {
-                        mapSignals.putScalar(new int[]{k, ECHO_CHANNEL, i, j}, 1);
-                    } else {
-                        mapSignals.putScalar(new int[]{k, UNKNOWN_CHANNEL, i, j}, 1);
-                    }
-                }
-            }
-            for (int i = 0; i < markers.size(); i++) {
-                int markerId = markers.get(i);
-                FiducialMarker marker = markerMap.get(markerId);
-                if (marker != null) {
-                    Point2D location = marker.location();
-                    Angle cellMapDir = Angle.direction(robotLocation, location).sub(mapDir);
-                    Point2D cellMapLocation = cellMapDir.at(new Point2D.Double(), location.distance(robotLocation));
-                    idx = map.topology().indexOf(cellMapLocation);
-                    if (idx >= 0) {
-                        int x = idx % width;
-                        int y = idx / width;
-                        mapSignals.putScalar(new int[]{k, i + NUM_CELL_STATES, y, x}, 1);
-                    }
+                    mapSignals.putScalar(new int[]{k, 0, i, j}, lidarLogOdds[idx]);
+                    mapSignals.putScalar(new int[]{k, 1, i, j}, contactLogOdds[idx]);
+                    idx++;
                 }
             }
         }
+        Transforms.sigmoid(mapSignals, false);
         return mapSignals;
     }
 
@@ -400,7 +362,7 @@ public class MacroActionsStateFunction implements StateFunction {
             double rearSensor = robot.rearSensor() ? 1 : 0;
             signals.putScalar(i, 0, frontSensor);
             signals.putScalar(i, 1, rearSensor);
-            signals.putScalar(i, 2, canMoveForward);
+            signals.putScalar(i, NUM_MAP_CHANNELS, canMoveForward);
             signals.putScalar(i, 3, canMoveBackward);
         }
         return signals;
@@ -421,21 +383,16 @@ public class MacroActionsStateFunction implements StateFunction {
      */
     private INDArray robotSignal(BehaviourState... states) {
         int n = states.length;
-        INDArray signals = Nd4j.zeros(n, 12).castTo(DataType.FLOAT);
+        INDArray signals = Nd4j.zeros(n, 10).castTo(DataType.FLOAT);
         for (int i = 0; i < n; i++) {
             WorldModel world = states[i].worldModel();
-            GridMap map = world.gridMap();
             RobotStatus robot = world.robotStatus();
             RobotSpec spec = robot.robotSpec();
             double targetRange = spec.maxRadarDistance();
             double leftSpeed = robot.leftPps();
             double rightSpeed = robot.rightPps();
-            double linSpeed = (leftSpeed + rightSpeed) / 2 / spec.maxSpeed();
-            double rotSpeed = (leftSpeed - rightSpeed) / 2 / spec.maxSpeed();
-
-            Angle mapDir = map.direction().sub(robot.direction());
-            double sinMap = mapDir.sin();
-            double cosMap = mapDir.cos();
+            double linSpeed = (leftSpeed + rightSpeed) / NUM_MAP_CHANNELS / spec.maxSpeed();
+            double rotSpeed = (leftSpeed - rightSpeed) / NUM_MAP_CHANNELS / spec.maxSpeed();
 
             int move = robot.motionMessage().status().ordinal();
 
@@ -450,13 +407,11 @@ public class MacroActionsStateFunction implements StateFunction {
 
             signals.putScalar(i, 0, linSpeed);
             signals.putScalar(i, 1, rotSpeed);
-            signals.putScalar(i, 2, sinMap);
-            signals.putScalar(i, 3, cosMap);
             signals.putScalar(i, CAMERA_SIGNAL_BASE_SIZE + move, 1);
-            signals.putScalar(i, 8, xTarget);
-            signals.putScalar(i, 9, yTarget);
-            signals.putScalar(i, 10, sinTargetRot);
-            signals.putScalar(i, 11, cosTargetRot);
+            signals.putScalar(i, 6, xTarget);
+            signals.putScalar(i, 7, yTarget);
+            signals.putScalar(i, 8, sinTargetRot);
+            signals.putScalar(i, 9, cosTargetRot);
         }
         return signals;
     }
