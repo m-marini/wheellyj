@@ -93,6 +93,7 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
         tr.rotate(-dir.toRad());
         for (int i = 0; i < egoLogOdds.length; i++) {
             Point2D cellCenter = topology.location(i);
+            assert cellCenter != null;
             tr.transform(cellCenter, cellCenter);
             int j = mapTopology.indexOf(cellCenter);
             egoLogOdds[i] = j >= 0
@@ -134,14 +135,14 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
         Consumer<Point2D> clearConsumer = p -> {
             int i = topology.indexOf(p);
             if (i >= 0 && !visited[i]) {
-                contactsLogOdds[i] += contactLogFree;
+                contactsLogOdds[i] = clamp(contactsLogOdds[i] + contactLogFree, contactLogMin, contactLogMax);
                 visited[i] = true;
             }
         };
         Consumer<Point2D> contactConsumer = p -> {
             int i = topology.indexOf(p);
             if (i >= 0 && !visited[i]) {
-                contactsLogOdds[i] += contactLogOcc;
+                contactsLogOdds[i] = clamp(contactsLogOdds[i] + contactLogOcc, contactLogMin, contactLogMax);
                 visited[i] = true;
             }
         };

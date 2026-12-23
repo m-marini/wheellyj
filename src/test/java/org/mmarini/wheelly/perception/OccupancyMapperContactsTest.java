@@ -42,7 +42,6 @@ class OccupancyMapperContactsTest {
 
     public static Stream<Arguments> dataDoubleUpdateContactsFront() {
         float i = OccupancyMapperContactsTest.i * 2;
-        float x = OccupancyMapperContactsTest.x * 2;
         return Stream.of(
                 Arguments.arguments(
                         // Case 1
@@ -51,9 +50,9 @@ class OccupancyMapperContactsTest {
                                 0, 0, 0, 0, 0, 0, 0, // [0] -0.5
                                 0, 0, i, i, i, 0, 0, // [7] -0.4
                                 0, i, i, i, i, i, 0, // [14] -0.2
-                                0, x, x, x, x, x, 0, // [21] 0.0
-                                0, x, x, x, x, x, 0, // [28] 0.2
-                                0, 0, x, x, x, 0, 0, // [35] 0.4
+                                0, X, X, X, X, X, 0, // [21] 0.0
+                                0, X, X, X, X, X, 0, // [28] 0.2
+                                0, 0, X, X, X, 0, 0, // [35] 0.4
                                 0, 0, 0, 0, 0, 0, 0  // [42] 0.5
                         })
         );
@@ -174,7 +173,7 @@ class OccupancyMapperContactsTest {
     void testClampedUpdateContacts(Point2D centre, int dirDeg, double distance, boolean frontClearance, boolean rearClearance, float[] expected) {
         Angle dir = Angle.fromDeg(dirDeg);
         int n = max((int) ceil(mapper.contactLogMax() / mapper.contactLogOcc()),
-                (int) ceil(mapper.contactLogMin() / mapper.contactLogFree()));
+                (int) ceil(mapper.contactLogMin() / mapper.contactLogFree()))+1;
         OccupancyMap updated = map;
         for (int i = 0; i < n; i++) {
             updated = mapper.updateContacts(updated, centre, dir, distance, frontClearance, rearClearance);

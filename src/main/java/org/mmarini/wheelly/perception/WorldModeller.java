@@ -60,10 +60,10 @@ public class WorldModeller implements Perceptor {
     /**
      * Returns the world map modeller
      *
-     * @param root the document
-     * @param file the locator of radar map definition
+     * @param root    the document
+     * @param ignored the locator of radar map definition
      */
-    public static WorldModeller create(JsonNode root, Path file) {
+    public static WorldModeller create(JsonNode root, Path ignored) {
         return create(root, Locator.root());
     }
 
@@ -78,7 +78,8 @@ public class WorldModeller implements Perceptor {
         RadarModeller radarModeller = PointRadarModeller.create(root, locator);
         MarkerLocator markerModeller = MarkerLocator.create(root, locator);
         int gridSize = locator.path("robotMapSize").getNode(root).asInt();
-        return new WorldModeller(radarModeller, markerModeller, null, gridSize);
+        OccupancyMapper mapper = OccupancyMapper.DEFAULT_OCCUPANCY_MAPPER;
+        return new WorldModeller(radarModeller, markerModeller, mapper, null, gridSize);
     }
 
     /**
@@ -93,6 +94,7 @@ public class WorldModeller implements Perceptor {
 
     private final RadarModeller radarModeller;
     private final MarkerLocator markerLocator;
+    private final OccupancyMapper mapper;
     private Consumer<Tuple2<WorldModel, RobotCommand>> onDecision;
     private WorldModelSpec worldSpec;
     private WorldModel currentModel;
@@ -104,12 +106,14 @@ public class WorldModeller implements Perceptor {
      *
      * @param radarModeller the radar modeller
      * @param markerLocator the marker locator
+     * @param mapper        the occupancy mapper
      * @param onDecision    the inference callback list
      * @param robotMapSize  the robot relative map size
      */
-    protected WorldModeller(RadarModeller radarModeller, MarkerLocator markerLocator,
+    protected WorldModeller(RadarModeller radarModeller, MarkerLocator markerLocator, OccupancyMapper mapper,
                             Consumer<Tuple2<WorldModel, RobotCommand>> onDecision, int robotMapSize) {
         this.radarModeller = requireNonNull(radarModeller);
+        this.mapper = requireNonNull(mapper);
         this.onDecision = onDecision;
         this.worldSpec = new WorldModelSpec(null, robotMapSize);
         this.markerLocator = requireNonNull(markerLocator);
@@ -127,6 +131,7 @@ public class WorldModeller implements Perceptor {
     }
 
     @Override
+    @SuppressWarnings("ResultOfMethodCallIgnored")
     public WorldModeller connectController(ControllerApi controller) {
         this.controller = requireNonNull(controller);
         controller.onLatch(this::onLatch);
@@ -197,8 +202,9 @@ public class WorldModeller implements Perceptor {
         WorldModel model = currentModel;
         if (model == null) {
             RadarMap radarMap = radarModeller.empty();
+            OccupancyMap map = OccupancyMap.empty(radarMap.topology());
             Map<Integer, FiducialMarker> markers = Map.of();
-            model = new WorldModel(worldSpec, robotStatus, radarMap, markers, null, null);
+            model = new WorldModel(worldSpec, robotStatus, radarMap, markers, null, null, map);
         }
         model = this.updateStatus(model, robotStatus);
         currentModel = model;
@@ -237,7 +243,10 @@ public class WorldModeller implements Perceptor {
      */
     public WorldModel updateStatus(WorldModel model, RobotStatus status) {
         RadarMap newRadarMap = radarModeller.update(model.radarMap(), status);
-        model = model.setRobotStatus(status).setRadarMap(newRadarMap);
+        OccupancyMap map = updatedOccupancyMap(model.occupancyMap(), status);
+        model = model.setRobotStatus(status)
+                .setRadarMap(newRadarMap)
+                .setOccupancyMap(map);
         CorrelatedCameraEvent camera = status.cameraEvent();
         CorrelatedCameraEvent prevCamera = model.prevCameraEvent();
         if (!Objects.equals(camera, prevCamera)) {
@@ -247,6 +256,35 @@ public class WorldModeller implements Perceptor {
                     .setPrevCameraEvent(camera);
         }
         return model;
+    }
+
+    /**
+     * Produces an updated occupancy map by integrating the latest LiDAR and contact sensor
+     * readings from the robot's current status.
+     * <p>
+     * The method first determines whether the front and rear LiDAR distances represent valid
+     * obstacle detections (i.e. strictly less than {@code maxRadarDistance}) and delegates the
+     * LiDAR log-odds update to the mapper. It then applies the front and rear contact sensor
+     * readings—derived from the robot's movement clearance flags and contact radius—to the
+     * resulting map.
+     *
+     * @param map    the current occupancy map to be updated
+     * @param status the current status of the robot, providing pose, sensor readings, and specifications
+     * @return a new {@link OccupancyMap} incorporating both the LiDAR and contact sensor updates
+     */
+    private OccupancyMap updatedOccupancyMap(OccupancyMap map, RobotStatus status) {
+        double frontDistance = status.frontDistance();
+        boolean frontSignal = frontDistance < status.robotSpec().maxRadarDistance();
+        double rearDistance = status.rearDistance();
+        boolean rearSignal = rearDistance < status.robotSpec().maxRadarDistance();
+
+        OccupancyMap updatedMap = mapper.updateLidars(map, status.headAbsDirection(),
+                status.frontLidarLocation(), frontDistance, frontSignal,
+                status.rearLidarLocation(), rearDistance, rearSignal);
+        double contactDistance = status.robotSpec().contactRadius();
+        updatedMap = mapper.updateContacts(updatedMap, status.location(), status.direction(), contactDistance,
+                status.canMoveForward(), status.canMoveBackward());
+        return updatedMap;
     }
 
     @Override
