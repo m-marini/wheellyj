@@ -503,7 +503,7 @@ public class RobotExecutor {
         }
         sensorMonitor.onStatus(status);
         envPanel.robotStatus(status);
-        envPanel.radarMap(worldModel.radarMap());
+        envPanel.occupancyMap(worldModel.occupancyMap());
         envPanel.markers(worldModel.markers().values());
         long robotClock = status.robotTime();
         long robotElapsed = robotClock - robotStartTimestamp;

@@ -695,8 +695,9 @@ public class Wheelly {
                 .map(p -> tr.transform(p.location(), null))
                 .toList();
         SwingUtilities.invokeLater(() -> {
-            envPanel.radarMap(worldModel.radarMap());
+            envPanel.occupancyMap(worldModel.occupancyMap());
             envPanel.markers(markers.values());
+
             gridPanel.occupancyMap(worldModel.egocentricMap());
             gridPanel.setMarkers(mks);
 
