@@ -51,8 +51,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mmarini.Matchers.*;
 import static org.mmarini.wheelly.TestFunctions.jsonFileArguments;
 import static org.mmarini.wheelly.utils.Angle.fromDeg;
-import static org.mmarini.wheelly.utils.Geometry.forEachArcAngles;
-import static org.mmarini.wheelly.utils.Geometry.forEachArcPoints;
+import static org.mmarini.wheelly.utils.Geometry.*;
+import static org.mmarini.wheelly.utils.Utils.MM;
 
 class GeometryTest {
 
@@ -492,6 +492,37 @@ class GeometryTest {
                 pointCloseTo(x + radius * sin(toRadians(dirDeg)), y + radius * cos(toRadians(dirDeg)), 1e-3),
                 pointCloseTo(x + radius * sin(toRadians(dirDeg + 6)), y + radius * cos(toRadians(dirDeg + 6)), 1e-3),
                 pointCloseTo(x + radius * sin(toRadians(dirDeg + 10)), y + radius * cos(toRadians(dirDeg + 10)), 1e-3)
+        ));
+    }
+
+    @Test
+    void testSectorPoints() {
+        double x = 0;
+        double y = 0;
+        double radius = 2;
+        int dirDeg = 0;
+        double step = 1;
+        Angle direction = fromDeg(dirDeg);
+        Point2D centre = new Point2D.Double(x, y);
+        double angleSize = PI;
+        List<Point2D> angles = new ArrayList<>();
+        forEachSectorPoints(centre, radius, direction, angleSize, step, angles::add);
+        assertThat(angles, contains(
+                pointCloseTo(centre, MM),
+                pointCloseTo(fromDeg(dirDeg - 90).at(centre, 1), MM),
+                pointCloseTo(fromDeg(dirDeg - 57.3).at(centre, 1), MM),
+                pointCloseTo(fromDeg(dirDeg).at(centre, 1), MM),
+                pointCloseTo(fromDeg(dirDeg + 57.3).at(centre, 1), MM),
+                pointCloseTo(fromDeg(dirDeg + 90).at(centre, 1), MM),
+                pointCloseTo(fromDeg(dirDeg - 90).at(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg - 85.94).at(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg - 57.3).at(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg - 28.65).at(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg).at(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg + 28.65).at(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg + 57.3).at(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg + 85.94).at(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg + 90).at(centre, 2), MM)
         ));
     }
 

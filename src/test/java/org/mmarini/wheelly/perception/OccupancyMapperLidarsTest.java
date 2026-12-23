@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.wheelly.perception.OccupancyMapper.DEFAULT_OCCUPANCY_MAPPER;
 import static org.mmarini.wheelly.utils.Angle.*;
 
-class OccupancyMapperTest {
+class OccupancyMapperLidarsTest {
 
     public static final GridTopology TOPOLOGY = GridTopology.create(new Point2D.Double(), 5, 5, 0.2);
     public static final GridTopology EGO_TOPOLOGY = GridTopology.create(new Point2D.Double(), 7, 7, 0.2);

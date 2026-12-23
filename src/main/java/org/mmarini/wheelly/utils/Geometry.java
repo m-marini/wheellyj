@@ -213,9 +213,11 @@ public interface Geometry {
         int n = (int) ceil(halfSize / step);
         for (int i = -n; i <= n; i++) {
             double clamp = clamp(i * step + direction, min, max);
-            consumer.accept(fromRad(clamp));
+            Angle angle = fromRad(clamp);
+            consumer.accept(angle);
         }
     }
+
     /**
      * Generates points along a circular arc centred on a given location and direction,
      * passing each resulting {@link Point2D} to the specified consumer.
@@ -238,6 +240,33 @@ public interface Geometry {
                                  Consumer<Point2D> consumer) {
         forEachArcAngles(centreAngle.toRad(), size, arcSize / radius, a ->
                 consumer.accept(a.at(centre, radius)));
+    }
+
+    /**
+     * Iterates over a discrete set of points covering a circular sector and applies the given
+     * action to each point.
+     * <p>
+     * The sampling begins at {@code centre} and expands outward along concentric arcs up to
+     * {@code radius}, using a radial increment of {@code step} (clamped to {@code radius} on the
+     * outermost arc). Along each arc of radius {@code r}, points are sampled across the angular
+     * span {@code size} centred on {@code centreAngle}, with an angular step of {@code step / r}
+     * to maintain an approximately uniform arc-length spacing.
+     *
+     * @param centre      the central vertex of the circular sector
+     * @param radius      the outer radius of the sector
+     * @param centreAngle the central angle bisecting the sector
+     * @param size        the total angular width of the sector, in radians
+     * @param step        the target linear distance between consecutive sampled points (both radially and along each arc)
+     * @param consumer    the operation to be performed on each sampled {@link Point2D}
+     */   static void forEachSectorPoints(Point2D centre, double radius, Angle centreAngle, double size, double step,
+                                    Consumer<Point2D> consumer) {
+        consumer.accept(centre);
+        int n = (int) ceil(radius / step);
+        for (int i = 1; i <= n; i++) {
+            double r = min(i * step, radius);
+            forEachArcAngles(centreAngle.toRad(), size, step / r, a ->
+                    consumer.accept(a.at(centre, r)));
+        }
     }
 
     /**

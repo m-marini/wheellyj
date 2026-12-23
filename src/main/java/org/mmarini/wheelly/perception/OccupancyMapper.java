@@ -38,7 +38,7 @@ import java.util.function.IntConsumer;
 
 import static java.lang.Math.PI;
 import static java.lang.Math.clamp;
-import static org.mmarini.wheelly.utils.Geometry.forEachArcPoints;
+import static org.mmarini.wheelly.utils.Geometry.forEachSectorPoints;
 
 /**
  * Updates and transforms occupancy grid maps using log-odds probability representation.
@@ -106,22 +106,26 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
     }
 
     /**
-     * Updates the contact occupancy layer of a map based on front and rear bumper clearance states.
+     * Updates the occupancy map by processing contact sensor readings (front and rear bumpers)
+     * around a specified position.
      * <p>
-     * Evaluates semicircular arcs of radius {@code distance} centred at {@code centre} in the forward
-     * ({@code dir}) and backward ({@code dir.opposite()}) directions. If a bumper indicates clearance
-     * ({@code true}), the corresponding cells are adjusted by {@link #contactLogFree}; otherwise,
-     * they are incremented by {@link #contactLogOcc}. Resulting values are clamped between
-     * {@link #contactLogMin} and {@link #contactLogMax}.
-     * </p>
+     * The method evaluates two semicircular sectors (angular width of {@code PI}) centred at
+     * {@code centre} with a radius of {@code distance}, oriented along {@code dir} (front sector)
+     * and {@code dir.opposite()} (rear sector), respectively. Depending on the clearance flags,
+     * it updates the contact log-odds values by adding {@code contactLogFree} for clear cells or
+     * {@code contactLogOcc} for occupied cells. Each grid cell is updated at most once per call,
+     * giving priority to front occupied cells if boundary cells overlap.
      *
-     * @param map            the initial occupancy map to update
-     * @param centre         the centre coordinates of the robot in the global frame
-     * @param dir            the forward orientation angle of the robot
-     * @param distance       the radial distance from the centre to the front and rear bumper arcs
-     * @param frontClearance {@code true} if the front bumper detects no obstacle; {@code false} if a contact occurred
-     * @param rearClearance  {@code true} if the rear bumper detects no obstacle; {@code false} if a contact occurred
-     * @return a new {@link OccupancyMap} containing the updated contact log-odds values
+     * @param map            the current occupancy map to update (remains unmodified)
+     * @param centre         the central point from which the detection sectors are calculated
+     * @param dir            the angle indicating the current forward heading
+     * @param distance       the detection radius of the contact sensors
+     * @param frontClearance {@code true} if the front sector is clear of obstacles,
+     *                       {@code false} if a contact has been detected
+     * @param rearClearance  {@code true} if the rear sector is clear of obstacles,
+     *                       {@code false} if a contact has been detected
+     * @return a new {@link OccupancyMap} instance containing the updated contact log-odds
+     * and unchanged LiDAR log-odds
      */
     public OccupancyMap updateContacts(OccupancyMap map, Point2D centre, Angle dir, double distance, boolean frontClearance, boolean rearClearance) {
         GridTopology topology = map.topology();
@@ -143,12 +147,12 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
         };
 
         if (!frontClearance) {
-            forEachArcPoints(centre, distance, dir, PI, topology.cellSize(), contactConsumer);
+            forEachSectorPoints(centre, distance, dir, PI, topology.cellSize(), contactConsumer);
         }
-        forEachArcPoints(centre, distance, dir.opposite(), PI, topology.cellSize(),
+        forEachSectorPoints(centre, distance, dir.opposite(), PI, topology.cellSize(),
                 rearClearance ? clearConsumer : contactConsumer);
         if (frontClearance) {
-            forEachArcPoints(centre, distance, dir, PI, topology.cellSize(), clearConsumer);
+            forEachSectorPoints(centre, distance, dir, PI, topology.cellSize(), clearConsumer);
         }
         return new OccupancyMap(topology, map.lidarLogOdds(), contactsLogOdds);
     }
