@@ -54,7 +54,7 @@ public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
                          GridMap gridMap,
                          CorrelatedCameraEvent prevCameraEvent,
                          OccupancyMap occupancyMap) implements
-        WithRadarMap, WithRobotStatus, WithFiducialMarkers, WithGridMap {
+        WithRadarMap, WithRobotStatus, WithFiducialMarkers, WithGridMap, WithOccupancyMap {
 
     /**
      * Creates the world model

@@ -30,6 +30,7 @@ package org.mmarini.wheelly.swing;
 
 import org.mmarini.wheelly.perception.GridTopology;
 import org.mmarini.wheelly.perception.MapCell;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.utils.Angle;
 
 import java.awt.*;
@@ -38,7 +39,7 @@ import java.util.Arrays;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-import static java.lang.Math.max;
+import static java.lang.Math.*;
 
 /**
  * The base shape with colour and stroke
@@ -70,6 +71,17 @@ public interface BaseShape {
     Color HUD_BACKGROUND_COLOR = new Color(32, 32, 32);
     Color SENSOR_COLOR = new Color(200, 0, 0);
     Color PATH_COLOR = new Color(200, 200, 0);
+    Color CONTACT_OBSTACLE_COLOR = new Color(200, 0, 200, 128);
+    Color CONTACT_UNKNOWN_COLOR = new Color(200, 0, 200, 128);
+    Color CONTACT_FREE_COLOR = new Color(200, 0, 200, 128);
+    Color UNEXPLORED_OBSTACLE_COLOR = new Color(200, 0, 0, 128);
+    Color UNEXPLORED_UNKNOWN_COLOR = new Color(64, 64, 64, 128);
+    Color UNEXPLORED_FREE_COLOR = new Color(64, 64, 64, 128);
+    Color EXPLORED_OBSTACLE_COLOR = new Color(200, 0, 0, 128);
+    Color EXPLORED_UNKNOWN_COLOR = new Color(0, 0, 0, 128);
+    Color EXPLORED_FREE_COLOR = new Color(128, 128, 128, 128);
+    float LOG_ODD_SCALE = 3.5f;
+    float LOG_ODD_THRESHOLD = 7f / 6;
 
     /**
      * Returns the affine transformation to rotate the shape and translate
@@ -170,6 +182,30 @@ public interface BaseShape {
     }
 
     /**
+     * Creates a composite shape representing all cells of the given occupancy map.
+     * <p>
+     * For each cell in the grid topology, the method determines its display colour from the
+     * corresponding LiDAR and contact log-odds values and generates a filled square shape
+     * centred at the cell's world location.
+     *
+     * @param map the {@link OccupancyMap} containing the grid topology and log-odds data
+     * @return a {@link CompositeShape} comprising the rendered rectangles for every cell in the map
+     */
+    static BaseShape createMapShape(OccupancyMap map) {
+        GridTopology topology = map.topology();
+        int n = topology.numCells();
+        double cellSize = topology.cellSize();
+        BaseShape[] shapes = new BaseShape[n];
+        for (int i = 0; i < n; i++) {
+            Point2D center = topology.location(i);
+            Color colour = occupancyCellColour(map.lidarLogOdds()[i], map.contactsLogOdds()[i]);
+            shapes[i] = createRectangle(colour, BaseShape.BORDER_STROKE, true, center,
+                    (float) cellSize, (float) cellSize);
+        }
+        return new CompositeShape(shapes);
+    }
+
+    /**
      * Returns a polygonal shape
      *
      * @param color  the colour
@@ -254,10 +290,74 @@ public interface BaseShape {
     }
 
     /**
+     * Computes the display colour for an occupancy grid cell from its LiDAR and contact
+     * log-odds values.
+     * <p>
+     * The method first selects a base colour by classifying both {@code contactsLogOdd} and
+     * {@code lidarLogOdd} into discrete {@link LogOddState} levels. It then modulates the base
+     * colour's alpha channel by a confidence factor {@code k}—computed as the mean of the
+     * normalised absolute magnitudes of both log-odds values clamped to {@code [0, 1]}—so that
+     * cells with stronger sensor evidence appear more opaque.
+     *
+     * @param lidarLogOdd    the log-odds value derived from LiDAR measurements
+     * @param contactsLogOdd the log-odds value derived from contact sensor measurements
+     * @return the resulting {@link Color} with its alpha channel scaled according to measurement confidence
+     */
+    static Color occupancyCellColour(float lidarLogOdd, float contactsLogOdd) {
+        Color baseColor = switch (LogOddState.from(contactsLogOdd)) {
+            case HIGH -> switch (LogOddState.from(lidarLogOdd)) {
+                case HIGH -> CONTACT_OBSTACLE_COLOR;
+                case MID -> CONTACT_UNKNOWN_COLOR;
+                case LOW -> CONTACT_FREE_COLOR;
+            };
+            case MID -> switch (LogOddState.from(lidarLogOdd)) {
+                case HIGH -> UNEXPLORED_OBSTACLE_COLOR;
+                case MID -> UNEXPLORED_UNKNOWN_COLOR;
+                case LOW -> UNEXPLORED_FREE_COLOR;
+            };
+            case LOW -> switch (LogOddState.from(lidarLogOdd)) {
+                case HIGH -> EXPLORED_OBSTACLE_COLOR;
+                case MID -> EXPLORED_UNKNOWN_COLOR;
+                case LOW -> EXPLORED_FREE_COLOR;
+            };
+        };
+        float lidarAlpha = clamp(lidarLogOdd / LOG_ODD_SCALE, -1, 1);
+        float contacsAlpha = clamp(contactsLogOdd / LOG_ODD_SCALE, -1, 1);
+        float[] baseColorValues = baseColor.getRGBColorComponents(new float[4]);
+
+        float alpha = baseColor.getAlpha() / 255f;
+        float k = (abs(lidarAlpha) + abs(contacsAlpha)) / 2;
+        baseColorValues[3] = alpha * k;
+
+        return new Color(baseColorValues[0], baseColorValues[1], baseColorValues[2], baseColorValues[3]);
+    }
+
+    /**
      * Draw shape
      *
      * @param graphics the graphics
      */
     void paint(Graphics2D graphics);
 
+    /**
+     * Discretises a continuous log-odds value into three qualitative confidence states
+     * relative to {@code LOG_ODD_THRESHOLD}.
+     */
+    enum LogOddState {
+        LOW, MID, HIGH;
+
+        /**
+         * Classifies a raw log-odds value into its corresponding {@link LogOddState}.
+         *
+         * @param logOdd the log-odds value to classify
+         * @return {@link #HIGH} if {@code logOdd >= LOG_ODD_THRESHOLD},
+         * {@link #LOW} if {@code logOdd <= -LOG_ODD_THRESHOLD},
+         * or {@link #MID} otherwise
+         */
+        static LogOddState from(float logOdd) {
+            if (logOdd >= LOG_ODD_THRESHOLD) return HIGH;
+            if (logOdd > -LOG_ODD_THRESHOLD) return MID;
+            return LOW;
+        }
+    }
 }

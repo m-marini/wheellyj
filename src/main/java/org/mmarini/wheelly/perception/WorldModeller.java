@@ -123,7 +123,9 @@ public class WorldModeller implements Perceptor {
     public WorldModel clearRadarMap() {
         WorldModel model = currentModel;
         if (model != null) {
+            OccupancyMap clearMap = OccupancyMap.empty(model.occupancyMap().topology());
             model = model.setRadarMap(model.radarMap().clean())
+                    .setOccupancyMap(clearMap)
                     .setMarkers(Map.of());
             currentModel = model;
         }

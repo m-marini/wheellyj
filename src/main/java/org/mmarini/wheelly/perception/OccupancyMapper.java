@@ -61,12 +61,12 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
                               float contactLogOcc, float contactLogFree, float contactLogMin, float contactLogMax) {
     /**
      * Default occupancy mapper configured with standard log-odds parameters for LiDAR
-     * ({@code lidarLogOcc = 0.7f}, {@code lidarLogFree = -0.45f}, {@code lidarLogMin = -3.5f}, {@code lidarLogMax = 3.5f})
+     * ({@code lidarLogOcc = 0.7f}, {@code lidarLogFree = -0.2f}, {@code lidarLogMin = -3.5f}, {@code lidarLogMax = 3.5f})
      * and bumper contacts
      * ({@code contactLogOcc = 2.5f}, {@code contactLogFree = -0.05f}, {@code contactLogMin = -3.5f}, {@code contactLogMax = 3.5f}).
      */
     public static final OccupancyMapper DEFAULT_OCCUPANCY_MAPPER = new OccupancyMapper(
-            0.7f, -0.45f, -3.5f, 3.5f,
+            0.7f, -0.2f, -3.5f, 3.5f,
             2.5f, -0.05f, -3.5f, 3.5f);
 
     /**

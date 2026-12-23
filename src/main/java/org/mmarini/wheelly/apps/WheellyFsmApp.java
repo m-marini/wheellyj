@@ -95,8 +95,7 @@ public class WheellyFsmApp {
         ArgumentParser parser = ArgumentParsers.newFor(WheellyFsmApp.class.getName()).build()
                 .defaultHelp(true)
                 .version(Messages.getString("Wheelly.title"))
-                .description("Run a session of interaction between robot and environment" +
-                        "988888888888888.");
+                .description("Run a session of interaction between robot and environment.");
         parser.addArgument("-c", "--config")
                 .setDefault("fsm-agent.yml")
                 .help("specify yaml configuration file");
@@ -295,7 +294,7 @@ public class WheellyFsmApp {
 
         behaviour.decisionMaker(this::decide);
 
-        /**
+        /*
          * The targeted session duration upper boundary limit transformed into milliseconds (ms).
          */
         long sessionDuration = this.args.getLong("time") * 1000;
@@ -512,7 +511,8 @@ public class WheellyFsmApp {
             prevRobotStep = robotClock;
             this.prevRealStep = clock;
 
-            envPanel.radarMap(worldModel.radarMap());
+            //envPanel.radarMap(worldModel.radarMap());
+            envPanel.occupancyMap(worldModel.occupancyMap());
             envPanel.markers(worldModel.markers().values());
 
             Map<Integer, FiducialMarker> markers = worldModel.markers();

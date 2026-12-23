@@ -32,6 +32,7 @@ import org.mmarini.Tuple2;
 import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.perception.FiducialMarker;
 import org.mmarini.wheelly.perception.GridTopology;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.perception.RadarMap;
 import org.mmarini.wheelly.robots.Obstacle;
 import org.mmarini.wheelly.robots.ObstacleMap;
@@ -146,6 +147,28 @@ public class MapPanel extends LayeredCanvas {
     }
 
     /**
+     * Updates the visual representation and preferred component size to display the given
+     * occupancy map.
+     * <p>
+     * The method calculates the required pixel dimensions from the grid topology's largest
+     * axis, cell size, current view scale, and map insets. It then updates both the grid
+     * overlay layer and the radar occupancy map layer before invalidating the component
+     * layout.
+     *
+     * @param map the {@link OccupancyMap} to render
+     */
+    public void occupancyMap(OccupancyMap map) {
+        GridTopology topology = map.topology();
+        double cellSize = topology.cellSize();
+        int worldSize = max(topology.width(), topology.height());
+        int size = round(scale() * worldSize * cellSize + MAP_INSETS);
+        setLayer(Layers.GRID.ordinal(), BaseShape.createGridShape(topology, GRID_SIZE));
+        setLayer(Layers.RADAR_MAP.ordinal(), BaseShape.createMapShape(map));
+        setPreferredSize(new Dimension(size, size));
+        invalidate();
+    }
+
+    /**
      * Shows the path
      *
      * @param path the location of path vertices
@@ -235,33 +258,6 @@ public class MapPanel extends LayeredCanvas {
                         status.rearObstacleCentre(0).stream())
                 .toArray(Point2D[]::new);
         pingLocations(pings);
-    }
-
-    /**
-     * Sets the cells over the map
-     *
-     * @param sectorSize the sector size (m)
-     * @param color      the color
-     * @param sectors    the sectors
-     */
-    public void sectors(float sectorSize, Color color, Collection<Point2D> sectors) {
-        sectors(sectorSize, color, sectors != null ? sectors.stream() : null);
-    }
-
-    /**
-     * Sets the cells over the map
-     *
-     * @param sectorSize the sector size (m)
-     * @param color      the color
-     * @param sectors    the sectors
-     */
-    public void sectors(float sectorSize, Color color, Stream<Point2D> sectors) {
-        BaseShape shape = sectors != null
-                ? createMapShape(sectorSize,
-                sectors,
-                color)
-                : null;
-        setLayer(Layers.CUSTOM_SECTORS.ordinal(), shape);
     }
 
     /**
