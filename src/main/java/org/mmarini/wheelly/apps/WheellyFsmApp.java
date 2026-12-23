@@ -53,7 +53,6 @@ import org.mmarini.wheelly.robots.RobotApi;
 import org.mmarini.wheelly.robots.RobotCommand;
 import org.mmarini.wheelly.robots.SimRobot;
 import org.mmarini.wheelly.swing.*;
-import org.mmarini.wheelly.utils.Angle;
 import org.mmarini.wheelly.utils.AppYaml;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
 import org.slf4j.Logger;
@@ -511,25 +510,22 @@ public class WheellyFsmApp {
             prevRobotStep = robotClock;
             this.prevRealStep = clock;
 
-            //envPanel.radarMap(worldModel.radarMap());
             envPanel.occupancyMap(worldModel.occupancyMap());
             envPanel.markers(worldModel.markers().values());
 
             Map<Integer, FiducialMarker> markers = worldModel.markers();
             GridMap map = worldModel.gridMap();
-            Angle robotDir = status.direction();
             /*
              * Transforms the marker locations to grid map coordinates
              */
-            AffineTransform tr = AffineTransform.getRotateInstance(map.direction().toRad());
+            AffineTransform tr = AffineTransform.getRotateInstance(status.direction().toRad());
             Point2D center = map.center();
             tr.translate(-center.getX(), -center.getY());
             List<Point2D> mks = markers.values().stream()
                     .map(p -> tr.transform(p.location(), null))
                     .toList();
 
-            gridPanel.setGridMap(map);
-            gridPanel.setRobotDirection(robotDir.sub(map.direction()));
+            gridPanel.occupancyMap(worldModel.egocentricMap());
             gridPanel.setMarkers(mks);
         });
     }

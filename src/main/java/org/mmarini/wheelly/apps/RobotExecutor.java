@@ -522,15 +522,14 @@ public class RobotExecutor {
         /*
          * Transforms the marker locations to grid map coordinates
          */
-        AffineTransform tr = AffineTransform.getRotateInstance(map.direction().toRad());
+        AffineTransform tr = AffineTransform.getRotateInstance(robotDir.toRad());
         Point2D center = map.center();
         tr.translate(-center.getX(), -center.getY());
         List<Point2D> mks = markers.values().stream()
                 .map(p -> tr.transform(p.location(), null))
                 .toList();
 
-        gridPanel.setGridMap(map);
-        gridPanel.setRobotDirection(robotDir.sub(map.direction()));
+        gridPanel.occupancyMap(worldModel.egocentricMap());
         gridPanel.setMarkers(mks);
 
         if (robotElapsed > sessionDuration) {

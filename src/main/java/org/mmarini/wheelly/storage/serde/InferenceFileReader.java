@@ -309,7 +309,7 @@ public class InferenceFileReader implements InferenceReader {
                 fromProtoBuf(worldModel.getRobotStatus()),
                 fromProtoBuf(worldModel.getRadarMap()),
                 fromProtoBuf(worldModel.getMarkersList()),
-                null, null, null);
+                null, null, null, null);
     }
 
     /**

@@ -28,36 +28,47 @@
 
 package org.mmarini.wheelly.swing;
 
-import org.mmarini.wheelly.perception.GridMap;
 import org.mmarini.wheelly.perception.GridTopology;
-import org.mmarini.wheelly.utils.Angle;
+import org.mmarini.wheelly.perception.OccupancyMap;
 
+import javax.swing.*;
 import java.awt.*;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
+import java.util.Collection;
 
-import static org.mmarini.wheelly.swing.BaseShape.createMapShape;
+import static java.lang.Math.min;
+import static org.mmarini.wheelly.swing.BaseShape.*;
+import static org.mmarini.wheelly.swing.EnvironmentPanel.DEFAULT_MARKER_SIZE;
 import static org.mmarini.wheelly.swing.Utils.DEFAULT_WORLD_SIZE;
 import static org.mmarini.wheelly.swing.Utils.GRID_SIZE;
+import static org.mmarini.wheelly.utils.Angle.DEG0;
 
 /**
  * The canvas with environment display
  */
-public class GridPanel extends BaseRadarPanel {
+public class GridPanel extends JComponent {
     public static final int DEFAULT_WINDOW_SIZE = 400;
     static final float DEFAULT_SCALE = DEFAULT_WINDOW_SIZE / DEFAULT_WORLD_SIZE / 2;
 
     /**
-     * Return cell points with the color
+     * Return cell points with the colour
      *
      * @param map the grid map
      */
-    private static BaseShape createMap(GridMap map) {
+    private static BaseShape createMap(OccupancyMap map) {
         return map != null
-                ? createMapShape((float) map.topology().cellSize(), map.cells())
+                ? createMapShape(map)
                 : null;
     }
 
-    private BaseShape robotShape;
+    private final float markerSize;
+    private final Point2D centerLocation;
+    private final BaseShape robotShape;
+    private float scale;
+    private BaseShape gridShape;
+    private BaseShape map;
+    private BaseShape markers;
 
     /**
      * Creates the radar panel
@@ -66,25 +77,61 @@ public class GridPanel extends BaseRadarPanel {
         setBackground(Color.BLACK);
         setForeground(Color.WHITE);
         setFont(Font.decode("Monospaced"));
-        setScale(DEFAULT_SCALE);
+        scale = DEFAULT_SCALE;
+        markerSize = DEFAULT_MARKER_SIZE;
+        centerLocation = new Point2D.Float();
         setPreferredSize(new Dimension(DEFAULT_WINDOW_SIZE, DEFAULT_WINDOW_SIZE));
-    }
-
-    @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-        if (robotShape != null) {
-            Graphics2D gr = createWorldGraphics(g);
-            robotShape.paint(gr);
-        }
+        this.robotShape = BaseShape.createRobotShape(new Point2D.Float(), DEG0);
     }
 
     /**
-     * Sets the radar map to draw
-     *
-     * @param map the radar map
+     * Returns the base transformation to apply to the graphic to draw a shape in world coordinate
      */
-    public void setGridMap(GridMap map) {
+    protected AffineTransform createBaseTransform() {
+        Dimension size = getSize();
+        AffineTransform result = AffineTransform.getTranslateInstance((float) size.width / 2, (float) size.height / 2);
+        double scale = min(size.height, size.width) / (3 + 0.2) / 2;
+        result.scale(scale, -scale);
+        result.translate(-centerLocation.getX(), -centerLocation.getY());
+        return result;
+    }
+
+    /**
+     * Returns the world coordinate graphics from awt graphics
+     *
+     * @param graphics the awt graphics
+     */
+    protected Graphics2D createWorldGraphics(Graphics graphics) {
+        Graphics2D result = (Graphics2D) graphics.create();
+        result.transform(createBaseTransform());
+        return result;
+    }
+
+    /**
+     * Returns the scale
+     */
+    public float getScale() {
+        return scale;
+    }
+
+    /**
+     * Sets the scale
+     *
+     * @param scale the scale
+     */
+    public void setScale(float scale) {
+        this.scale = scale;
+        repaint();
+    }
+
+    /**
+     * Returns radar map
+     */
+    protected BaseShape map() {
+        return map;
+    }
+
+    public void occupancyMap(OccupancyMap map) {
         setMap(createMap(map));
         GridTopology topology = map.topology();
         setGridShape(topology, GRID_SIZE);
@@ -94,13 +141,67 @@ public class GridPanel extends BaseRadarPanel {
         repaint();
     }
 
+    @Override
+    protected void paintComponent(Graphics g) {
+        Dimension size = getSize();
+        g.setColor(getBackground());
+        g.fillRect(0, 0, size.width, size.height);
+        Graphics2D gr = createWorldGraphics(g);
+        AffineTransform base = gr.getTransform();
+        if (gridShape != null) {
+            gridShape.paint(gr);
+        }
+        gr.setTransform(base);
+        if (map != null) {
+            map.paint(gr);
+        }
+        if (markers != null) {
+            markers.paint(gr);
+        }
+        if (robotShape != null) {
+            robotShape.paint(gr);
+        }
+    }
+
     /**
-     * Sets the robot direction
+     * Set the grid shape
      *
-     * @param robotDirection robot direction
+     * @param gridShape the grid shape
      */
-    public void setRobotDirection(Angle robotDirection) {
-        this.robotShape = BaseShape.createRobotShape(new Point2D.Float(), robotDirection);
+    public void setGridShape(BaseShape gridShape) {
+        this.gridShape = gridShape;
+        repaint();
+    }
+
+    /**
+     * Set the grid shape
+     *
+     * @param topology the topology
+     */
+    public void setGridShape(GridTopology topology, float gridSize) {
+        setGridShape(BaseShape.createGridShape(topology, gridSize));
+    }
+
+    /**
+     * Sets the radar map
+     *
+     * @param map the map shape
+     */
+    protected void setMap(BaseShape map) {
+        this.map = map;
+        repaint();
+    }
+
+    /**
+     * Sets the markers
+     *
+     * @param markers the markers
+     */
+    public void setMarkers(Collection<Point2D> markers) {
+        this.markers = new CompositeShape(markers.stream()
+                .map(marker -> createCircle(LABELED_COLOR, BORDER_STROKE, true, marker, markerSize / 2))
+                .toArray(BaseShape[]::new));
         repaint();
     }
 }
+

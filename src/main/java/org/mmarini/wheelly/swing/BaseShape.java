@@ -78,8 +78,8 @@ public interface BaseShape {
     Color UNEXPLORED_UNKNOWN_COLOR = new Color(64, 64, 64, 128);
     Color UNEXPLORED_FREE_COLOR = new Color(64, 64, 64, 128);
     Color EXPLORED_OBSTACLE_COLOR = new Color(200, 0, 0, 128);
-    Color EXPLORED_UNKNOWN_COLOR = new Color(0, 0, 0, 128);
-    Color EXPLORED_FREE_COLOR = new Color(128, 128, 128, 128);
+    Color EXPLORED_UNKNOWN_COLOR = new Color(255, 255, 0, 64);
+    Color EXPLORED_FREE_COLOR = new Color(255, 255, 0, 128);
     float LOG_ODD_SCALE = 3.5f;
     float LOG_ODD_THRESHOLD = 7f / 6;
 
@@ -164,20 +164,6 @@ public interface BaseShape {
                                     : BaseShape.EMPTY_COLOR;
                             return createRectangle(color, BaseShape.BORDER_STROKE, true, sector.location(), size, size);
                         })
-                        .toArray(BaseShape[]::new));
-    }
-
-    /**
-     * Return cell points with the colour
-     *
-     * @param size  the cell size (m)
-     * @param cells the cells
-     * @param color the colour
-     */
-    static BaseShape createMapShape(float size, Stream<Point2D> cells, Color color) {
-        return new CompositeShape(
-                cells.map(sector ->
-                                createRectangle(color, BaseShape.BORDER_STROKE, true, sector, size, size))
                         .toArray(BaseShape[]::new));
     }
 
@@ -322,11 +308,11 @@ public interface BaseShape {
             };
         };
         float lidarAlpha = clamp(lidarLogOdd / LOG_ODD_SCALE, -1, 1);
-        float contacsAlpha = clamp(contactsLogOdd / LOG_ODD_SCALE, -1, 1);
+        float contactsAlpha = clamp(contactsLogOdd / LOG_ODD_SCALE, -1, 1);
         float[] baseColorValues = baseColor.getRGBColorComponents(new float[4]);
 
         float alpha = baseColor.getAlpha() / 255f;
-        float k = (abs(lidarAlpha) + abs(contacsAlpha)) / 2;
+        float k = (abs(lidarAlpha) + abs(contactsAlpha)) / 2;
         baseColorValues[3] = alpha * k;
 
         return new Color(baseColorValues[0], baseColorValues[1], baseColorValues[2], baseColorValues[3]);

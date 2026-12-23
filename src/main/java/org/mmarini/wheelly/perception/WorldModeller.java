@@ -206,7 +206,7 @@ public class WorldModeller implements Perceptor {
             RadarMap radarMap = radarModeller.empty();
             OccupancyMap map = OccupancyMap.empty(radarMap.topology());
             Map<Integer, FiducialMarker> markers = Map.of();
-            model = new WorldModel(worldSpec, robotStatus, radarMap, markers, null, null, map);
+            model = new WorldModel(worldSpec, robotStatus, radarMap, markers, null, null, map, null);
         }
         model = this.updateStatus(model, robotStatus);
         currentModel = model;
@@ -233,7 +233,9 @@ public class WorldModeller implements Perceptor {
         RobotStatus robotStatus = model.robotStatus();
         // Create the robot-relative radar map
         GridMap gridMap = GridMap.create(model.radarMap(), robotStatus.location(), robotStatus.direction(), worldSpec.robotMapSize());
-        return model.setGridMap(gridMap);
+        OccupancyMap egoMap = mapper.egocentricMap(model.occupancyMap(), robotStatus.location(), robotStatus.direction(), gridMap.topology());
+        return model.setGridMap(gridMap)
+                .egocentricMap(egoMap);
     }
 
     /**
