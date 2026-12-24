@@ -128,8 +128,8 @@ public class WorldModeller implements Perceptor {
         if (model != null) {
             OccupancyMap clearMap = OccupancyMap.empty(model.occupancyMap().topology());
             model = model.setRadarMap(model.radarMap().clean())
-                    .setOccupancyMap(clearMap)
-                    .setMarkers(Map.of());
+                    .occupancyMap(clearMap)
+                    .markers(Map.of());
             currentModel = model;
         }
         return model;
@@ -251,16 +251,16 @@ public class WorldModeller implements Perceptor {
     public WorldModel updateStatus(WorldModel model, RobotStatus status) {
         RadarMap newRadarMap = radarModeller.update(model.radarMap(), status);
         OccupancyMap map = updatedOccupancyMap(model.occupancyMap(), status);
-        model = model.setRobotStatus(status)
+        model = model.robotStatus(status)
                 .setRadarMap(newRadarMap)
-                .setOccupancyMap(map);
+                .occupancyMap(map);
         CorrelatedCameraEvent camera = status.cameraEvent();
         CorrelatedCameraEvent prevCamera = model.prevCameraEvent();
         if (!Objects.equals(camera, prevCamera)) {
             // new camera event, new proxy: store camera event and proxy event and reset wait for first proxy
             Map<Integer, FiducialMarker> newMarker = markerLocator.update(model.markers(), camera, status.robotSpec());
-            return model.setMarkers(newMarker)
-                    .setPrevCameraEvent(camera);
+            return model.markers(newMarker)
+                    .prevCameraEvent(camera);
         }
         return model;
     }

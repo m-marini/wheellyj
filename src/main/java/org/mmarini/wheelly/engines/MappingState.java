@@ -112,7 +112,7 @@ public class MappingState extends TimeOutState {
         if (distance == 0) {
             distance = status.robotSpec().maxRadarDistance();
         }
-        int dAngle = (int) round(toDegrees(asin(ctx.worldModel().getRadarMap().topology().cellSize() / sqrt(2) / distance) * 2));
+        int dAngle = (int) round(toDegrees(asin(ctx.worldModel().occupancyMap().topology().cellSize() / sqrt(2) / distance) * 2));
         dAngle = max(dAngle, MIN_TURN_DEG);
         // Turn right sensor
         Angle sensorDir = status.headDirection();

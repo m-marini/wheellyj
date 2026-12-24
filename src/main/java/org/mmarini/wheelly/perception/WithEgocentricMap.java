@@ -29,11 +29,14 @@
 package org.mmarini.wheelly.perception;
 
 /**
- * Returns the radar map
+ * Represents an entity or state that maintains an egocentric (robot-centred) occupancy grid map.
  */
-public interface WithRadarMap {
+public interface WithEgocentricMap {
+
     /**
-     * Returns the radar map
+     * Returns the current egocentric occupancy map associated with this instance.
+     *
+     * @return the egocentric {@link OccupancyMap} instance
      */
-    RadarMap getRadarMap();
+    OccupancyMap egocentricMap();
 }
