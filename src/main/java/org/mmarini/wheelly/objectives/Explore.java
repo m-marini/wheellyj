@@ -30,13 +30,9 @@ package org.mmarini.wheelly.objectives;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import org.mmarini.wheelly.gyms.RewardFunction;
-import org.mmarini.wheelly.perception.MapCell;
-import org.mmarini.wheelly.perception.RadarMap;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
 import org.mmarini.yaml.Locator;
-
-import java.util.Arrays;
-import java.util.function.Predicate;
 
 /**
  * The explore objective returns
@@ -63,19 +59,27 @@ public interface Explore {
     }
 
     /**
-     * Returns the function of reward for the given environment
+     * Creates a {@link RewardFunction} that incentivises exploring previously unknown areas
+     * of the LiDAR occupancy grid.
+     * <p>
+     * The function compares the number of known cells (cells whose log-odds fall outside
+     * the unknown threshold range) in the LiDAR occupancy map before and after a transition.
+     * If the transition increases the total count of known cells, the specified positive
+     * reward is granted; otherwise, {@code 0} is returned.
+     * </p>
+     *
+     * @param reward the reward value granted when at least one new grid cell is discovered
+     * @return a {@link RewardFunction} rewarding map exploration
      */
     static RewardFunction explore(double reward) {
         return (s0, a, s1) -> {
-            RadarMap radarMap0 = s0.worldModel().radarMap();
-            RadarMap radarMap1 = s1.worldModel().radarMap();
-            long knownSectors0Number = Arrays.stream(radarMap0.cells())
-                    .filter(Predicate.not(MapCell::unknown))
-                    .count();
-            long knownSectors1Number = Arrays.stream(radarMap1.cells())
-                    .filter(Predicate.not(MapCell::unknown))
-                    .count();
-            return knownSectors1Number > knownSectors0Number
+            OccupancyMap map0 = s0.worldModel().occupancyMap();
+            OccupancyMap map1 = s0.worldModel().occupancyMap();
+            int knownCell0Number = map0.countLidarCells((p, l) ->
+                    !OccupancyMap.unknownCell(p, l));
+            int knownCell1Number = map1.countLidarCells((p, l) ->
+                    !OccupancyMap.unknownCell(p, l));
+            return knownCell1Number > knownCell0Number
                     ? reward : 0;
         };
     }

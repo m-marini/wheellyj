@@ -29,18 +29,14 @@
 package org.mmarini.wheelly.behaviours.fsm;
 
 import org.mmarini.wheelly.behaviours.HeadActionId;
-import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.perception.FiducialMarker;
-import org.mmarini.wheelly.perception.MapCell;
-import org.mmarini.wheelly.perception.RadarMap;
-import org.mmarini.wheelly.perception.WorldModel;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.robots.HeadStatus;
 import org.mmarini.wheelly.utils.Angle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.awt.geom.Point2D;
-import java.util.Arrays;
 import java.util.Comparator;
 
 import static java.util.Objects.requireNonNull;
@@ -64,6 +60,13 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
      * @return the {@link Point2D} co-ordinates of the nearest unknown cell, or {@code null} if none found
      */
     private static Point2D findExploration(FSMContext context) {
+        OccupancyMap map = context.worldModel().occupancyMap();
+        Point2D robotLocation = context.worldModel().robotStatus().location();
+        return map.findNearestLidarCell(OccupancyMap::unknownCell,
+                robotLocation::distanceSq
+
+        );
+/*
         WorldModel worldModel = context.worldModel();
         RadarMap map = worldModel.radarMap();
         RobotStatus robotStatus = worldModel.robotStatus();
@@ -73,6 +76,8 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
                 .map(MapCell::location)
                 .min(Comparator.comparingDouble(robotLocation::distance))
                 .orElse(null);
+
+ */
     }
 
     /**
@@ -98,13 +103,11 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
      * @return the {@link Point2D} co-ordinates of the nearest obstacle cell, or {@code null} if none found
      */
     private static Point2D findObstacle(FSMContext context) {
-        RadarMap map = context.worldModel().radarMap();
+        OccupancyMap map = context.worldModel().occupancyMap();
         Point2D robotLocation = context.worldModel().robotStatus().location();
-        return Arrays.stream(map.cells())
-                .filter(MapCell::hindered)
-                .map(MapCell::location)
-                .min(Comparator.comparingDouble(robotLocation::distance))
-                .orElse(null);
+        return map.findNearestLidarCell(OccupancyMap::occupiedCell,
+                robotLocation::distanceSq
+        );
     }
 
     private final MacroActionConfig config;

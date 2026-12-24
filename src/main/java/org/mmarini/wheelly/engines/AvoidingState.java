@@ -29,7 +29,9 @@
 package org.mmarini.wheelly.engines;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.mmarini.ObjectFloatPredicate;
 import org.mmarini.wheelly.control.RobotStatus;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.robots.RobotCommand;
 import org.mmarini.wheelly.utils.Angle;
@@ -39,7 +41,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.awt.geom.Point2D;
-import java.util.Optional;
 
 import static org.mmarini.wheelly.engines.StateResult.*;
 import static org.mmarini.wheelly.utils.Utils.MM;
@@ -62,7 +63,7 @@ public class AvoidingState extends TimeOutState {
     public static final String MAX_DISTANCE_ID = "maxDistance";
     public static final double DEFAULT_SAFE_DISTANCE = 0.3;
     public static final double DEFAULT_MAX_DISTANCE = 1;
-
+    public static final int DIRECTION_RANGE = 120;
     private static final Logger logger = LoggerFactory.getLogger(AvoidingState.class);
 
     /**
@@ -126,14 +127,22 @@ public class AvoidingState extends TimeOutState {
      */
     private Point2D computeRadarSafePoint(ProcessorContextApi ctx) {
         WorldModel worldModel = ctx.worldModel();
-        Optional<Point2D> targetPoint = worldModel.radarMap().findSafeTarget(
-                contactPoint,
-                forwardEscape
-                        ? contactDirection
-                        : contactDirection.opposite(),
-                safeDistance + worldModel.robotStatus().robotSpec().targetRange(),
-                maxDistance);
-        return targetPoint.orElse(null);
+        OccupancyMap map = worldModel.occupancyMap();
+        Point2D robotLocation = worldModel.robotStatus().location();
+        double minDistance = safeDistance + worldModel.robotStatus().robotSpec().targetRange();
+        ObjectFloatPredicate<Point2D> filter = (p, logOdd) -> {
+            // check for distance between minDistance and maxDistance
+            double d = p.distance(robotLocation);
+            if (d < minDistance && d > maxDistance) {
+                return false;
+            }
+            Angle escapeDirection = forwardEscape
+                    ? contactDirection
+                    : contactDirection.opposite();
+            Angle pointDirection = Angle.direction(robotLocation, p);
+            return pointDirection.isCloseTo(escapeDirection, DIRECTION_RANGE);
+        };
+        return map.findNearestLidarCell(filter, robotLocation::distanceSq);
     }
 
     @Override

@@ -40,6 +40,7 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import static java.lang.Math.*;
+import static org.mmarini.wheelly.perception.OccupancyMap.LOG_ODD_THRESHOLD;
 
 /**
  * The base shape with colour and stroke
@@ -81,7 +82,6 @@ public interface BaseShape {
     Color EXPLORED_UNKNOWN_COLOR = new Color(255, 255, 0, 64);
     Color EXPLORED_FREE_COLOR = new Color(255, 255, 0, 128);
     float LOG_ODD_SCALE = 3.5f;
-    float LOG_ODD_THRESHOLD = 7f / 6;
 
     /**
      * Returns the affine transformation to rotate the shape and translate
