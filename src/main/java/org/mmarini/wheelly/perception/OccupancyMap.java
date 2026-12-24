@@ -169,6 +169,11 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
         return nearest;
     }
 
+    public boolean isOccupied(int index) {
+        return lidarLogOdds[index] > LOG_ODD_THRESHOLD
+                || contactsLogOdds[index] > LOG_ODD_THRESHOLD;
+    }
+
     /**
      * Converts the stored log-odds values into occupancy probabilities in the range {@code [0.0, 1.0]}.
      * <p>
