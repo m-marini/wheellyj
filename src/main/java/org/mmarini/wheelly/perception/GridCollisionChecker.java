@@ -1,6 +1,10 @@
 package org.mmarini.wheelly.perception;
 
-public class GridCollisionChecker {
+public record GridCollisionChecker(
+        int width,
+        int height,
+        float resolution, // es. 0.05 metri per cella
+        float[][] distanceMap) {
     /**
      * Calcola la Distance Transform Euclidea esatta in tempo O(width * height)
      * (Algoritmo di Felzenszwalb & Huttenlocher)
@@ -36,6 +40,18 @@ public class GridCollisionChecker {
         return dt;
     }
 
+    /**
+     * @param occupiedGrid Griglia booleana [y][x], true = ostacolo
+     * @param resolution   Dimensione fisica di una cella (es. metri/cella)
+     */
+    public static GridCollisionChecker create(boolean[][] occupiedGrid, float resolution) {
+        float[][] distanceMap = computeEuclideanDistanceTransform(occupiedGrid, resolution);
+        return new GridCollisionChecker(occupiedGrid[0].length,
+                occupiedGrid.length,
+                resolution,
+                distanceMap);
+    }
+
     private static float[] edt1D(float[] f, int n) {
         float[] d = new float[n];
         int[] v = new int[n];
@@ -64,22 +80,6 @@ public class GridCollisionChecker {
             d[q] = dx * dx + f[v[k]];
         }
         return d;
-    }
-
-    private final int width;
-    private final int height;
-    private final float resolution; // es. 0.05 metri per cella
-    private final float[][] distanceMap;
-
-    /**
-     * @param occupiedGrid Griglia booleana [y][x], true = ostacolo
-     * @param resolution   Dimensione fisica di una cella (es. metri/cella)
-     */
-    public GridCollisionChecker(boolean[][] occupiedGrid, float resolution) {
-        this.height = occupiedGrid.length;
-        this.width = occupiedGrid[0].length;
-        this.resolution = resolution;
-        this.distanceMap = computeEuclideanDistanceTransform(occupiedGrid, resolution);
     }
 
     float[][] distance() {

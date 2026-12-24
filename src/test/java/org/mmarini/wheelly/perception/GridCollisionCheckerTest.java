@@ -37,6 +37,21 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 class GridCollisionCheckerTest {
 
+
+    static final float D0 = 0;
+    static final float D1 = 0.2f;
+    static final float D2 = 0.4f;
+    static final float D3 = 0.6f;
+    static final float D4 = 0.8f;
+    static final float D11 = (float) (0.2 * sqrt(1 + 1));
+    static final float D12 = (float) (0.2 * sqrt(1 + 4));
+    static final float D13 = (float) (0.2 * sqrt(1 + 9));
+    static final float D14 = (float) (0.2 * sqrt(1 + 16));
+    static final float D22 = (float) (0.2 * sqrt(4 + 4));
+    static final float D23 = (float) (0.2 * sqrt(4 + 9));
+    static final float D24 = (float) (0.2 * sqrt(4 + 16));
+    static final float D33 = (float) (0.2 * sqrt(9 + 9));
+    static final float D34 = (float) (0.2 * sqrt(9 + 16));
     private static final GridTopology TOPOLOGY = GridTopology.create(new Point2D.Float(), 5, 5, 0.2);
 
     @Test
@@ -48,7 +63,7 @@ class GridCollisionCheckerTest {
                 {false, false, false, false, false},
                 {false, false, false, false, false},
         };
-        GridCollisionChecker checker = new GridCollisionChecker(map, 0.2f);
+        GridCollisionChecker checker = GridCollisionChecker.create(map, 0.2f);
 
         float d11 = (float) (0.2 * sqrt(1 + 1));
         float d12 = (float) (0.2 * sqrt(1 + 4));
@@ -61,6 +76,45 @@ class GridCollisionCheckerTest {
                 {d12, d11, 0.2f, d11, d12},
                 {d22, d12, 0.4f, d12, d22},
         }, checker.distance());
+    }
 
+    @Test
+    void testCreate1() {
+        boolean[][] map = new boolean[][]{
+                {false, false, false, false, false},
+                {true, false, false, false, false},
+                {false, false, false, false, false},
+                {false, false, false, false, false},
+                {false, false, false, false, false},
+        };
+        GridCollisionChecker checker = GridCollisionChecker.create(map, 0.2f);
+
+        assertArrayEquals(new float[][]{
+                {D1, D11, D12, D13, D14},
+                {D0, D1, D2, D3, D4},
+                {D1, D11, D12, D13, D14},
+                {D2, D12, D22, D23, D24},
+                {D3, D13, D23, D33, D34},
+        }, checker.distance());
+    }
+
+    @Test
+    void testCreate2() {
+        boolean[][] map = new boolean[][]{
+                {false, false, false, false, false},
+                {true, false, false, false, false},
+                {false, false, false, false, false},
+                {false, false, false, false, false},
+                {false, false, false, false, true},
+        };
+        GridCollisionChecker checker = GridCollisionChecker.create(map, 0.2f);
+
+        assertArrayEquals(new float[][]{
+                {D1, D11, D12, D13, D4},
+                {D0, D1, D2, D3, D3},
+                {D1, D11, D12, D12, D2},
+                {D2, D12, D12, D11, D1},
+                {D3, D3, D2, D1, 0},
+        }, checker.distance());
     }
 }
