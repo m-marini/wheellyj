@@ -31,7 +31,7 @@ public record GridCollisionChecker(
 
         // Passata lungo le righe e conversione in unità metriche
         for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) f[x] = dt[y][x];
+            System.arraycopy(dt[y], 0, f, 0, width);
             float[] d = edt1D(f, width);
             for (int x = 0; x < width; x++) {
                 dt[y][x] = (float) (Math.sqrt(d[x]) * resolution);
