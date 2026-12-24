@@ -34,6 +34,7 @@ import org.mmarini.wheelly.behaviours.MoveActionId;
 import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.perception.FiducialMarker;
 import org.mmarini.wheelly.perception.MapCell;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.robots.MotionStatus;
 import org.mmarini.wheelly.rrt.RRTPathFinder;
@@ -47,6 +48,8 @@ import java.util.stream.Stream;
 
 import static java.util.Objects.requireNonNull;
 import static org.mmarini.wheelly.behaviours.MoveActionId.*;
+import static org.mmarini.wheelly.perception.OccupancyMap.distanceFrom;
+import static org.mmarini.wheelly.perception.OccupancyMap.occupiedCell;
 
 /**
  * Orchestrates complex high-level motion macro-actions for the robot platform.
@@ -139,13 +142,14 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
      * @return the {@link Point2D} co-ordinates of the nearest obstacle cell, or {@code null} if none found
      */
     private Point2D findObstacleLocation(WorldModel worldModel) {
+        OccupancyMap map = worldModel.occupancyMap();
         Point2D robotLocation = worldModel.robotStatus().location();
-        return Arrays.stream(worldModel.radarMap().cells())
-                .filter(MapCell::hindered)
-                .map(MapCell::location)
-                .filter(location -> robotLocation.distance(location) >= config.minObstacleDistance())
-                .min(Comparator.comparingDouble(robotLocation::distance))
-                .orElse(null);
+        OccupancyMap.CellFilter filter = (p, logOddLidar, logOddContacts) -> {
+            double d = robotLocation.distance(p);
+            return occupiedCell().test(p, logOddLidar, logOddContacts)
+                    && d >= config.minObstacleDistance();
+        };
+        return map.findNearestLidarCell(filter, distanceFrom(robotLocation));
     }
 
     /**

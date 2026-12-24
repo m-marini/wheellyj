@@ -28,10 +28,7 @@
 
 package org.mmarini.wheelly.perception;
 
-import org.mmarini.ObjectFloatPredicate;
-
 import java.awt.geom.Point2D;
-import java.util.function.ToDoubleFunction;
 
 import static java.util.Objects.requireNonNull;
 
@@ -55,6 +52,27 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
      */
     public static final float LOG_ODD_THRESHOLD = 1;
 
+    public static final CellFilter OCCUPIED_CELL_PREDICATE = (Point2D ignored, float logOddLidar, float logOddContacts) ->
+            logOddLidar > LOG_ODD_THRESHOLD || logOddContacts > LOG_ODD_THRESHOLD;
+
+    public static final CellFilter UNKNOWN_CELL_PREDICATE = (Point2D ignored, float logOddLidar, float logOddContacts) ->
+            logOddLidar >= -LOG_ODD_THRESHOLD
+                    && logOddLidar <= -LOG_ODD_THRESHOLD
+                    && logOddContacts >= -LOG_ODD_THRESHOLD
+                    && logOddContacts <= LOG_ODD_THRESHOLD;
+
+    /**
+     * Returns a cell metric that computes the Euclidean distance from each
+     * cell's location to the specified target point.
+     *
+     * @param target the target point from which the distance is measured
+     * @return a {@link CellMetric} yielding the distance to {@code target}
+     */
+    public static CellMetric distanceFrom(Point2D target) {
+        return (p, lidarLogOdd, contactLogOdd) ->
+                target.distance(p);
+    }
+
     /**
      * Creates an empty occupancy map initialised with zero log-odds (unknown probability) for all cells.
      *
@@ -68,48 +86,23 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
     }
 
     /**
-     * Determines whether a grid cell is classified as free based on its log-odds value.
-     * <p>
-     * Designed for use as a cell predicate (such as with {@code countLidarCells} or
-     * {@code findNearest}); the spatial coordinate parameter is unused.
-     * </p>
+     * Returns a cell filter that tests whether a grid cell is considered
+     * occupied based on its LiDAR and contact log-odds values.
      *
-     * @param ignored the world coordinates of the cell (unused)
-     * @param logOdd  the log-odds occupancy value of the cell
-     * @return {@code true} if {@code logOdd} is strictly less than {@code -LOG_ODDS_THRESHOLD}; {@code false} otherwise
+     * @return a {@link CellFilter} matching occupied cells
      */
-    public static boolean freeCell(Point2D ignored, float logOdd) {
-        return logOdd < -LOG_ODD_THRESHOLD;
+    public static CellFilter occupiedCell() {
+        return OCCUPIED_CELL_PREDICATE;
     }
 
     /**
-     * Determines whether a grid cell is classified as occupied based on its log-odds value.
-     * <p>
-     * Designed for use as a cell predicate (such as with {@code countLidarCells} or
-     * {@code findNearest}); the spatial coordinate parameter is unused.
-     * </p>
+     * Returns a cell filter that tests whether a grid cell's occupancy state is
+     * unknown based on its LiDAR and contact log-odds values.
      *
-     * @param ignored the world coordinates of the cell (unused)
-     * @param logOdd  the log-odds occupancy value of the cell
-     * @return {@code true} if {@code logOdd} strictly exceeds {@link #LOG_ODD_THRESHOLD}; {@code false} otherwise
+     * @return a {@link CellFilter} matching unknown cells
      */
-    public static boolean occupiedCell(Point2D ignored, float logOdd) {
-        return logOdd > LOG_ODD_THRESHOLD;
-    }
-
-    /**
-     * Determines whether a grid cell is classified as occupied based on its log-odds value.
-     * <p>
-     * Designed for use as a cell predicate (such as with {@code countLidarCells} or
-     * {@code findNearest}); the spatial coordinate parameter is unused.
-     * </p>
-     *
-     * @param ignored the world coordinates of the cell (unused)
-     * @param logOdd  the log-odds occupancy value of the cell
-     * @return {@code true} if {@code logOdd} strictly exceeds {@link #LOG_ODD_THRESHOLD}; {@code false} otherwise
-     */
-    public static boolean unknownCell(Point2D ignored, float logOdd) {
-        return logOdd >= -LOG_ODD_THRESHOLD && logOdd <= LOG_ODD_THRESHOLD;
+    public static CellFilter unknownCell() {
+        return UNKNOWN_CELL_PREDICATE;
     }
 
     /**
@@ -122,6 +115,7 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
         requireNonNull(lidarLogOdds);
         requireNonNull(contactsLogOdds);
     }
+
     /**
      * Counts the number of cells in the LiDAR occupancy grid that satisfy the given predicate.
      *
@@ -130,11 +124,11 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
      * @return the number of cells matching {@code filter}
      * @throws NullPointerException if {@code filter} is null
      */
-    public int countLidarCells(ObjectFloatPredicate<Point2D> filter) {
+    public int countLidarCells(CellFilter filter) {
         int counter = 0;
         for (int i = 0; i < lidarLogOdds.length; i++) {
             Point2D p = topology.location(i);
-            if (filter.test(p, lidarLogOdds[i])) {
+            if (filter.test(p, lidarLogOdds[i], contactsLogOdds[i])) {
                 counter++;
             }
         }
@@ -142,28 +136,30 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
     }
 
     /**
-     * Finds the world coordinates of the LiDAR grid cell matching the specified predicate
-     * that minimises the given distance metric.
-     * <p>
-     * Iterates over all cells in the LiDAR log-odds grid, evaluating {@code metric} on the centre
-     * coordinates of every cell that satisfies {@code filter}. If multiple cells share the same
-     * minimum metric value, the first one encountered in row-major order is returned.
-     * </p>
+     * Finds the nearest LiDAR cell location that satisfies the given filter
+     * predicate according to the specified distance or cost metric.
      *
-     * @param filter the predicate evaluated against each cell's centre {@link Point2D} coordinates
-     *               and its LiDAR log-odds value
-     * @param metric the {@link ToDoubleFunction} computing the cost or distance to minimise for a candidate cell centre
-     * @return the {@link Point2D} coordinates of the matching cell centre with the lowest metric value,
-     *         or {@code null} if no cell satisfies {@code filter}
-     * @throws NullPointerException if {@code filter} or {@code metric} is null (and at least one cell satisfies {@code filter})
+     * <p>For each cell in the grid, the filter predicate is evaluated against
+     * the cell's 2D location, its LiDAR log-odds value, and its contact
+     * log-odds value. Among all matching cells, the one minimising the value
+     * returned by the metric function—evaluated with the same three cell
+     * attributes—is selected.
+     *
+     * @param filter the predicate used to test each cell, accepting the cell
+     *               location, the LiDAR log-odds, and the contact log-odds
+     * @param metric the function used to compute the distance or cost metric
+     *               for a candidate cell, accepting the cell location, the
+     *               LiDAR log-odds, and the contact log-odds
+     * @return the {@link Point2D} location of the nearest matching cell, or
+     * {@code null} if no cell satisfies the filter
      */
-    public Point2D findNearestLidarCell(ObjectFloatPredicate<Point2D> filter, ToDoubleFunction<Point2D> metric) {
+    public Point2D findNearestLidarCell(CellFilter filter, CellMetric metric) {
         Point2D nearest = null;
         double distance = Double.MAX_VALUE;
         for (int i = 0; i < lidarLogOdds.length; i++) {
             Point2D p = topology.location(i);
-            if (filter.test(p, lidarLogOdds[i])) {
-                double d = metric.applyAsDouble(p);
+            if (filter.test(p, lidarLogOdds[i], contactsLogOdds[i])) {
+                double d = metric.apply(p, lidarLogOdds[i], contactsLogOdds[i]);
                 if (d < distance) {
                     distance = d;
                     nearest = p;
@@ -187,5 +183,15 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
             p[i] = 1.0f / (1.0f + (float) Math.exp(-lidarLogOdds[i]));
         }
         return p;
+    }
+
+    @FunctionalInterface
+    public interface CellMetric {
+        double apply(Point2D obj, float lidarLogOdd, float contactLogOdd);
+    }
+
+    @FunctionalInterface
+    public interface CellFilter {
+        boolean test(Point2D obj, float lidarLogOdd, float contactLogOdd);
     }
 }

@@ -29,7 +29,6 @@
 package org.mmarini.wheelly.engines;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import org.mmarini.ObjectFloatPredicate;
 import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.perception.WorldModel;
@@ -43,6 +42,7 @@ import org.slf4j.LoggerFactory;
 import java.awt.geom.Point2D;
 
 import static org.mmarini.wheelly.engines.StateResult.*;
+import static org.mmarini.wheelly.perception.OccupancyMap.distanceFrom;
 import static org.mmarini.wheelly.utils.Utils.MM;
 
 /**
@@ -130,7 +130,7 @@ public class AvoidingState extends TimeOutState {
         OccupancyMap map = worldModel.occupancyMap();
         Point2D robotLocation = worldModel.robotStatus().location();
         double minDistance = safeDistance + worldModel.robotStatus().robotSpec().targetRange();
-        ObjectFloatPredicate<Point2D> filter = (p, logOdd) -> {
+        OccupancyMap.CellFilter filter = (p, lidaLogOdd, contactLogOdd) -> {
             // check for distance between minDistance and maxDistance
             double d = p.distance(robotLocation);
             if (d < minDistance && d > maxDistance) {
@@ -142,7 +142,7 @@ public class AvoidingState extends TimeOutState {
             Angle pointDirection = Angle.direction(robotLocation, p);
             return pointDirection.isCloseTo(escapeDirection, DIRECTION_RANGE);
         };
-        return map.findNearestLidarCell(filter, robotLocation::distanceSq);
+        return map.findNearestLidarCell(filter, distanceFrom(robotLocation));
     }
 
     @Override

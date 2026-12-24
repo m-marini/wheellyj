@@ -34,6 +34,8 @@ import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
 import org.mmarini.yaml.Locator;
 
+import static org.mmarini.wheelly.perception.OccupancyMap.unknownCell;
+
 /**
  * The explore objective returns
  * a negative reward (-1) if the robot comes into contact with obstacles
@@ -75,12 +77,9 @@ public interface Explore {
         return (s0, a, s1) -> {
             OccupancyMap map0 = s0.worldModel().occupancyMap();
             OccupancyMap map1 = s0.worldModel().occupancyMap();
-            int knownCell0Number = map0.countLidarCells((p, l) ->
-                    !OccupancyMap.unknownCell(p, l));
-            int knownCell1Number = map1.countLidarCells((p, l) ->
-                    !OccupancyMap.unknownCell(p, l));
-            return knownCell1Number > knownCell0Number
-                    ? reward : 0;
+            int knownCell0Number = map0.countLidarCells(unknownCell());
+            int knownCell1Number = map1.countLidarCells(unknownCell());
+            return knownCell1Number > knownCell0Number ? reward : 0;
         };
     }
 
