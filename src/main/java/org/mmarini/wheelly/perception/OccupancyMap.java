@@ -53,7 +53,7 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
      * indicate an occupied cell (probability &gt; {@code 0.731}), whereas values below {@code -1}
      * indicate a free cell (probability &lt; {@code 0.269}).
      */
-    public static final double LOG_ODD_THRESHOLD = 1;
+    public static final float LOG_ODD_THRESHOLD = 1;
 
     /**
      * Creates an empty occupancy map initialised with zero log-odds (unknown probability) for all cells.
