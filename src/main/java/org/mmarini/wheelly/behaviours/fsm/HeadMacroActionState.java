@@ -41,7 +41,8 @@ import java.util.Comparator;
 
 import static java.util.Objects.requireNonNull;
 import static org.mmarini.wheelly.behaviours.HeadActionId.*;
-import static org.mmarini.wheelly.perception.OccupancyMap.*;
+import static org.mmarini.wheelly.perception.OccupancyMap.occupiedCell;
+import static org.mmarini.wheelly.perception.OccupancyMap.unknownCell;
 
 /**
  * Manages the execution of complex macro-actions for the robot's sensor head.
@@ -63,7 +64,7 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
     private static Point2D findExploration(FSMContext context) {
         OccupancyMap map = context.worldModel().occupancyMap();
         Point2D robotLocation = context.worldModel().robotStatus().location();
-        return map.findNearestLidarCell(unknownCell(), distanceFrom(robotLocation));
+        return map.findNearestCell(robotLocation, unknownCell());
 /*
         WorldModel worldModel = context.worldModel();
         RadarMap map = worldModel.radarMap();
@@ -103,8 +104,7 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
     private static Point2D findObstacle(FSMContext context) {
         OccupancyMap map = context.worldModel().occupancyMap();
         Point2D robotLocation = context.worldModel().robotStatus().location();
-        return map.findNearestLidarCell(occupiedCell(), distanceFrom(robotLocation)
-        );
+        return map.findNearestCell(robotLocation, occupiedCell());
     }
 
     private final MacroActionConfig config;

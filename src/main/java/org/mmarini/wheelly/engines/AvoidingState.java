@@ -42,7 +42,6 @@ import org.slf4j.LoggerFactory;
 import java.awt.geom.Point2D;
 
 import static org.mmarini.wheelly.engines.StateResult.*;
-import static org.mmarini.wheelly.perception.OccupancyMap.distanceFrom;
 import static org.mmarini.wheelly.utils.Utils.MM;
 
 /**
@@ -142,7 +141,7 @@ public class AvoidingState extends TimeOutState {
             Angle pointDirection = Angle.direction(robotLocation, p);
             return pointDirection.isCloseTo(escapeDirection, DIRECTION_RANGE);
         };
-        return map.findNearestLidarCell(filter, distanceFrom(robotLocation));
+        return map.findNearestCell(robotLocation, filter);
     }
 
     @Override

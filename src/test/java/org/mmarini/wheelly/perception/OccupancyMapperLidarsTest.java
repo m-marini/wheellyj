@@ -10,6 +10,8 @@ import org.mmarini.wheelly.utils.Angle;
 import java.awt.geom.Point2D;
 import java.util.stream.Stream;
 
+import static java.lang.Math.ceil;
+import static java.lang.Math.max;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.wheelly.perception.OccupancyMapper.DEFAULT_OCCUPANCY_MAPPER;
 import static org.mmarini.wheelly.utils.Angle.*;
@@ -128,8 +130,9 @@ class OccupancyMapperLidarsTest {
     @Test
     void testUpdateLidarClamped() {
         OccupancyMap updated = map;
-
-        for (int i = 0; i < 8; i++) {
+        int n = (int) ceil(max(mapper.lidarLogMin() / mapper.lidarLogFree(),
+                mapper.lidarLogMax() / mapper.lidarLogOcc()));
+        for (int i = 0; i < n; i++) {
             updated = mapper.updateLidars(updated, DEG0,
                     new Point2D.Double(), 0.4, true,
                     new Point2D.Double(), 0.2, true);

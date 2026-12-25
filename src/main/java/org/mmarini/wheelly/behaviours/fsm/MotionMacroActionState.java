@@ -48,7 +48,6 @@ import java.util.stream.Stream;
 
 import static java.util.Objects.requireNonNull;
 import static org.mmarini.wheelly.behaviours.MoveActionId.*;
-import static org.mmarini.wheelly.perception.OccupancyMap.distanceFrom;
 import static org.mmarini.wheelly.perception.OccupancyMap.occupiedCell;
 
 /**
@@ -149,7 +148,7 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
             return occupiedCell().test(p, logOddLidar, logOddContacts)
                     && d >= config.minObstacleDistance();
         };
-        return map.findNearestLidarCell(filter, distanceFrom(robotLocation));
+        return map.findNearestCell(robotLocation, filter);
     }
 
     /**

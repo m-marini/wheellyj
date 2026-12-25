@@ -62,18 +62,6 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
                     && logOddContacts <= LOG_ODD_THRESHOLD;
 
     /**
-     * Returns a cell metric that computes the Euclidean distance from each
-     * cell's location to the specified target point.
-     *
-     * @param target the target point from which the distance is measured
-     * @return a {@link CellMetric} yielding the distance to {@code target}
-     */
-    public static CellMetric distanceFrom(Point2D target) {
-        return (p, lidarLogOdd, contactLogOdd) ->
-                target.distance(p);
-    }
-
-    /**
      * Creates an empty occupancy map initialised with zero log-odds (unknown probability) for all cells.
      *
      * @param topology the grid topology defining the dimensions of the map
@@ -174,30 +162,25 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
     }
 
     /**
-     * Finds the nearest LiDAR cell location that satisfies the given filter
-     * predicate according to the specified distance or cost metric.
+     * Finds the spatial coordinates of the nearest grid cell to a specified reference point
+     * that satisfies the given filter condition.
+     * <p>
+     * Iterates through all cells in the grid, evaluating each cell against the provided
+     * {@link CellFilter}. Among the matching cells, the one with the minimum squared
+     * Euclidean distance to {@code center} is selected.
      *
-     * <p>For each cell in the grid, the filter predicate is evaluated against
-     * the cell's 2D location, its LiDAR log-odds value, and its contact
-     * log-odds value. Among all matching cells, the one minimising the value
-     * returned by the metric function—evaluated with the same three cell
-     * attributes—is selected.
-     *
-     * @param filter the predicate used to test each cell, accepting the cell
-     *               location, the LiDAR log-odds, and the contact log-odds
-     * @param metric the function used to compute the distance or cost metric
-     *               for a candidate cell, accepting the cell location, the
-     *               LiDAR log-odds, and the contact log-odds
-     * @return the {@link Point2D} location of the nearest matching cell, or
-     * {@code null} if no cell satisfies the filter
+     * @param center the reference 2D point from which distances to cells are measured
+     * @param filter the predicate used to test whether a cell is eligible
+     * @return the {@link Point2D} coordinates of the nearest matching cell, or {@code null}
+     * if no cell satisfies the filter
      */
-    public Point2D findNearestLidarCell(CellFilter filter, CellMetric metric) {
+    public Point2D findNearestCell(Point2D center, CellFilter filter) {
         Point2D nearest = null;
-        double distance = Double.MAX_VALUE;
+        double distance = Double.POSITIVE_INFINITY;
         for (int i = 0; i < lidarLogOdds.length; i++) {
             Point2D p = topology.location(i);
             if (filter.test(p, lidarLogOdds[i], contactsLogOdds[i])) {
-                double d = metric.apply(p, lidarLogOdds[i], contactsLogOdds[i]);
+                double d = center.distanceSq(p);
                 if (d < distance) {
                     distance = d;
                     nearest = p;
@@ -220,24 +203,6 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
     public boolean isOccupied(int index) {
         return lidarLogOdds[index] > LOG_ODD_THRESHOLD
                 || contactsLogOdds[index] > LOG_ODD_THRESHOLD;
-    }
-
-    /**
-     * Represents a function that calculates a numerical metric for a grid cell
-     * based on its spatial coordinates and sensor log-odds values.
-     */
-    @FunctionalInterface
-    public interface CellMetric {
-
-        /**
-         * Computes a metric value for a specific cell.
-         *
-         * @param obj           the 2D spatial coordinates of the cell
-         * @param lidarLogOdd   the LiDAR log-odds value associated with the cell
-         * @param contactLogOdd the contact sensor log-odds value associated with the cell
-         * @return the computed metric as a {@code double}
-         */
-        double apply(Point2D obj, float lidarLogOdd, float contactLogOdd);
     }
 
     /**
