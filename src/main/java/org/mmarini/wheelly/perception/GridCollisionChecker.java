@@ -82,10 +82,6 @@ public record GridCollisionChecker(
         return d;
     }
 
-    float[][] distance() {
-        return distanceMap;
-    }
-
     private boolean isCellBlocked(int x, int y, float margin) {
         // Considera fuori mappa come collisione
         if (x < 0 || x >= width || y < 0 || y >= height) {
@@ -98,31 +94,31 @@ public record GridCollisionChecker(
      * Verifica se il segmento tra (x0, y0) e (x1, y1) (in coordinate mondo)
      * passa a distanza <= margin da un ostacolo.
      */
-    public boolean isTrajectoryColliding(double x0, double y0, double x1, double y1, float margin) {
+    public boolean isTrajectoryColliding(float x0, float y0, float x1, float y1, float margin) {
         // Converti coordinate mondo in coordinate continue di griglia
-        double gx0 = x0 / resolution;
-        double gy0 = y0 / resolution;
-        double gx1 = x1 / resolution;
-        double gy1 = y1 / resolution;
+        float gx0 = x0 / resolution;
+        float gy0 = y0 / resolution;
+        float gx1 = x1 / resolution;
+        float gy1 = y1 / resolution;
 
         int x = (int) Math.floor(gx0);
         int y = (int) Math.floor(gy0);
         int endX = (int) Math.floor(gx1);
         int endY = (int) Math.floor(gy1);
 
-        double dx = gx1 - gx0;
-        double dy = gy1 - gy0;
+        float dx = gx1 - gx0;
+        float dy = gy1 - gy0;
 
         int stepX = Integer.compare((int) Math.signum(dx), 0);
         int stepY = Integer.compare((int) Math.signum(dy), 0);
 
-        double tDeltaX = (stepX != 0) ? Math.abs(1.0 / dx) : Double.POSITIVE_INFINITY;
-        double tDeltaY = (stepY != 0) ? Math.abs(1.0 / dy) : Double.POSITIVE_INFINITY;
+        float tDeltaX = (stepX != 0) ? (float) Math.abs(1.0 / dx) : Float.POSITIVE_INFINITY;
+        float tDeltaY = (stepY != 0) ? (float) Math.abs(1.0 / dy) : Float.POSITIVE_INFINITY;
 
-        double tMaxX = (stepX > 0) ? (Math.floor(gx0) + 1.0 - gx0) * tDeltaX : (gx0 - Math.floor(gx0)) * tDeltaX;
-        double tMaxY = (stepY > 0) ? (Math.floor(gy0) + 1.0 - gy0) * tDeltaY : (gy0 - Math.floor(gy0)) * tDeltaY;
-        if (stepX == 0) tMaxX = Double.POSITIVE_INFINITY;
-        if (stepY == 0) tMaxY = Double.POSITIVE_INFINITY;
+        float tMaxX = (stepX > 0) ? ((float) Math.floor(gx0) + 1.0f - gx0) * tDeltaX : (gx0 - (float) Math.floor(gx0)) * tDeltaX;
+        float tMaxY = (stepY > 0) ? ((float) Math.floor(gy0) + 1.0f - gy0) * tDeltaY : (gy0 - (float) Math.floor(gy0)) * tDeltaY;
+        if (stepX == 0) tMaxX = Float.POSITIVE_INFINITY;
+        if (stepY == 0) tMaxY = Float.POSITIVE_INFINITY;
 
         // Attraversamento Amanatides & Woo
         while (true) {

@@ -29,15 +29,16 @@
 package org.mmarini.wheelly.perception;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.awt.geom.Point2D;
 
 import static java.lang.Math.sqrt;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class GridCollisionCheckerTest {
-
-
     static final float D0 = 0;
     static final float D1 = 0.2f;
     static final float D2 = 0.4f;
@@ -75,7 +76,7 @@ class GridCollisionCheckerTest {
                 {0.4f, 0.2f, 0, 0.2f, 0.4f},
                 {d12, d11, 0.2f, d11, d12},
                 {d22, d12, 0.4f, d12, d22},
-        }, checker.distance());
+        }, checker.distanceMap());
     }
 
     @Test
@@ -95,7 +96,7 @@ class GridCollisionCheckerTest {
                 {D1, D11, D12, D13, D14},
                 {D2, D12, D22, D23, D24},
                 {D3, D13, D23, D33, D34},
-        }, checker.distance());
+        }, checker.distanceMap());
     }
 
     @Test
@@ -115,6 +116,42 @@ class GridCollisionCheckerTest {
                 {D1, D11, D12, D12, D2},
                 {D2, D12, D12, D11, D1},
                 {D3, D3, D2, D1, 0},
-        }, checker.distance());
+        }, checker.distanceMap());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "0,0,       400,0,     1, false",
+            "0,99,      400,99,    1, false",
+
+            "0,100,     400,100,   1, true",
+            "0,199,     400,199,   1, true",
+
+            "0,200,     400,200,   1, false",
+
+            "0,0,       0,400,     1, true",
+            "99,0,      99,400,    1, true",
+            "100,0,     100,400,   1, false",
+
+            "0,1,       300,301,   1, true",
+            "1,0,       301,300,   1, false",
+    })
+    void testIsTrajectoryColliding(float x0, float y0, float x1, float y1, float margin,
+                                   boolean expected) {
+
+        boolean[][] map = new boolean[][]{
+                {false, false, false, false, false},
+                {true, false, false, false, false},
+                {false, false, false, false, false},
+                {false, false, false, false, false},
+                {false, false, false, false, true},
+        };
+        GridCollisionChecker checker = GridCollisionChecker.create(map, 100f);
+
+        boolean result1 = checker.isTrajectoryColliding(x0, y0, x1, y1, margin);
+        boolean result2 = checker.isTrajectoryColliding(x1, y1, x0, y0, margin);
+
+        assertEquals(expected, result1);
+        assertEquals(expected, result2);
     }
 }
