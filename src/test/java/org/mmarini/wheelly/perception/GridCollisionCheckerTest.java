@@ -64,7 +64,7 @@ class GridCollisionCheckerTest {
                 {false, false, false, false, false},
                 {false, false, false, false, false},
         };
-        GridCollisionChecker checker = GridCollisionChecker.create(map, 0.2f);
+        GridCollisionChecker checker = GridCollisionChecker.create(0, 0, 0.2f, map);
 
         float d11 = (float) (0.2 * sqrt(1 + 1));
         float d12 = (float) (0.2 * sqrt(1 + 4));
@@ -88,7 +88,7 @@ class GridCollisionCheckerTest {
                 {false, false, false, false, false},
                 {false, false, false, false, false},
         };
-        GridCollisionChecker checker = GridCollisionChecker.create(map, 0.2f);
+        GridCollisionChecker checker = GridCollisionChecker.create(0, 0, 0.2f, map);
 
         assertArrayEquals(new float[][]{
                 {D1, D11, D12, D13, D14},
@@ -108,7 +108,7 @@ class GridCollisionCheckerTest {
                 {false, false, false, false, false},
                 {false, false, false, false, true},
         };
-        GridCollisionChecker checker = GridCollisionChecker.create(map, 0.2f);
+        GridCollisionChecker checker = GridCollisionChecker.create(0, 0, 0.2f, map);
 
         assertArrayEquals(new float[][]{
                 {D1, D11, D12, D13, D4},
@@ -133,8 +133,8 @@ class GridCollisionCheckerTest {
             "99,0,      99,400,    1, true",
             "100,0,     100,400,   1, false",
 
-            "0,1,       300,301,   1, true",
-            "1,0,       301,300,   1, false",
+            "0,2,       300,302,   1, true",
+            "2,0,       302,300,   1, false",
     })
     void testIsTrajectoryColliding(float x0, float y0, float x1, float y1, float margin,
                                    boolean expected) {
@@ -146,7 +146,7 @@ class GridCollisionCheckerTest {
                 {false, false, false, false, false},
                 {false, false, false, false, true},
         };
-        GridCollisionChecker checker = GridCollisionChecker.create(map, 100f);
+        GridCollisionChecker checker = GridCollisionChecker.create(x0, y0, 100f, map);
 
         boolean result1 = checker.isTrajectoryColliding(x0, y0, x1, y1, margin);
         boolean result2 = checker.isTrajectoryColliding(x1, y1, x0, y0, margin);

@@ -1,10 +1,9 @@
 package org.mmarini.wheelly.perception;
 
-public record GridCollisionChecker(
-        int width,
-        int height,
-        float resolution, // es. 0.05 metri per cella
-        float[][] distanceMap) {
+public record GridCollisionChecker(int width, int height,
+                                   float x0, float y0, float resolution, // es. 0.05 metri per cella
+                                   float[][] distanceMap) {
+
     /**
      * Calcola la Distance Transform Euclidea esatta in tempo O(width * height)
      * (Algoritmo di Felzenszwalb & Huttenlocher)
@@ -41,15 +40,24 @@ public record GridCollisionChecker(
     }
 
     /**
-     * @param occupiedGrid Griglia booleana [y][x], true = ostacolo
+     * @param x0
+     * @param y0
      * @param resolution   Dimensione fisica di una cella (es. metri/cella)
+     * @param occupiedGrid Griglia booleana [y][x], true = ostacolo
      */
-    public static GridCollisionChecker create(boolean[][] occupiedGrid, float resolution) {
+    public static GridCollisionChecker create(float x0, float y0, float resolution, boolean[][] occupiedGrid) {
         float[][] distanceMap = computeEuclideanDistanceTransform(occupiedGrid, resolution);
         return new GridCollisionChecker(occupiedGrid[0].length,
                 occupiedGrid.length,
-                resolution,
+                x0, y0, resolution,
                 distanceMap);
+    }
+
+    public static GridCollisionChecker create(OccupancyMap map) {
+        float x0 = 0;
+        float y0 = 0;
+        boolean[][] occupiedGrid = map.createOccupiedGrid();
+        return create(x0, y0, (float) map.topology().cellSize(), occupiedGrid);
     }
 
     private static float[] edt1D(float[] f, int n) {
@@ -96,10 +104,10 @@ public record GridCollisionChecker(
      */
     public boolean isTrajectoryColliding(float x0, float y0, float x1, float y1, float margin) {
         // Converti coordinate mondo in coordinate continue di griglia
-        float gx0 = x0 / resolution;
-        float gy0 = y0 / resolution;
-        float gx1 = x1 / resolution;
-        float gy1 = y1 / resolution;
+        float gx0 = (x0 - this.x0) / resolution;
+        float gy0 = (y0 - this.y0) / resolution;
+        float gx1 = (x1 - this.x0) / resolution;
+        float gy1 = (y1 - this.y0) / resolution;
 
         int x = (int) Math.floor(gx0);
         int y = (int) Math.floor(gy0);

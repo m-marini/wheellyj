@@ -135,6 +135,10 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
         return counter;
     }
 
+    public boolean[][] createOccupiedGrid() {
+        return null;
+    }
+
     /**
      * Finds the nearest LiDAR cell location that satisfies the given filter
      * predicate according to the specified distance or cost metric.
