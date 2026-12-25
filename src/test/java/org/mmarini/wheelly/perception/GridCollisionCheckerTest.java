@@ -119,19 +119,35 @@ class GridCollisionCheckerTest {
         }, checker.distanceMap());
     }
 
+    @Test
+    void testCreateByMap() {
+        OccupancyMap map = OccupancyMap.empty(TOPOLOGY);
+        map.lidarLogOdds()[map.topology().indexOf(-0.4, -0.2)] = 3.5f;
+        map.lidarLogOdds()[map.topology().indexOf(0.4, 0.4)] = 3.5f;
+        GridCollisionChecker checker = GridCollisionChecker.create(map);
+
+        assertArrayEquals(new float[][]{
+                {D1, D11, D12, D13, D4},
+                {D0, D1, D2, D3, D3},
+                {D1, D11, D12, D12, D2},
+                {D2, D12, D12, D11, D1},
+                {D3, D3, D2, D1, 0},
+        }, checker.distanceMap());
+    }
+
     @ParameterizedTest
     @CsvSource({
             "0,0,       400,0,     1, false",
-            "0,99,      400,99,    1, false",
+            "0,49,      400,49,    1, false",
 
-            "0,100,     400,100,   1, true",
-            "0,199,     400,199,   1, true",
+            "0,50,      400,50,   1, true",
+            "0,149,     400,149,   1, true",
 
-            "0,200,     400,200,   1, false",
+            "0,150,     400,150,   1, false",
 
             "0,0,       0,400,     1, true",
-            "99,0,      99,400,    1, true",
-            "100,0,     100,400,   1, false",
+            "49,0,      49,400,    1, true",
+            "50,0,      50,400,   1, false",
 
             "0,2,       300,302,   1, true",
             "2,0,       302,300,   1, false",
@@ -146,7 +162,29 @@ class GridCollisionCheckerTest {
                 {false, false, false, false, false},
                 {false, false, false, false, true},
         };
-        GridCollisionChecker checker = GridCollisionChecker.create(x0, y0, 100f, map);
+        GridCollisionChecker checker = GridCollisionChecker.create(0, 0, 100f, map);
+
+        boolean result1 = checker.isTrajectoryColliding(x0, y0, x1, y1, margin);
+        boolean result2 = checker.isTrajectoryColliding(x1, y1, x0, y0, margin);
+
+        assertEquals(expected, result1);
+        assertEquals(expected, result2);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "0,0,       0,0,      1e-3, false",
+            "-0.4,-0.2, 0.4,-0.2, 1e-3, true",
+            "-0.2,-0.2, 0.4,-0.2, 1e-3, false",
+            "-0.4,0.4, 0.4,0.4,   1e-3, true",
+    })
+    void testIsTrajectoryCollidingMap(float x0, float y0, float x1, float y1, float margin,
+                                      boolean expected) {
+        OccupancyMap map = OccupancyMap.empty(TOPOLOGY);
+        map.lidarLogOdds()[map.topology().indexOf(-0.4, -0.2)] = 3.5f;
+        map.lidarLogOdds()[map.topology().indexOf(0.4, 0.4)] = 3.5f;
+        GridCollisionChecker checker = GridCollisionChecker.create(map);
+
 
         boolean result1 = checker.isTrajectoryColliding(x0, y0, x1, y1, margin);
         boolean result2 = checker.isTrajectoryColliding(x1, y1, x0, y0, margin);

@@ -135,8 +135,42 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
         return counter;
     }
 
+    /**
+     * Creates and returns a 2D boolean matrix representing the occupancy state
+     * of the grid.
+     * <p>
+     * The matrix dimensions match the height and width of the current topology.
+     * Each cell is initialised in row-major order by mapping a linear index
+     * to 2D coordinates.
+     *
+     * @return a {@code boolean[][]} grid of size {@code [height][width]}, where
+     * {@code true} indicates an occupied cell and {@code false} indicates an unoccupied one.
+     */
     public boolean[][] createOccupiedGrid() {
-        return null;
+        boolean[][] result = new boolean[topology.height()][topology.width()];
+        int idx = 0;
+        for (int i = 0; i < topology.height(); i++) {
+            for (int j = 0; j < topology.width(); j++) {
+                result[i][j] = isOccupied(idx++);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Converts the stored log-odds values into occupancy probabilities in the range {@code [0.0, 1.0]}.
+     * <p>
+     * Applies the standard logistic sigmoid function {@code p = 1 / (1 + exp(-logOdds))} to each cell.
+     * </p>
+     *
+     * @return a newly allocated array containing the occupancy probability for each cell
+     */
+    public float[] createProbabilities() {
+        float[] p = new float[lidarLogOdds.length];
+        for (int i = 0; i < p.length; i++) {
+            p[i] = 1.0f / (1.0f + (float) Math.exp(-lidarLogOdds[i]));
+        }
+        return p;
     }
 
     /**
@@ -173,34 +207,54 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
         return nearest;
     }
 
+    /**
+     * Determines whether the cell at the specified linear index is occupied.
+     * <p>
+     * A cell is considered occupied if either its LiDAR log-odds value or its
+     * contact sensor log-odds value exceeds the defined {@code LOG_ODD_THRESHOLD}.
+     *
+     * @param index the linear index of the cell within the grid
+     * @return {@code true} if the cell is occupied; {@code false} otherwise
+     * @throws IndexOutOfBoundsException if the {@code index} is out of range for the log-odds arrays
+     */
     public boolean isOccupied(int index) {
         return lidarLogOdds[index] > LOG_ODD_THRESHOLD
                 || contactsLogOdds[index] > LOG_ODD_THRESHOLD;
     }
 
     /**
-     * Converts the stored log-odds values into occupancy probabilities in the range {@code [0.0, 1.0]}.
-     * <p>
-     * Applies the standard logistic sigmoid function {@code p = 1 / (1 + exp(-logOdds))} to each cell.
-     * </p>
-     *
-     * @return a newly allocated array containing the occupancy probability for each cell
+     * Represents a function that calculates a numerical metric for a grid cell
+     * based on its spatial coordinates and sensor log-odds values.
      */
-    public float[] prob() {
-        float[] p = new float[lidarLogOdds.length];
-        for (int i = 0; i < p.length; i++) {
-            p[i] = 1.0f / (1.0f + (float) Math.exp(-lidarLogOdds[i]));
-        }
-        return p;
-    }
-
     @FunctionalInterface
     public interface CellMetric {
+
+        /**
+         * Computes a metric value for a specific cell.
+         *
+         * @param obj           the 2D spatial coordinates of the cell
+         * @param lidarLogOdd   the LiDAR log-odds value associated with the cell
+         * @param contactLogOdd the contact sensor log-odds value associated with the cell
+         * @return the computed metric as a {@code double}
+         */
         double apply(Point2D obj, float lidarLogOdd, float contactLogOdd);
     }
 
+    /**
+     * Represents a predicate (boolean-valued function) used to filter grid cells
+     * based on their spatial coordinates and sensor log-odds values.
+     */
     @FunctionalInterface
     public interface CellFilter {
+
+        /**
+         * Evaluates this predicate on the given cell properties.
+         *
+         * @param obj           the 2D spatial coordinates of the cell
+         * @param lidarLogOdd   the LiDAR log-odds value associated with the cell
+         * @param contactLogOdd the contact sensor log-odds value associated with the cell
+         * @return {@code true} if the cell matches the filter criteria; {@code false} otherwise
+         */
         boolean test(Point2D obj, float lidarLogOdd, float contactLogOdd);
     }
 }

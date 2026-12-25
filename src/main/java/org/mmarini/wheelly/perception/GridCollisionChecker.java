@@ -1,17 +1,33 @@
 package org.mmarini.wheelly.perception;
 
+/**
+ * Provides fast collision checking against a 2D occupancy grid using a precomputed
+ * Euclidean Distance Transform (EDT) map and grid raycasting.
+ *
+ * @param width       the number of columns in the grid
+ * @param height      the number of rows in the grid
+ * @param x0          the world X-coordinate of the centre of the bottom-left cell {@code (0, 0)}
+ * @param y0          the world Y-coordinate of the centre of the bottom-left cell {@code (0, 0)}
+ * @param resolution  the physical size of each grid cell in metres (e.g., {@code 0.05} m/cell)
+ * @param distanceMap a 2D matrix {@code [y][x]} containing the Euclidean distance in metres
+ *                    from each cell to the nearest obstacle
+ */
 public record GridCollisionChecker(int width, int height,
                                    float x0, float y0, float resolution, // es. 0.05 metri per cella
                                    float[][] distanceMap) {
 
     /**
-     * Calcola la Distance Transform Euclidea esatta in tempo O(width * height)
-     * (Algoritmo di Felzenszwalb & Huttenlocher)
+     * Computes the exact Euclidean Distance Transform (EDT) in {@code O(width * height)} time
+     * using the Felzenszwalb &amp; Huttenlocher algorithm.
+     *
+     * @param grid       a 2D boolean grid {@code [y][x]} where {@code true} represents an obstacle
+     * @param resolution the physical size of each grid cell in metres
+     * @return a 2D matrix {@code [y][x]} of Euclidean distances to the nearest obstacle, expressed in metres
      */
     private static float[][] computeEuclideanDistanceTransform(boolean[][] grid, float resolution) {
         int height = grid.length;
         int width = grid[0].length;
-        float max = Float.MAX_VALUE;
+        float max = 1e18f;
         float[][] dt = new float[height][width];
 
         for (int y = 0; y < height; y++) {
@@ -20,7 +36,7 @@ public record GridCollisionChecker(int width, int height,
             }
         }
 
-        // Passata lungo le colonne
+        // Pass along columns
         float[] f = new float[Math.max(width, height)];
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) f[y] = dt[y][x];
@@ -28,7 +44,7 @@ public record GridCollisionChecker(int width, int height,
             for (int y = 0; y < height; y++) dt[y][x] = d[y];
         }
 
-        // Passata lungo le righe e conversione in unità metriche
+        // Pass along rows and convert to metric units
         for (int y = 0; y < height; y++) {
             System.arraycopy(dt[y], 0, f, 0, width);
             float[] d = edt1D(f, width);
@@ -40,26 +56,41 @@ public record GridCollisionChecker(int width, int height,
     }
 
     /**
-     * @param x0
-     * @param y0
-     * @param resolution   Dimensione fisica di una cella (es. metri/cella)
-     * @param occupiedGrid Griglia booleana [y][x], true = ostacolo
+     * Creates a new {@code GridCollisionChecker} from a boolean occupancy grid.
+     *
+     * @param x0           the world X-coordinate of the centre of cell {@code (0, 0)}
+     * @param y0           the world Y-coordinate of the centre of cell {@code (0, 0)}
+     * @param resolution   the physical size of a single cell in metres
+     * @param occupiedGrid a 2D boolean grid {@code [y][x]} where {@code true} indicates an obstacle
+     * @return a newly initialised {@code GridCollisionChecker} instance
      */
     public static GridCollisionChecker create(float x0, float y0, float resolution, boolean[][] occupiedGrid) {
         float[][] distanceMap = computeEuclideanDistanceTransform(occupiedGrid, resolution);
-        return new GridCollisionChecker(occupiedGrid[0].length,
-                occupiedGrid.length,
-                x0, y0, resolution,
-                distanceMap);
+        return new GridCollisionChecker(occupiedGrid[0].length, occupiedGrid.length,
+                x0, y0, resolution, distanceMap);
     }
 
+    /**
+     * Creates a new {@code GridCollisionChecker} directly from an {@link OccupancyMap}.
+     *
+     * @param map the occupancy map containing the grid topology and cell occupancy states
+     * @return a newly initialised {@code GridCollisionChecker} instance
+     */
     public static GridCollisionChecker create(OccupancyMap map) {
-        float x0 = 0;
-        float y0 = 0;
+        GridTopology topology = map.topology();
+        float x0 = (float) (topology.center().getX() - (topology.width() - 1) * topology.cellSize() / 2);
+        float y0 = (float) (topology.center().getY() - (topology.height() - 1) * topology.cellSize() / 2);
         boolean[][] occupiedGrid = map.createOccupiedGrid();
         return create(x0, y0, (float) map.topology().cellSize(), occupiedGrid);
     }
 
+    /**
+     * Computes the 1D squared Euclidean Distance Transform using the lower envelope of parabolas.
+     *
+     * @param f the 1D array of initial squared distance values
+     * @param n the number of elements to process in {@code f}
+     * @return a 1D array containing the computed squared Euclidean distances
+     */
     private static float[] edt1D(float[] f, int n) {
         float[] d = new float[n];
         int[] v = new int[n];
@@ -90,8 +121,21 @@ public record GridCollisionChecker(int width, int height,
         return d;
     }
 
+    /**
+     * Checks whether a specific grid cell is considered blocked given a safety margin.
+     * <p>
+     * Coordinates falling outside the grid boundaries are treated as collisions.
+     *
+     * @param x      the X-coordinate (column index) of the cell
+     * @param y      the Y-coordinate (row index) of the cell
+     * @param margin the minimum required clearance distance from obstacles in metres
+     * @return {@code true} if the cell is out of bounds or within {@code margin} of an obstacle;
+     *         {@code false} otherwise
+     */
+
+
     private boolean isCellBlocked(int x, int y, float margin) {
-        // Considera fuori mappa come collisione
+        // Treat out-of-bounds as a collision
         if (x < 0 || x >= width || y < 0 || y >= height) {
             return true;
         }
@@ -99,15 +143,31 @@ public record GridCollisionChecker(int width, int height,
     }
 
     /**
-     * Verifica se il segmento tra (x0, y0) e (x1, y1) (in coordinate mondo)
-     * passa a distanza <= margin da un ostacolo.
+     * Checks whether the linear trajectory segment between {@code (x0, y0)} and {@code (x1, y1)}
+     * (in world coordinates) passes within a distance less than or equal to {@code margin} from any obstacle.
+     * <p>
+     * Uses the Amanatides &amp; Woo fast voxel traversal algorithm to inspect all grid cells
+     * intersected by the segment.
+     *
+     * @param x0     the starting world X-coordinate in metres
+     * @param y0     the starting world Y-coordinate in metres
+     * @param x1     the ending world X-coordinate in metres
+     * @param y1     the ending world Y-coordinate in metres
+     * @param margin the minimum required clearance distance from obstacles in metres
+     * @return {@code true} if any traversed cell violates the safety margin or lies outside the map;
+     *         {@code false} if the trajectory is collision-free
      */
     public boolean isTrajectoryColliding(float x0, float y0, float x1, float y1, float margin) {
-        // Converti coordinate mondo in coordinate continue di griglia
-        float gx0 = (x0 - this.x0) / resolution;
-        float gy0 = (y0 - this.y0) / resolution;
-        float gx1 = (x1 - this.x0) / resolution;
-        float gy1 = (y1 - this.y0) / resolution;
+        // Convert world coordinates to continuous grid coordinates
+        x0 -= this.x0;
+        y0 -= this.y0;
+        x1 -= this.x0;
+        y1 -= this.y0;
+
+        float gx0 = (x0 / resolution) + 0.5f;
+        float gy0 = (y0 / resolution) + 0.5f;
+        float gx1 = (x1 / resolution) + 0.5f;
+        float gy1 = (y1 / resolution) + 0.5f;
 
         int x = (int) Math.floor(gx0);
         int y = (int) Math.floor(gy0);
@@ -128,7 +188,7 @@ public record GridCollisionChecker(int width, int height,
         if (stepX == 0) tMaxX = Float.POSITIVE_INFINITY;
         if (stepY == 0) tMaxY = Float.POSITIVE_INFINITY;
 
-        // Attraversamento Amanatides & Woo
+        // Amanatides & Woo traversal
         while (true) {
             if (isCellBlocked(x, y, margin)) {
                 return true;

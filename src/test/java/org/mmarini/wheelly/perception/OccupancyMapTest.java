@@ -53,7 +53,7 @@ class OccupancyMapTest {
                 y_1, y_1, y_1,
                 0.5f, 0.5f, 0.5f,
                 y1, y1, y1
-        }, map.prob());
+        }, map.createProbabilities());
     }
 
     @Test
@@ -74,6 +74,6 @@ class OccupancyMapTest {
                 0.5f, 0.5f, 0.5f,
                 0.5f, 0.5f, 0.5f,
                 0.5f, 0.5f, 0.5f
-        }, map.prob());
+        }, map.createProbabilities());
     }
 }
