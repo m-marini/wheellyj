@@ -28,9 +28,7 @@
 
 package org.mmarini.wheelly.rrt;
 
-import org.mmarini.wheelly.perception.GridTopology;
-import org.mmarini.wheelly.perception.MapCell;
-import org.mmarini.wheelly.perception.RadarMap;
+import org.mmarini.wheelly.perception.*;
 import org.mmarini.wheelly.utils.AreaExpression;
 
 import java.awt.geom.Point2D;
@@ -69,7 +67,28 @@ public class RRTPathFinder {
         targets = requireNonNull(targets).stream()
                 .filter(freeLocations::contains)
                 .collect(Collectors.toSet());
-        return new RRTPathFinder(config, map, targets, freeLocations, random);
+        return new RRTPathFinder(config, null, null, targets, freeLocations, random);
+    }
+
+    public static RRTPathFinder create(Config config, OccupancyMap map, double safetyDistance, Set<Point2D> targets,
+                                       Random random) {
+        requireNonNull(map);
+        requireNonNull(random);
+
+
+        List<Point2D> freeLocations = map.safeSectors(safetyDistance)
+                .mapToObj(i -> map.cell(i).location())
+                .toSet();
+        targets = requireNonNull(targets).stream()
+                .filter(freeLocations::contains)
+                .collect(Collectors.toSet());
+        return new RRTPathFinder(config, map.topology(), GridCollisionChecker.create(map), targets, freeLocations, random);
+    }
+
+    private static RRTPathFinder create(Config config, OccupancyMap map,
+                                        Set<Point2D> targets, List<Point2D> freeLocations,
+                                        Random random) {
+        return new RRTPathFinder(config, map.topology(), GridCollisionChecker.create(map), targets, freeLocations, random);
     }
 
     /**
@@ -147,6 +166,22 @@ public class RRTPathFinder {
         );
     }
 
+    public static RRTPathFinder createMarkerTargets(Config config1, OccupancyMap map,
+                                                    double distance, double safetyDistance,
+                                                    Random random, Stream<Point2D> markers) {
+        GridTopology topology = map.topology();
+        AreaExpression noTargetArea = AreaExpression.not(AreaExpression.circle(config1.initial(), ROBOT_RADIUS));
+        AreaExpression targetArea = AreaExpression.or(markers.map(target ->
+                AreaExpression.circle(target, distance)));
+        AreaExpression realTargetArea = AreaExpression.and(targetArea, noTargetArea);
+        Set<Point2D> targetLocations = topology
+                .indicesByArea(realTargetArea)
+                .filter(map::isOccupied)
+                .mapToObj(topology::location)
+                .collect(Collectors.toSet());
+        return create(config1, map, safetyDistance, targetLocations, random);
+    }
+
     /**
      * Creates a pathfinder that selects the contours of completely unknown cells
      * within the radar map as targets.
@@ -197,30 +232,34 @@ public class RRTPathFinder {
     }
 
     private final Config config;
-    private final RadarMap map;
     private final Set<Point2D> targets;
     private final Random random;
     private final List<Point2D> freeLocations;
-    private final double safetyDistance;
+    private final float safetyDistance;
+    private final GridCollisionChecker collisionChecker;
+    private final GridTopology topology;
     private RRT<Point2D> rrt;
 
     /**
      * Initialises a new pathfinder instance with the specified configuration,
      * radar map, and generated target data.
      *
-     * @param config        the configuration parameters for the RRT algorithm
-     * @param map           the current radar map used for path assessment
-     * @param targets       the set of filtered target locations within the map
-     * @param freeLocations the list of accessible locations free from immediate obstacles
-     * @param random        the random number generator for spatial exploration
+     * @param config           the configuration parameters for the RRT algorithm
+     * @param topology
+     * @param collisionChecker
+     * @param targets          the set of filtered target locations within the map
+     * @param freeLocations    the list of accessible locations free from immediate obstacles
+     * @param random           the random number generator for spatial exploration
      */
-    protected RRTPathFinder(Config config, RadarMap map, Set<Point2D> targets, List<Point2D> freeLocations, Random random) {
-        this.map = requireNonNull(map);
+    protected RRTPathFinder(Config config, GridTopology topology, GridCollisionChecker collisionChecker, Set<Point2D> targets, List<Point2D> freeLocations,
+                            Random random) {
         this.config = requireNonNull(config);
-        this.safetyDistance = ROBOT_RADIUS + map.topology().cellSize() / sqrt(2);
+        this.safetyDistance = (float) (ROBOT_RADIUS + collisionChecker.resolution() / sqrt(2));
         this.freeLocations = new ArrayList<>(freeLocations);
         this.targets = requireNonNull(targets);
         this.random = requireNonNull(random);
+        this.collisionChecker = requireNonNull(collisionChecker);
+        this.topology = requireNonNull(topology);
     }
 
     /**
@@ -300,7 +339,7 @@ public class RRTPathFinder {
         if (distance <= growthDistance) {
             return to;
         }
-        return map().topology().innerSnap(new Point2D.Double(
+        return topology.innerSnap(new Point2D.Double(
                 from.getX() + (to.getX() - from.getX()) * growthDistance / distance,
                 from.getY() + (to.getY() - from.getY()) * growthDistance / distance
         ));
@@ -337,7 +376,7 @@ public class RRTPathFinder {
      * {@code false} otherwise
      */
     private boolean isConnected(Point2D from, Point2D to) {
-        return map.freeTrajectory(from, to, safetyDistance);
+        return !collisionChecker.isTrajectoryColliding(from, to, safetyDistance);
     }
 
     /**
@@ -370,16 +409,6 @@ public class RRTPathFinder {
      */
     public Point2D last() {
         return rrt.last();
-    }
-
-    /**
-     * Returns the underlying radar map used by the pathfinder for obstacle
-     * assessment and environment topology.
-     *
-     * @return the {@link RadarMap} instance associated with this pathfinder
-     */
-    public RadarMap map() {
-        return map;
     }
 
     /**
@@ -445,7 +474,7 @@ public class RRTPathFinder {
             Point2D from = path.get(i);
             for (int j = i + 2; j < n; j++) {
                 Point2D child = path.get(j);
-                if (map.freeTrajectory(from, child, safetyDistance)) {
+                if (isConnected(from, child)) {
                     children.add(child);
                 }
             }

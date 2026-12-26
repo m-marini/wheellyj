@@ -30,6 +30,7 @@ package org.mmarini.wheelly.engines;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import org.mmarini.wheelly.control.RobotStatus;
+import org.mmarini.wheelly.perception.CellFilter;
 import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.robots.RobotCommand;
@@ -129,7 +130,7 @@ public class AvoidingState extends TimeOutState {
         OccupancyMap map = worldModel.occupancyMap();
         Point2D robotLocation = worldModel.robotStatus().location();
         double minDistance = safeDistance + worldModel.robotStatus().robotSpec().targetRange();
-        OccupancyMap.CellFilter filter = (p, lidaLogOdd, contactLogOdd) -> {
+        CellFilter filter = (p, lidaLogOdd, contactLogOdd) -> {
             // check for distance between minDistance and maxDistance
             double d = p.distance(robotLocation);
             if (d < minDistance && d > maxDistance) {

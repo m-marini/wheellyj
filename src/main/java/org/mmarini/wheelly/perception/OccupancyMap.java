@@ -29,6 +29,8 @@
 package org.mmarini.wheelly.perception;
 
 import java.awt.geom.Point2D;
+import java.util.ArrayList;
+import java.util.List;
 
 import static java.lang.Math.clamp;
 import static java.util.Objects.requireNonNull;
@@ -52,47 +54,6 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
      * indicate a free cell (probability &lt; {@code 0.269}).
      */
     public static final float LOG_ODD_THRESHOLD = 1;
-
-    public static final CellFilter OCCUPIED_CELL_PREDICATE = (Point2D ignored, float logOddLidar, float logOddContacts) ->
-            logOddLidar > LOG_ODD_THRESHOLD || logOddContacts > LOG_ODD_THRESHOLD;
-
-    public static final CellFilter UNKNOWN_CELL_PREDICATE = (Point2D ignored, float logOddLidar, float logOddContacts) ->
-            logOddLidar >= -LOG_ODD_THRESHOLD
-                    && logOddLidar <= -LOG_ODD_THRESHOLD
-                    && logOddContacts >= -LOG_ODD_THRESHOLD
-                    && logOddContacts <= LOG_ODD_THRESHOLD;
-
-    /**
-     * Creates an empty occupancy map initialised with zero log-odds (unknown probability) for all cells.
-     *
-     * @param topology the grid topology defining the dimensions of the map
-     * @return a new {@link OccupancyMap} with all cells set to {@code 0.0f}
-     */
-    public static OccupancyMap empty(GridTopology topology) {
-        float[] logOdds = new float[topology.width() * topology.height()];
-        float[] contactsLogOdds = new float[topology.width() * topology.height()];
-        return new OccupancyMap(topology, logOdds, contactsLogOdds);
-    }
-
-    /**
-     * Returns a cell filter that tests whether a grid cell is considered
-     * occupied based on its LiDAR and contact log-odds values.
-     *
-     * @return a {@link CellFilter} matching occupied cells
-     */
-    public static CellFilter occupiedCell() {
-        return OCCUPIED_CELL_PREDICATE;
-    }
-
-    /**
-     * Returns a cell filter that tests whether a grid cell's occupancy state is
-     * unknown based on its LiDAR and contact log-odds values.
-     *
-     * @return a {@link CellFilter} matching unknown cells
-     */
-    public static CellFilter unknownCell() {
-        return UNKNOWN_CELL_PREDICATE;
-    }
 
     /**
      * Compact constructor validating that neither the topology nor the log-odds array is {@code null}.
@@ -178,6 +139,18 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
             p[i] = 1.0f / (1.0f + (float) Math.exp(-lidarLogOdds[i]));
         }
         return p;
+    }
+
+    public List<Point2D> find(CellFilter cellFilter) {
+        List<Point2D> result = new ArrayList<>();
+        int n = topology.numCells();
+        for (int i = 0; i < n; i++) {
+            Point2D p = topology.location(i);
+            if (cellFilter.test(p, lidarLogOdds[i], contactsLogOdds[i])) {
+                result.add(p);
+            }
+        }
+        return result;
     }
 
     /**
@@ -288,23 +261,5 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
     public boolean isOccupied(int index) {
         return lidarLogOdds[index] > LOG_ODD_THRESHOLD
                 || contactsLogOdds[index] > LOG_ODD_THRESHOLD;
-    }
-
-    /**
-     * Represents a predicate (boolean-valued function) used to filter grid cells
-     * based on their spatial coordinates and sensor log-odds values.
-     */
-    @FunctionalInterface
-    public interface CellFilter {
-
-        /**
-         * Evaluates this predicate on the given cell properties.
-         *
-         * @param obj           the 2D spatial coordinates of the cell
-         * @param lidarLogOdd   the LiDAR log-odds value associated with the cell
-         * @param contactLogOdd the contact sensor log-odds value associated with the cell
-         * @return {@code true} if the cell matches the filter criteria; {@code false} otherwise
-         */
-        boolean test(Point2D obj, float lidarLogOdd, float contactLogOdd);
     }
 }

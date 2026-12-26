@@ -94,7 +94,7 @@ class OccupancyMapperLidarsTest {
 
     @BeforeEach
     void setUp() {
-        this.map = OccupancyMap.empty(TOPOLOGY);
+        this.map = CellFilter.empty(TOPOLOGY);
         this.mapper = DEFAULT_OCCUPANCY_MAPPER;
     }
 

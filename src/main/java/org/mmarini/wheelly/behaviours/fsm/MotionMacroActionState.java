@@ -32,8 +32,8 @@ import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import org.mmarini.wheelly.behaviours.MoveActionId;
 import org.mmarini.wheelly.control.RobotStatus;
+import org.mmarini.wheelly.perception.CellFilter;
 import org.mmarini.wheelly.perception.FiducialMarker;
-import org.mmarini.wheelly.perception.MapCell;
 import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.robots.MotionStatus;
@@ -43,12 +43,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.awt.geom.Point2D;
-import java.util.*;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
 import java.util.stream.Stream;
 
 import static java.util.Objects.requireNonNull;
 import static org.mmarini.wheelly.behaviours.MoveActionId.*;
-import static org.mmarini.wheelly.perception.OccupancyMap.occupiedCell;
+import static org.mmarini.wheelly.perception.CellFilter.occupiedCell;
 
 /**
  * Orchestrates complex high-level motion macro-actions for the robot platform.
@@ -143,7 +146,7 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
     private Point2D findObstacleLocation(WorldModel worldModel) {
         OccupancyMap map = worldModel.occupancyMap();
         Point2D robotLocation = worldModel.robotStatus().location();
-        OccupancyMap.CellFilter filter = (p, logOddLidar, logOddContacts) -> {
+        CellFilter filter = (p, logOddLidar, logOddContacts) -> {
             double d = robotLocation.distance(p);
             return occupiedCell().test(p, logOddLidar, logOddContacts)
                     && d >= config.minObstacleDistance();
@@ -391,10 +394,8 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
      */
     private RRTPathFinder obstaclePathFinder(FSMContext context) {
         WorldModel worldModel = context.worldModel();
-        List<Point2D> obstacles = Arrays.stream(worldModel.radarMap().cells())
-                .filter(MapCell::hindered)
-                .map(MapCell::location)
-                .toList();
+        OccupancyMap map = worldModel.occupancyMap();
+        List<Point2D> obstacles = map.find(CellFilter.occupiedCell());
         if (obstacles.isEmpty()) {
             return null;
         }

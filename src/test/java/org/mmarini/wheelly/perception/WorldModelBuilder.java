@@ -131,7 +131,7 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
         RadarModeller radarModeller = new RangeRadarModeller(radarMap.topology(), 1000, 1000, 1000, 1000, 1000);
         MarkerLocator markerLocator = new MarkerLocator(1000, 1000, 1000, 1, MARKER_SIZE);
         WorldModelSpec worldSpec = new WorldModelSpec(robotStatus.robotSpec(), gridMapSize);
-        OccupancyMap map = OccupancyMap.empty(radarMap.topology());
+        OccupancyMap map = CellFilter.empty(radarMap.topology());
         WorldModel model = new WorldModel(worldSpec, robotStatus, radarMap, markers, null, map, null);
         return new WorldModeller(radarModeller, markerLocator, OccupancyMapper.DEFAULT_OCCUPANCY_MAPPER, null, gridMapSize)
                 .updateForInference(model);

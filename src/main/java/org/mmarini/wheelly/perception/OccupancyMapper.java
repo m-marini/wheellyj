@@ -86,7 +86,7 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
         GridTopology mapTopology = map.topology();
         float[] mapLogOdds = map.lidarLogOdds();
         float[] mapContactLogOdds = map.contactsLogOdds();
-        OccupancyMap result = OccupancyMap.empty(topology);
+        OccupancyMap result = CellFilter.empty(topology);
         float[] egoLogOdds = result.lidarLogOdds();
         float[] egoContactLogOdds = result.contactsLogOdds();
         AffineTransform tr = AffineTransform.getTranslateInstance(centre.getX(), centre.getY());

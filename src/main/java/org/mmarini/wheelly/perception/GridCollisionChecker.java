@@ -1,5 +1,7 @@
 package org.mmarini.wheelly.perception;
 
+import java.awt.geom.Point2D;
+
 /**
  * Provides fast collision checking against a 2D occupancy grid using a precomputed
  * Euclidean Distance Transform (EDT) map and grid raycasting.
@@ -130,7 +132,7 @@ public record GridCollisionChecker(int width, int height,
      * @param y      the Y-coordinate (row index) of the cell
      * @param margin the minimum required clearance distance from obstacles in metres
      * @return {@code true} if the cell is out of bounds or within {@code margin} of an obstacle;
-     *         {@code false} otherwise
+     * {@code false} otherwise
      */
 
 
@@ -155,7 +157,7 @@ public record GridCollisionChecker(int width, int height,
      * @param y1     the ending world Y-coordinate in metres
      * @param margin the minimum required clearance distance from obstacles in metres
      * @return {@code true} if any traversed cell violates the safety margin or lies outside the map;
-     *         {@code false} if the trajectory is collision-free
+     * {@code false} if the trajectory is collision-free
      */
     public boolean isTrajectoryColliding(float x0, float y0, float x1, float y1, float margin) {
         // Convert world coordinates to continuous grid coordinates
@@ -205,5 +207,10 @@ public record GridCollisionChecker(int width, int height,
             }
         }
         return false;
+    }
+
+    public boolean isTrajectoryColliding(Point2D from, Point2D to, float margin) {
+        return isTrajectoryColliding((float) from.getX(), (float) from.getY(),
+                (float) to.getX(), (float) to.getY(), margin);
     }
 }

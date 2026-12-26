@@ -121,7 +121,7 @@ class GridCollisionCheckerTest {
 
     @Test
     void testCreateByMap() {
-        OccupancyMap map = OccupancyMap.empty(TOPOLOGY);
+        OccupancyMap map = CellFilter.empty(TOPOLOGY);
         map.lidarLogOdds()[map.topology().indexOf(-0.4, -0.2)] = 3.5f;
         map.lidarLogOdds()[map.topology().indexOf(0.4, 0.4)] = 3.5f;
         GridCollisionChecker checker = GridCollisionChecker.create(map);
@@ -180,7 +180,7 @@ class GridCollisionCheckerTest {
     })
     void testIsTrajectoryCollidingMap(float x0, float y0, float x1, float y1, float margin,
                                       boolean expected) {
-        OccupancyMap map = OccupancyMap.empty(TOPOLOGY);
+        OccupancyMap map = CellFilter.empty(TOPOLOGY);
         map.lidarLogOdds()[map.topology().indexOf(-0.4, -0.2)] = 3.5f;
         map.lidarLogOdds()[map.topology().indexOf(0.4, 0.4)] = 3.5f;
         GridCollisionChecker checker = GridCollisionChecker.create(map);

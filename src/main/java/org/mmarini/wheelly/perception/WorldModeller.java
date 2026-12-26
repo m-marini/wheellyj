@@ -126,7 +126,7 @@ public class WorldModeller implements Perceptor {
     public WorldModel clearRadarMap() {
         WorldModel model = currentModel;
         if (model != null) {
-            OccupancyMap clearMap = OccupancyMap.empty(model.occupancyMap().topology());
+            OccupancyMap clearMap = CellFilter.empty(model.occupancyMap().topology());
             model = model.setRadarMap(model.radarMap().clean())
                     .occupancyMap(clearMap)
                     .markers(Map.of());
@@ -207,7 +207,7 @@ public class WorldModeller implements Perceptor {
         WorldModel model = currentModel;
         if (model == null) {
             RadarMap radarMap = radarModeller.empty();
-            OccupancyMap map = OccupancyMap.empty(radarMap.topology());
+            OccupancyMap map = CellFilter.empty(radarMap.topology());
             Map<Integer, FiducialMarker> markers = Map.of();
             model = new WorldModel(worldSpec, robotStatus, radarMap, markers, null, map, null);
         }

@@ -41,8 +41,8 @@ import java.util.Comparator;
 
 import static java.util.Objects.requireNonNull;
 import static org.mmarini.wheelly.behaviours.HeadActionId.*;
-import static org.mmarini.wheelly.perception.OccupancyMap.occupiedCell;
-import static org.mmarini.wheelly.perception.OccupancyMap.unknownCell;
+import static org.mmarini.wheelly.perception.CellFilter.occupiedCell;
+import static org.mmarini.wheelly.perception.CellFilter.unknownCell;
 
 /**
  * Manages the execution of complex macro-actions for the robot's sensor head.
