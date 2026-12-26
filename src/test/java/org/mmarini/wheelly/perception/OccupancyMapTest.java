@@ -86,6 +86,10 @@ class OccupancyMapTest {
     @CsvSource({
             "0,0,      -0.4,-0.2",
             "0.2,0.2,  0.4,0.4",
+            "0.4,0.4,  0.4,0.4",
+            "-0.4, 0.0,  -0.4, -0.2",
+            "-0.2, -0.4,  -0.4, -0.2",
+            "0.2, 0.4,  0.4, 0.4"
     })
     void testFindNearest(float x, float y, double ex, double ey) {
         float ox = -0.4f;

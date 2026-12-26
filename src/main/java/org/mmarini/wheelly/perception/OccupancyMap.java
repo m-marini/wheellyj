@@ -229,20 +229,20 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
             int minX = Math.max(0, clampedX - r);
             int maxX = Math.min(width - 1, clampedX + r);
 
-            int topY = clampedY - r;
-            if (topY >= 0) {
+            int bottomY = clampedY - r;
+            if (bottomY >= 0) {
                 for (int x = minX; x <= maxX; x++) {
-                    p = checkCell(topY, x, width, filter);
+                    p = checkCell(bottomY, x, width, filter);
                     if (p != null) {
                         minDistanceSq = center.distanceSq(p);
                         nearest = p;
                     }
                 }
             }
-            int bottomY = clampedY + r;
-            if (bottomY < height) {
+            int upperY = clampedY + r;
+            if (upperY < height) {
                 for (int x = minX; x <= maxX; x++) {
-                    p = checkCell(bottomY, x, width, filter);
+                    p = checkCell(upperY, x, width, filter);
                     if (p != null) {
                         minDistanceSq = center.distanceSq(p);
                         nearest = p;
