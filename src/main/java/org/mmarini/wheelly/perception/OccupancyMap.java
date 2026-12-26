@@ -30,6 +30,7 @@ package org.mmarini.wheelly.perception;
 
 import java.awt.geom.Point2D;
 
+import static java.lang.Math.clamp;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -105,6 +106,24 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
     }
 
     /**
+     * Evaluates the grid cell at the specified row and column against the given filter.
+     *
+     * @param y      the row index of the cell
+     * @param x      the column index of the cell
+     * @param width  the total number of columns in the grid
+     * @param filter the predicate used to test whether the cell is eligible
+     * @return the {@link Point2D} spatial coordinates of the cell if it satisfies the filter;
+     * {@code null} otherwise
+     */
+    private Point2D checkCell(int y, int x, int width, CellFilter filter) {
+        int idx = y * width + x;
+        Point2D p = topology.location(idx);
+        return filter.test(p, lidarLogOdds[idx], contactsLogOdds[idx])
+                ? p :
+                null;
+    }
+
+    /**
      * Counts the number of cells in the LiDAR occupancy grid that satisfy the given predicate.
      *
      * @param filter the predicate evaluated against each cell's centre {@link Point2D} coordinates
@@ -163,27 +182,93 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
 
     /**
      * Finds the spatial coordinates of the nearest grid cell to a specified reference point
-     * that satisfies the given filter condition.
+     * that satisfies the given filter condition, using an expanding concentric ring search.
      * <p>
-     * Iterates through all cells in the grid, evaluating each cell against the provided
-     * {@link CellFilter}. Among the matching cells, the one with the minimum squared
-     * Euclidean distance to {@code center} is selected.
+     * Starting from the grid cell nearest to {@code center}, the search expands outward in
+     * concentric square rings of increasing radius {@code r}. Once a matching cell is found
+     * at Euclidean distance {@code d}, the search continues only until the minimum possible
+     * distance of subsequent rings exceeds {@code d}, guaranteeing exact Euclidean optimality
+     * while avoiding a full-grid scan for nearby matches.
      *
      * @param center the reference 2D point from which distances to cells are measured
      * @param filter the predicate used to test whether a cell is eligible
      * @return the {@link Point2D} coordinates of the nearest matching cell, or {@code null}
-     * if no cell satisfies the filter
+     * if no cell in the grid satisfies the filter
      */
     public Point2D findNearestCell(Point2D center, CellFilter filter) {
+        int width = topology.width();
+        int height = topology.height();
+        double cellSize = topology.cellSize();
         Point2D nearest = null;
-        double distance = Double.POSITIVE_INFINITY;
-        for (int i = 0; i < lidarLogOdds.length; i++) {
-            Point2D p = topology.location(i);
-            if (filter.test(p, lidarLogOdds[i], contactsLogOdds[i])) {
-                double d = center.distanceSq(p);
-                if (d < distance) {
-                    distance = d;
-                    nearest = p;
+
+        int[] indices = topology.snapToGridIndex(center);
+        int centerX = indices[1];
+        int centerY = indices[0];
+
+        int clampedX = clamp(centerX, 0, width - 1);
+        int clampedY = clamp(centerY, 0, height - 1);
+
+        int maxRadiusX = Math.max(clampedX, width - 1 - clampedX);
+        int maxRadiusY = Math.max(clampedY, height - 1 - clampedY);
+        int maxRadius = Math.max(maxRadiusX, maxRadiusY);
+
+        double minDistanceSq = Double.POSITIVE_INFINITY;
+
+        Point2D p = checkCell(clampedY, clampedX, width, filter);
+        if (p != null) {
+            minDistanceSq = center.distanceSq(p);
+            nearest = p;
+        }
+
+        for (int r = 1; r <= maxRadius; r++) {
+            double minPossibleDist = (r - 1) * cellSize;
+            if (minPossibleDist * minPossibleDist >= minDistanceSq) {
+                break;
+            }
+
+            int minX = Math.max(0, clampedX - r);
+            int maxX = Math.min(width - 1, clampedX + r);
+
+            int topY = clampedY - r;
+            if (topY >= 0) {
+                for (int x = minX; x <= maxX; x++) {
+                    p = checkCell(topY, x, width, filter);
+                    if (p != null) {
+                        minDistanceSq = center.distanceSq(p);
+                        nearest = p;
+                    }
+                }
+            }
+            int bottomY = clampedY + r;
+            if (bottomY < height) {
+                for (int x = minX; x <= maxX; x++) {
+                    p = checkCell(bottomY, x, width, filter);
+                    if (p != null) {
+                        minDistanceSq = center.distanceSq(p);
+                        nearest = p;
+                    }
+                }
+            }
+            int leftX = clampedX - r;
+            int innerMinY = Math.max(0, clampedY - r + 1);
+            int innerMaxY = Math.min(height - 1, clampedY + r - 1);
+            if (leftX >= 0) {
+                for (int y = innerMinY; y <= innerMaxY; y++) {
+                    p = checkCell(y, leftX, width, filter);
+                    if (p != null) {
+                        minDistanceSq = center.distanceSq(p);
+                        nearest = p;
+                    }
+                }
+            }
+            int rightX = clampedX + r;
+            if (rightX < width) {
+                for (int y = innerMinY; y <= innerMaxY; y++) {
+                    p = checkCell(y, rightX, width, filter);
+                    if (p != null) {
+                        minDistanceSq = center.distanceSq(p);
+                        nearest = p;
+                    }
                 }
             }
         }
