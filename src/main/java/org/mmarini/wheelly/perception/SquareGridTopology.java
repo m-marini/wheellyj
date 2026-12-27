@@ -202,6 +202,22 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
         return IntStream.range(0, numCells())
                 .filter(i -> filter.apply(map, i));
     }
+    /**
+     * Finds the spatial centre coordinates of the closest cell in the grid to the specified
+     * target point that satisfies the given {@link CellFilter}.
+     *
+     * @param centre the target spatial coordinates (must lie within the grid bounds)
+     * @param map    the grid data structure passed to the filter
+     * @param filter the predicate used to test whether a cell is a valid candidate
+     * @param <T>    the type of the underlying map data
+     * @return a {@link Point2D.Float} representing the spatial centre of the nearest matching cell,
+     *         or {@code null} if no cell in the grid satisfies the filter
+     * @throws IllegalArgumentException if {@code centre} lies outside the grid bounds
+     */
+    public <T> Point2D.Float findNearestCell(Point2D.Float centre, T map, CellFilter<T> filter) {
+        int idx = findNearestIndex(centre, map, filter);
+        return idx >= 0 ? location(idx) : null;
+    }
 
     /**
      * Finds the linear index of the closest cell to the specified target point that satisfies
@@ -312,6 +328,10 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
             result[i] = candidates.get(i).idx;
         }
         return result;
+    }
+
+    public int indexOf(float ox, float oy) {
+        return encodeIndex(row(oy), col(ox));
     }
 
     /**

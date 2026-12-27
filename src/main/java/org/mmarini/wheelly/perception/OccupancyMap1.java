@@ -82,24 +82,6 @@ public record OccupancyMap1(SquareGridTopology topology, float[] lidarLogOdds,
     }
 
     /**
-     * Evaluates the grid cell at the specified row and column against the given filter.
-     *
-     * @param y      the row index of the cell
-     * @param x      the column index of the cell
-     * @param width  the total number of columns in the grid
-     * @param filter the predicate used to test whether the cell is eligible
-     * @return the {@link Point2D} spatial coordinates of the cell if it satisfies the filter;
-     * {@code null} otherwise
-     */
-    private Point2D checkCell(int y, int x, int width, CellFilter1 filter) {
-        int idx = y * width + x;
-        Point2D p = topology.location(idx);
-        return filter.test(p, lidarLogOdds[idx], contactsLogOdds[idx])
-                ? p :
-                null;
-    }
-
-    /**
      * Counts the total number of cells in this occupancy map that satisfy the given {@link CellFilter}.
      *
      * @param filter the predicate used to test each cell
@@ -132,6 +114,10 @@ public record OccupancyMap1(SquareGridTopology topology, float[] lidarLogOdds,
                 .toList();
     }
 
+    public Point2D.Float findNearestCell(Point2D.Float center, CellFilter<OccupancyMap1> filter) {
+        return topology.findNearestCell(center, this, filter);
+    }
+
     /**
      * Finds the linear index of the closest cell in this occupancy map to the specified target
      * point that satisfies the given {@link CellFilter}.
@@ -154,7 +140,7 @@ public record OccupancyMap1(SquareGridTopology topology, float[] lidarLogOdds,
      * @param filter the predicate used to test each cell
      * @param ref    the reference spatial coordinates used to compute distances
      * @return a {@link List} of {@link Point2D.Float} representing the spatial centres of all
-     *         matching cells, sorted from nearest to farthest from {@code ref}
+     * matching cells, sorted from nearest to farthest from {@code ref}
      */
     public List<Point2D.Float> findSortedCells(CellFilter<OccupancyMap1> filter, Point2D.Float ref) {
         int[] indices = topology.findSortedIndices(this, filter, ref);
