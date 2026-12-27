@@ -217,7 +217,7 @@ public record MarkerLocator(double locationDecay, double cleanDecay, long correl
             ) {
                 // Marker recognised
                 Angle markerDirection = cameraEvent.markerYaw();
-                Point2D markerLocation = markerDirection.at(lidarLocation, distance);
+                Point2D markerLocation = markerDirection.atDouble(lidarLocation, distance);
                 FiducialMarker mapMarker = map.get(cameraEvent.markerId());
                 Map<Integer, FiducialMarker> map1 = filterCleaningArea(map, lidarLocation, cameraAzimuth,
                         clearDistance, cleanFov, lidarTime);

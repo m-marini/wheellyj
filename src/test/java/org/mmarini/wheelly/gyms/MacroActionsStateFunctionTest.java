@@ -35,10 +35,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mmarini.RandomArgumentsGenerator;
 import org.mmarini.wheelly.behaviours.*;
-import org.mmarini.wheelly.perception.GridMap;
-import org.mmarini.wheelly.perception.GridTopology;
-import org.mmarini.wheelly.perception.WorldModel;
-import org.mmarini.wheelly.perception.WorldModelBuilder;
+import org.mmarini.wheelly.perception.*;
 import org.mmarini.wheelly.robots.HeadStatusId;
 import org.mmarini.wheelly.robots.MotionStatusId;
 import org.mmarini.wheelly.utils.Angle;
@@ -49,6 +46,7 @@ import java.awt.geom.Point2D;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static java.lang.Math.*;
@@ -128,9 +126,9 @@ class MacroActionsStateFunctionTest {
     private MacroActionsStateFunction stateFunc;
     private WorldModelBuilder<?> builder;
 
-    Stream<int[]> mapChannelIndices(GridTopology topology, int i, int ch) {
-        return topology.indices()
-                .mapToObj(idx -> new int[]{i, ch, idx / topology.width(), idx % topology.width()});
+    Stream<int[]> mapChannelIndices(SquareGridTopology topology, int i, int ch) {
+        return IntStream.range(0, topology.numCells())
+                .mapToObj(idx -> new int[]{i, ch, topology.decodeRow(idx), topology.decodeCol(idx)});
     }
 
     @BeforeEach
@@ -263,10 +261,10 @@ class MacroActionsStateFunctionTest {
 
     @ParameterizedTest(name = "[{index}] robot@{1},{2} R{0} cell@{3},{4}")
     @MethodSource("dataMap")
-    void testMapContactsCell(int directionDeg, double xRobot, double yRobot, double xCell, double yCell) {
+    void testMapContactsCell(int directionDeg, float xRobot, float yRobot, float xCell, float yCell) {
         // Given
-        Point2D robotLocation = new Point2D.Double(xRobot, yRobot);
-        Point2D cellLocation = new Point2D.Double(xCell, yCell);
+        Point2D.Float robotLocation = new Point2D.Float(xRobot, yRobot);
+        Point2D.Float cellLocation = new Point2D.Float(xCell, yCell);
         WorldModel model = builder.robotDir(directionDeg)
                 .addContactsCell(cellLocation)
                 .robotLocation(robotLocation)
@@ -287,13 +285,13 @@ class MacroActionsStateFunctionTest {
 
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));
-        Point2D mapCellLocation = cellDirRobotRelative.at(new Point2D.Double(), cellLocation.distance(robotLocation));
-        GridMap gridMap = model.gridMap();
-        GridTopology topology = gridMap.topology();
+        Point2D.Float mapCellLocation = cellDirRobotRelative.at(new Point2D.Float(), (float) cellLocation.distance(robotLocation));
+        OccupancyMap gridMap = model.egocentricMap();
+        SquareGridTopology topology = gridMap.topology();
         int idx = topology.indexOf(mapCellLocation);
         assertThat(idx, greaterThanOrEqualTo(0));
-        int x = idx % topology.width();
-        int y = idx / topology.width();
+        int x = idx % topology.dimension();
+        int y = idx / topology.dimension();
 
         for (int i = 0; i < 2; i++) {
             int[] echoIdx = mapChannelIndices(topology, i, ECHO_CHANNEL)
@@ -354,13 +352,13 @@ class MacroActionsStateFunctionTest {
 
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));
-        Point2D mapCellLocation = cellDirRobotRelative.at(new Point2D.Double(), cellLocation.distance(robotLocation));
-        GridMap gridMap = model.gridMap();
-        GridTopology topology = gridMap.topology();
+        Point2D.Float mapCellLocation = cellDirRobotRelative.at(new Point2D.Float(), (float) cellLocation.distance(robotLocation));
+        OccupancyMap gridMap = model.egocentricMap();
+        SquareGridTopology topology = gridMap.topology();
         int idx = topology.indexOf(mapCellLocation);
         assertThat(idx, greaterThanOrEqualTo(0));
-        int x = idx % topology.width();
-        int y = idx / topology.width();
+        int x = topology.decodeCol(idx);
+        int y = topology.decodeRow(idx);
 
         for (int i = 0; i < 2; i++) {
             int[] contactIdx = mapChannelIndices(topology, i, CONTACT_CHANNEL)
@@ -421,13 +419,13 @@ class MacroActionsStateFunctionTest {
 
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));
-        Point2D mapCellLocation = cellDirRobotRelative.at(new Point2D.Double(), cellLocation.distance(robotLocation));
-        GridMap gridMap = model.gridMap();
-        GridTopology topology = gridMap.topology();
+        Point2D.Float mapCellLocation = cellDirRobotRelative.at(new Point2D.Float(), (float) cellLocation.distance(robotLocation));
+        OccupancyMap gridMap = model.occupancyMap();
+        SquareGridTopology topology = gridMap.topology();
         int idx = topology.indexOf(mapCellLocation);
         assertThat(idx, greaterThanOrEqualTo(0));
-        int x = idx % topology.width();
-        int y = idx / topology.width();
+        int x = topology.decodeCol(idx);
+        int y = topology.decodeRow(idx);
 
         for (int i = 0; i < 2; i++) {
             int[] contactIdx = mapChannelIndices(topology, 0, CONTACT_CHANNEL)
@@ -489,13 +487,13 @@ class MacroActionsStateFunctionTest {
 
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));
-        Point2D mapCellLocation = cellDirRobotRelative.at(new Point2D.Double(), cellLocation.distance(robotLocation));
-        GridMap gridMap = model.gridMap();
-        GridTopology topology = gridMap.topology();
+        Point2D.Float mapCellLocation = cellDirRobotRelative.at(new Point2D.Float(), (float) cellLocation.distance(robotLocation));
+        OccupancyMap gridMap = model.occupancyMap();
+        SquareGridTopology topology = gridMap.topology();
         int idx = topology.indexOf(mapCellLocation);
         assertThat(idx, greaterThanOrEqualTo(0));
-        int x = idx % topology.width();
-        int y = idx / topology.width();
+        int x = topology.decodeCol(idx);
+        int y = topology.decodeRow(idx);
 
         for (int i = 0; i < 2; i++) {
             int[] contactIdx = mapChannelIndices(topology, i, CONTACT_CHANNEL)
@@ -593,9 +591,6 @@ class MacroActionsStateFunctionTest {
         INDArray expected = Nd4j.zeros(2, ROBOT_SIGNAL_SIZE);
         double linSpeed = (leftPps + rightPps) / 2 / DEFAULT_ROBOT_SPEC.maxSpeed();
         double rotSpeed = (leftPps - rightPps) / 2 / DEFAULT_ROBOT_SPEC.maxSpeed();
-        Angle mapRelDir = model.gridMap().direction().sub(model.robotStatus().direction());
-        double sinMap = mapRelDir.sin();
-        double cosMap = mapRelDir.cos();
         Angle targetDir = Angle.fromDeg(targetDeg - robotDeg);
         double sinTarget = targetDir.sin();
         double cosTarget = targetDir.cos();
@@ -605,13 +600,11 @@ class MacroActionsStateFunctionTest {
         for (int i = 0; i < 2; i++) {
             expected.putScalar(i, 0, linSpeed);
             expected.putScalar(i, 1, rotSpeed);
-            expected.putScalar(i, 2, sinMap);
-            expected.putScalar(i, 3, cosMap);
-            expected.putScalar(i, 4 + status, 1);
-            expected.putScalar(i, 8, egoTargetX);
-            expected.putScalar(i, 9, egoTargetY);
-            expected.putScalar(i, 10, sinTarget);
-            expected.putScalar(i, 11, cosTarget);
+            expected.putScalar(i, 2 + status, 1);
+            expected.putScalar(i, 6, egoTargetX);
+            expected.putScalar(i, 7, egoTargetY);
+            expected.putScalar(i, 8, sinTarget);
+            expected.putScalar(i, 9, cosTarget);
         }
 
         // When ...

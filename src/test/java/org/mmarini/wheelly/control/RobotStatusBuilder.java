@@ -81,7 +81,7 @@ public class RobotStatusBuilder {
     }
 
     public RobotStatusBuilder backward(double distance) {
-        robotLocation = robotDir().opposite().at(robotLocation, distance);
+        robotLocation = robotDir().opposite().atDouble(robotLocation, distance);
         return this;
     }
 
@@ -122,7 +122,7 @@ public class RobotStatusBuilder {
     }
 
     public RobotStatusBuilder forward(double distance) {
-        robotLocation = robotDir().at(robotLocation, distance);
+        robotLocation = robotDir().atDouble(robotLocation, distance);
         return this;
     }
 

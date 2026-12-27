@@ -29,6 +29,7 @@
 package org.mmarini.wheelly.perception;
 
 import org.mmarini.Tuple2;
+import org.mmarini.Utils;
 
 import java.awt.*;
 import java.awt.geom.Point2D;
@@ -40,8 +41,6 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-
-import static org.mmarini.Utils.mul;
 
 public class RadarMapBuilder {
     public static final double GRID_SIZE = 0.2;
@@ -71,8 +70,8 @@ public class RadarMapBuilder {
                 -gridSize * maxY / 2);
         return result.stream()
                 .map(Tuple2.map1(p ->
-                        org.mmarini.Utils.add(p0,
-                                mul(p, gridSize))));
+                        org.mmarini.Utils.addDouble(p0,
+                                Utils.mulDouble(p, gridSize))));
     }
 
     /**

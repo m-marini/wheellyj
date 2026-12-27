@@ -94,9 +94,9 @@ class MoveToLabelTest {
     void testReward(double robotX, double robotY, int robotDeg, double markerDistance, int markerDeg, double moveDistance, int moveToTargetDeg, double matchReward) {
         // Given two states
         Point2D.Double robotLocation0 = new Point2D.Double(robotX, robotY);
-        Point2D marker = Angle.fromDeg(markerDeg).at(robotLocation0, markerDistance);
+        Point2D marker = Angle.fromDeg(markerDeg).atDouble(robotLocation0, markerDistance);
         BehaviourState s0 = createState(robotLocation0, robotDeg, marker);
-        Point2D robotLocation1 = Angle.fromDeg(markerDeg + moveToTargetDeg).at(robotLocation0, moveDistance);
+        Point2D robotLocation1 = Angle.fromDeg(markerDeg + moveToTargetDeg).atDouble(robotLocation0, moveDistance);
         BehaviourState s1 = createState(robotLocation1, robotDeg, marker);
 
         double reward = MoveToLabel.moveToLabel(matchReward).reward(s0, null, s1);
@@ -109,9 +109,9 @@ class MoveToLabelTest {
     void testReward0(double robotX, double robotY, int robotDeg, double markerDistance, int markerDeg, double moveDistance, int moveToTargetDeg) {
         // Given two states
         Point2D.Double robotLocation0 = new Point2D.Double(robotX, robotY);
-        Point2D marker = Angle.fromDeg(markerDeg).at(robotLocation0, markerDistance);
+        Point2D marker = Angle.fromDeg(markerDeg).atDouble(robotLocation0, markerDistance);
         BehaviourState s0 = createState(robotLocation0, robotDeg, marker);
-        Point2D robotLocation1 = Angle.fromDeg(markerDeg + moveToTargetDeg).at(robotLocation0, moveDistance);
+        Point2D robotLocation1 = Angle.fromDeg(markerDeg + moveToTargetDeg).atDouble(robotLocation0, moveDistance);
         BehaviourState s1 = createState(robotLocation1, robotDeg, marker);
 
         double reward = MoveToLabel.moveToLabel(1).reward(s0, null, s1);

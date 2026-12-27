@@ -544,7 +544,7 @@ public class MatrixMonitor {
         Point2D location = robotStatus.location();
         Point2D headLocation = robotStatus.robotSpec().headLocation(location, robotDir);
         return robotDir.add(Angle.fromDeg(headRotationSlider.getValue()))
-                .at(headLocation, trackDistanceSlider.getValue() * CM);
+                .atDouble(headLocation, trackDistanceSlider.getValue() * CM);
     }
 
     /**
@@ -559,7 +559,7 @@ public class MatrixMonitor {
         Angle robotDir = robotStatus.direction();
         Point2D location = robotStatus.location();
         return robotDir.add(Angle.fromDeg(headRotationSlider.getValue()))
-                .at(location, motionDistanceSlider.getValue() * CM);
+                .atDouble(location, motionDistanceSlider.getValue() * CM);
     }
 
     /**
@@ -768,7 +768,7 @@ public class MatrixMonitor {
         Point2D headLocation = robotStatus.robotSpec().headLocation(location, robotDir);
         return robotDir.opposite()
                 .add(Angle.fromDeg(headRotationSlider.getValue()))
-                .at(headLocation, trackDistanceSlider.getValue() * CM);
+                .atDouble(headLocation, trackDistanceSlider.getValue() * CM);
     }
 
     /**

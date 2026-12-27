@@ -62,8 +62,9 @@ import static org.mmarini.wheelly.utils.Utils.MM;
 class InferenceFileTest {
 
     public static final Path FILE = Path.of("tmp/dump.bin");
-    public static final double GRID_SIZE = 0.3;
+    public static final float GRID_SIZE = 0.3f;
     public static final GridTopology TOPOLOGY = GridTopology.create(new Point2D.Double(), 51, 51, GRID_SIZE);
+    public static final SquareGridTopology SQUARE_TOPOLOGY = SquareGridTopology.fromCentre(0,0, 51,  GRID_SIZE);
     public static final RadarMap RADAR = RadarMap.empty(TOPOLOGY);
     public static final WheellyMotionMessage MOTION_MESSAGE = new WheellyMotionMessage(2, 4, 5,
             6, 7, 8, 9, MotionStatusId.HALT, 0, 10, 11, 12, 13, 0, 0);
@@ -82,9 +83,10 @@ class InferenceFileTest {
     public static final MacroAction AGENT_ACTION = new MacroAction(MoveActionId.MICRO_FORWARD_ACTION, HeadActionId.SCAN_ACTION);
     public static final int NUM_RANDOM_TEST_CASES = 30;
     public static final long SEED = 1234L;
+    public static final OccupancyMap MAP = OccupancyMap.create(SQUARE_TOPOLOGY);
     private static final Map<Integer, FiducialMarker> MARKERS = Map.of(
             UNKNOWN_MARKER, new FiducialMarker(UNKNOWN_MARKER, new Point2D.Double(1, 2), 1, 2, 3));
-    public static final WorldModel MODEL = new WorldModel(WORLD_MODEL_SPEC, ROBOT_STATUS, RADAR, MARKERS, null, null);
+    public static final WorldModel MODEL = new WorldModel(WORLD_MODEL_SPEC, ROBOT_STATUS, MAP, null, null, RADAR, MARKERS, null);
     public static final MacroActionsState MACRO_ENV_STATE = new MacroActionsState(MODEL, MoveActionId.MICRO_FORWARD_ACTION, true, true, HeadActionId.SCAN_ACTION, true, true,
             () -> 0);
 
@@ -194,7 +196,7 @@ class InferenceFileTest {
         WheellyContactsMessage contacts = new WheellyContactsMessage(time, frontSensor, rearSensor, canMoveForward, canMoveBackward);
         RobotStatus robotStatus = new RobotStatus(DEFAULT_ROBOT_SPEC, 1, MOTION_MESSAGE,
                 contacts, DEFAULT_SUPPLY_MESSAGE, DEFAULT_DECODE_VOLTAGE, CORRELATED_CAMERA_EVENT, LIDAR_MESSAGE);
-        WorldModel model = new WorldModel(WORLD_MODEL_SPEC, robotStatus, RADAR, MARKERS, null, null);
+        WorldModel model = new WorldModel(WORLD_MODEL_SPEC, robotStatus, MAP, null, null, RADAR, MARKERS, null);
         MacroActionsState state = new MacroActionsState(model, MoveActionId.MICRO_FORWARD_ACTION, true, true, HeadActionId.SCAN_ACTION, true, true,
                 () -> 0);
         writer.write(state, AGENT_ACTION);
@@ -230,7 +232,7 @@ class InferenceFileTest {
                 dirDeg, headDeg, HeadStatusId.values()[headId], headTarget, xt, yt);
         RobotStatus robotStatus = new RobotStatus(DEFAULT_ROBOT_SPEC, 1, MOTION_MESSAGE,
                 CONTACTS_MESSAGE, DEFAULT_SUPPLY_MESSAGE, DEFAULT_DECODE_VOLTAGE, CORRELATED_CAMERA_EVENT, msg0);
-        WorldModel model = new WorldModel(WORLD_MODEL_SPEC, robotStatus, RADAR, MARKERS, null, null);
+        WorldModel model = new WorldModel(WORLD_MODEL_SPEC, robotStatus, MAP, null, null, RADAR, MARKERS, null);
         MacroActionsState state = new MacroActionsState(model, MoveActionId.MICRO_FORWARD_ACTION, true, true, HeadActionId.SCAN_ACTION, true, true,
                 () -> 0);
         writer.write(state, AGENT_ACTION);
@@ -258,7 +260,7 @@ class InferenceFileTest {
     void testMarkers(double x, double y, double weight, long markerTime, long cleanTime) throws Exception {
         FiducialMarker marker = new FiducialMarker(0, new Point2D.Double(x, y), weight, markerTime, cleanTime);
         Map<Integer, FiducialMarker> MARKERS = Map.of(0, marker);
-        WorldModel model = new WorldModel(WORLD_MODEL_SPEC, ROBOT_STATUS, RADAR, MARKERS, null, null);
+        WorldModel model = new WorldModel(WORLD_MODEL_SPEC, ROBOT_STATUS, MAP, null, null, RADAR, MARKERS, null);
         MacroActionsState state = new MacroActionsState(model, MoveActionId.MICRO_FORWARD_ACTION, true, true, HeadActionId.SCAN_ACTION, true, true,
                 () -> 0);
         writer.write(state, AGENT_ACTION);
@@ -283,7 +285,7 @@ class InferenceFileTest {
                 imu, MotionStatusId.values()[moveId], targetDeg, lt, rt, lpw, rpw, xt, yt);
         RobotStatus robotStatus = new RobotStatus(DEFAULT_ROBOT_SPEC, 1, msg0,
                 CONTACTS_MESSAGE, DEFAULT_SUPPLY_MESSAGE, DEFAULT_DECODE_VOLTAGE, CORRELATED_CAMERA_EVENT, LIDAR_MESSAGE);
-        WorldModel model = new WorldModel(WORLD_MODEL_SPEC, robotStatus, RADAR, MARKERS, null, null);
+        WorldModel model = new WorldModel(WORLD_MODEL_SPEC, robotStatus, MAP, null, null, RADAR, MARKERS, null);
         MacroActionsState state = new MacroActionsState(model, MoveActionId.MICRO_FORWARD_ACTION, true, true, HeadActionId.SCAN_ACTION, true, true,
                 () -> 0);
         writer.write(state, AGENT_ACTION);

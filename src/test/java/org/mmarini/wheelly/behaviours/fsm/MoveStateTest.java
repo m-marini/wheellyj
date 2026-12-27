@@ -108,7 +108,7 @@ class MoveStateTest {
         RobotStatus robotStatus = builder.buildWorldModel().robotStatus();
         double distance = robotStatus.robotSpec().targetRange() + movementDistance;
         // and target location
-        Point2D targetPosition = targetDir.at(robotLocation, distance);
+        Point2D targetPosition = targetDir.atDouble(robotLocation, distance);
         // And context
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - Init
@@ -178,7 +178,7 @@ class MoveStateTest {
         RobotStatus robotStatus = builder.buildWorldModel().robotStatus();
         double distance = robotStatus.robotSpec().targetRange() + movementDistance;
         // and target location
-        Point2D targetPosition = targetDir.at(robotLocation, distance);
+        Point2D targetPosition = targetDir.atDouble(robotLocation, distance);
         builder.robotLocation(robotLocation).robotDir(robotDeg);
         // And context
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
@@ -266,7 +266,7 @@ class MoveStateTest {
         RobotStatus robotStatus = builder.buildWorldModel().robotStatus();
         double distance = robotStatus.robotSpec().targetRange() + movementDistance;
         // and target location
-        Point2D targetPosition = targetDir.at(robotLocation, distance);
+        Point2D targetPosition = targetDir.atDouble(robotLocation, distance);
         // And context
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init
@@ -341,7 +341,7 @@ class MoveStateTest {
         RobotStatus robotStatus = builder.buildWorldModel().robotStatus();
         double distance = robotStatus.robotSpec().targetRange() + movementDistance;
         // and target location
-        Point2D targetPosition = targetDir.at(robotLocation, distance);
+        Point2D targetPosition = targetDir.atDouble(robotLocation, distance);
         // And context
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init

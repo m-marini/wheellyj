@@ -35,6 +35,7 @@ import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -53,10 +54,10 @@ public interface Geometry {
 
     /**
      * Returns all the safe points from the vertices with the direction from the nearest point
-     * Each safe point is located at same direction of vertex from the center and at a distance from vertex equals
-     * to the distance of the nearest vertices from center
+     * Each safe point is located at same direction of vertex from the centre and at a distance from vertex equals
+     * to the distance of the nearest vertices from centre
      *
-     * @param center   the center
+     * @param center   the centre
      * @param vertices the vertices
      */
     static Stream<Tuple2<Point2D, Angle>> computeAllSafePoints(Point2D center, List<Point2D> vertices) {
@@ -109,12 +110,12 @@ public interface Geometry {
 
     /**
      * Returns the filtered safe points and half planes from the vertices
-     * Each safe point is located at same direction of vertex from the center and at a distance from vertex equals
-     * to the distance of the nearest vertices from center
+     * Each safe point is located at same direction of vertex from the centre and at a distance from vertex equals
+     * to the distance of the nearest vertices from centre
      * and must be contained in all the half planes passing from the safe points and directed orthogonally the
-     * direction from center
+     * direction from centre
      *
-     * @param center   the center
+     * @param center   the centre
      * @param vertices the vertices
      */
     static Stream<Tuple2<Point2D, QVect>> computeFilteredSafePoints(Point2D center, List<Point2D> vertices) {
@@ -138,7 +139,7 @@ public interface Geometry {
     /**
      * Returns the vertices of inner polygon
      *
-     * @param center   the center
+     * @param center   the centre
      * @param vertices the vertices
      */
     static Stream<Point2D> computeInnerVertices(Point2D center, List<Point2D> vertices) {
@@ -184,11 +185,99 @@ public interface Geometry {
     /**
      * Returns the safe point location
      *
-     * @param center   the center
+     * @param center   the centre
      * @param vertices the vertices
      */
     static Point2D computeSafePoint(Point2D center, List<Point2D> vertices) {
         return computeCentroid(computeInnerVertices(center, vertices).toList());
+    }
+
+    /**
+     * Generates angles across a symmetric angular arc centred on a given direction,
+     * passing each resulting {@link Angle} to the specified consumer.
+     * <p>
+     * The arc spans the closed interval {@code [direction - size / 2, direction + size / 2]}
+     * in increments of {@code step}, with the extreme endpoints clamped to the exact arc boundaries.
+     * </p>
+     *
+     * @param direction the central direction angle in radians
+     * @param size      the total angular span of the arc in radians
+     * @param step      the angular step size in radians
+     * @param consumer  the {@link Consumer} accepting each generated {@link Angle}
+     * @throws NullPointerException if {@code consumer} is null
+     */
+    static void forEachArcAngles(double direction, double size, double step, Consumer<Angle> consumer) {
+        double halfSize = size / 2;
+        double min = direction - halfSize;
+        double max = direction + halfSize;
+        int n = (int) ceil(halfSize / step);
+        for (int i = -n; i <= n; i++) {
+            double clamp = clamp(i * step + direction, min, max);
+            Angle angle = fromRad(clamp);
+            consumer.accept(angle);
+        }
+    }
+
+    /**
+     * Generates points along a circular arc centred on a given location and direction,
+     * passing each resulting {@link Point2D} to the specified consumer.
+     * <p>
+     * The angular step size is derived from the desired linear arc length resolution
+     * ({@code arcSize / radius}). The arc spans the closed angular interval
+     * {@code [centerAngle - size / 2, centerAngle + size / 2]} at distance {@code radius}
+     * from {@code center}.
+     * </p>
+     *
+     * @param centre      the centre of the circle in world coordinates
+     * @param radius      the radius of the circular arc
+     * @param centreAngle the central heading {@link Angle} of the arc
+     * @param size        the total angular span of the arc in radians
+     * @param arcSize     the linear step length along the arc perimeter
+     * @param consumer    the {@link Consumer} accepting each generated {@link Point2D} along the arc
+     * @throws NullPointerException if {@code center}, {@code centerAngle}, or {@code consumer} is null
+     */
+    static void forEachArcPoints(Point2D centre, double radius, Angle centreAngle, double size, double arcSize,
+                                 Consumer<Point2D> consumer) {
+        forEachArcAngles(centreAngle.toRad(), size, arcSize / radius, a ->
+                consumer.accept(a.atDouble(centre, radius)));
+    }
+
+    /**
+     * Iterates over a discrete set of points covering a circular sector and applies the given
+     * action to each point.
+     * <p>
+     * The sampling begins at {@code centre} and expands outward along concentric arcs up to
+     * {@code radius}, using a radial increment of {@code step} (clamped to {@code radius} on the
+     * outermost arc). Along each arc of radius {@code r}, points are sampled across the angular
+     * span {@code size} centred on {@code centreAngle}, with an angular step of {@code step / r}
+     * to maintain an approximately uniform arc-length spacing.
+     *
+     * @param centre      the central vertex of the circular sector
+     * @param radius      the outer radius of the sector
+     * @param centreAngle the central angle bisecting the sector
+     * @param size        the total angular width of the sector, in radians
+     * @param step        the target linear distance between consecutive sampled points (both radially and along each arc)
+     * @param consumer    the operation to be performed on each sampled {@link Point2D}
+     */
+    static void forEachSectorPoints(Point2D centre, double radius, Angle centreAngle, double size, double step,
+                                    Consumer<Point2D> consumer) {
+        consumer.accept(centre);
+        int n = (int) ceil(radius / step);
+        for (int i = 1; i <= n; i++) {
+            double r = min(i * step, radius);
+            forEachArcAngles(centreAngle.toRad(), size, step / r, a ->
+                    consumer.accept(a.atDouble(centre, r)));
+        }
+    }
+    static void forEachSectorPoints(Point2D.Float centre, float radius, Angle centreAngle, float size, float step,
+                                    Consumer<Point2D.Float> consumer) {
+        consumer.accept(centre);
+        int n = (int) ceil(radius / step);
+        for (int i = 1; i <= n; i++) {
+            float r = min(i * step, radius);
+            forEachArcAngles(centreAngle.toRad(), size, step / r, a ->
+                    consumer.accept(a.at(centre, r)));
+        }
     }
 
     /**
@@ -323,7 +412,7 @@ public interface Geometry {
      *
      * @param from      the point (m)
      * @param direction the direction
-     * @param center    the square center (m)
+     * @param center    the square centre (m)
      * @param size      the square size (m)
      */
     static List<Point2D> lineSquareProjections(Point2D from, Angle direction, Point2D center, double size) {
@@ -372,7 +461,7 @@ public interface Geometry {
      * abscissa = distance from direction (cross product, positive = to at right of direction)
      * ordinate = distance from projection (scalar product)
      *
-     * @param center    the center point
+     * @param center    the centre point
      * @param direction the direction
      * @param to        the give point
      */
@@ -393,7 +482,7 @@ public interface Geometry {
     /**
      * Returns the nearest and farthest points of square from Q and in the direction range of alpha +- dAlpha
      *
-     * @param p      square center
+     * @param p      square centre
      * @param size   the size of square l
      * @param q      the point Q
      * @param alpha  the direction from point Q

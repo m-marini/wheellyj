@@ -34,22 +34,30 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.mmarini.RandomArgumentsGenerator;
 import org.mmarini.Tuple2;
 
 import java.awt.geom.Point2D;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
+import static java.lang.Math.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mmarini.Matchers.pointCloseTo;
-import static org.mmarini.Matchers.tupleOf;
+import static org.mmarini.Matchers.*;
 import static org.mmarini.wheelly.TestFunctions.jsonFileArguments;
+import static org.mmarini.wheelly.utils.Angle.fromDeg;
+import static org.mmarini.wheelly.utils.Geometry.*;
+import static org.mmarini.wheelly.utils.Utils.MM;
 
 class GeometryTest {
+
+    public static final long SEED = 1234L;
+    public static final int NUM_RANDOM_TEST_CASES = 30;
 
     static Stream<Arguments> computeFilteredSafePointsDataset() throws IOException {
         return jsonFileArguments("/org/mmarini/wheelly/apis/GeometryTest/computeFilteredSafePoints.yml")
@@ -83,9 +91,18 @@ class GeometryTest {
                 .parse();
     }
 
+    public static Stream<Arguments> dataArcPoints() {
+        return RandomArgumentsGenerator.create(SEED)
+                .uniform(-2d, -2d, 11)
+                .uniform(-2d, -2d, 11)
+                .exponential(0.1, 1d, 11)
+                .uniform(-180, 179)
+                .build(NUM_RANDOM_TEST_CASES);
+    }
+
     /**
      * Returns the dataset for test
-     * center, from, directionDeg, expected list
+     * centre, from, directionDeg, expected list
      */
     public static Stream<Arguments> lineSquareProjectionsDataset() {
         return Stream.of(
@@ -285,7 +302,7 @@ class GeometryTest {
     })
     void horizontalIntersectTest(double xq, double yq, double y, double alpha, double dAlpha, String xl, String xr) {
         double[] result = Geometry.horizontalArcIntersect(new Point2D.Double(xq, yq), y,
-                Angle.fromDeg(alpha), Angle.fromDeg(dAlpha));
+                fromDeg(alpha), fromDeg(dAlpha));
         if ("inf".equals(xl)) {
             assertEquals(Double.POSITIVE_INFINITY, result[0]);
         } else if ("-inf".equals(xl)) {
@@ -329,7 +346,7 @@ class GeometryTest {
     void horizontalIntervalTest(double xq, double yq, double alpha, double dAlpha, double xl, double xr, double y, boolean exists, double xn, double yn, double xf, double yf) {
         Tuple2<Point2D, Point2D> result = Geometry.horizontalArcInterval(new Point2D.Double(xq, yq),
                 xl, xr, y,
-                Angle.fromDeg(alpha), Angle.fromDeg(dAlpha));
+                fromDeg(alpha), fromDeg(dAlpha));
         assertThat(result, exists ?
                 tupleOf(
                         pointCloseTo(xn, yn, 1e-3),
@@ -343,13 +360,13 @@ class GeometryTest {
     @MethodSource("lineSquareProjectionsDataset")
     void lineSquareProjectionsTest(Point2D center, Point2D from, int direction, List<Point2D> expected) {
         // Given a departure point
-        // And the square center
+        // And the square centre
         // And the square size
         double size = 1;
 
         // When computes squareLineInterval
         List<Point2D> result = Geometry.lineSquareProjections(from,
-                Angle.fromDeg(direction), center, size);
+                fromDeg(direction), center, size);
 
         // Then the result should match the existence
         Matcher<Point2D>[] matchers = (Matcher<Point2D>[]) expected.stream()
@@ -373,13 +390,13 @@ class GeometryTest {
             "1,1, 45, 2,2, 0,1.414",
     })
     void projectLineTest(double xc, double yc, int direction, double xt, double yt, double xp, double yp) {
-        // Given a center point and a directionDeg
+        // Given a centre point and a directionDeg
         Point2D center = new Point2D.Double(xc, yc);
         // And a target point
         Point2D to = new Point2D.Double(xt, yt);
 
         // When projectLine
-        Point2D p = Geometry.projectLine(center, Angle.fromDeg(direction), to);
+        Point2D p = Geometry.projectLine(center, fromDeg(direction), to);
 
         // Then result should be ...
         assertThat(p, pointCloseTo(xp, yp, 1e-3));
@@ -414,12 +431,99 @@ class GeometryTest {
         Tuple2<Point2D, Point2D> result = Geometry.squareArcInterval(
                 new Point2D.Double(xp, yp), size,
                 new Point2D.Double(xq, yq),
-                Angle.fromDeg(alpha), Angle.fromDeg(dAlpha));
+                fromDeg(alpha), fromDeg(dAlpha));
         assertThat(result, exists
                 ? tupleOf(
                 pointCloseTo(xn, yn, 1e-3),
                 pointCloseTo(xf, yf, 1e-3))
                 : nullValue());
+    }
+
+    @Test
+    void testArcAngles() {
+        double dir = 0;
+        double size = PI;
+        double step = PI / 6;
+        List<Angle> angles = new ArrayList<>();
+        forEachArcAngles(dir, size, step, angles::add);
+        assertThat(angles, contains(
+                angleCloseTo(-90),
+                angleCloseTo(-60),
+                angleCloseTo(-30),
+                angleCloseTo(0),
+                angleCloseTo(30),
+                angleCloseTo(60),
+                angleCloseTo(90)
+        ));
+    }
+
+    @Test
+    void testArcAngles15() {
+        double dir = toRadians(15);
+        double size = toRadians(20);
+        double step = toRadians(3);
+        List<Angle> angles = new ArrayList<>();
+        forEachArcAngles(dir, size, step, angles::add);
+        assertThat(angles, contains(
+                angleCloseTo(-10 + 15),
+                angleCloseTo(-9 + 15),
+                angleCloseTo(-6 + 15),
+                angleCloseTo(-3 + 15),
+                angleCloseTo(15),
+                angleCloseTo(3 + 15),
+                angleCloseTo(6 + 15),
+                angleCloseTo(9 + 15),
+                angleCloseTo(10 + 15)
+        ));
+    }
+
+    @ParameterizedTest
+    @MethodSource("dataArcPoints")
+    void testArcPoints(double x, double y, double radius, int dirDeg) {
+        Angle direction = fromDeg(dirDeg);
+        Point2D center = new Point2D.Double(x, y);
+        double angleSize = toRadians(20);
+        double step = toRadians(6) * radius;
+        List<Point2D> angles = new ArrayList<>();
+        forEachArcPoints(center, radius, direction, angleSize, step, angles::add);
+        assertThat(angles, contains(
+                pointCloseTo(x + radius * sin(toRadians(dirDeg - 10)), y + radius * cos(toRadians(dirDeg - 10)), 1e-3),
+                pointCloseTo(x + radius * sin(toRadians(dirDeg - 6)), y + radius * cos(toRadians(dirDeg - 6)), 1e-3),
+                pointCloseTo(x + radius * sin(toRadians(dirDeg)), y + radius * cos(toRadians(dirDeg)), 1e-3),
+                pointCloseTo(x + radius * sin(toRadians(dirDeg + 6)), y + radius * cos(toRadians(dirDeg + 6)), 1e-3),
+                pointCloseTo(x + radius * sin(toRadians(dirDeg + 10)), y + radius * cos(toRadians(dirDeg + 10)), 1e-3)
+        ));
+    }
+
+    @Test
+    void testSectorPoints() {
+        double x = 0;
+        double y = 0;
+        double radius = 2;
+        int dirDeg = 0;
+        double step = 1;
+        Angle direction = fromDeg(dirDeg);
+        Point2D centre = new Point2D.Double(x, y);
+        double angleSize = PI;
+        List<Point2D> angles = new ArrayList<>();
+        forEachSectorPoints(centre, radius, direction, angleSize, step, angles::add);
+        assertThat(angles, contains(
+                pointCloseTo(centre, MM),
+                pointCloseTo(fromDeg(dirDeg - 90).atDouble(centre, 1), MM),
+                pointCloseTo(fromDeg(dirDeg - 57.3).atDouble(centre, 1), MM),
+                pointCloseTo(fromDeg(dirDeg).atDouble(centre, 1), MM),
+                pointCloseTo(fromDeg(dirDeg + 57.3).atDouble(centre, 1), MM),
+                pointCloseTo(fromDeg(dirDeg + 90).atDouble(centre, 1), MM),
+                pointCloseTo(fromDeg(dirDeg - 90).atDouble(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg - 85.94).atDouble(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg - 57.3).atDouble(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg - 28.65).atDouble(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg).atDouble(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg + 28.65).atDouble(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg + 57.3).atDouble(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg + 85.94).atDouble(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg + 90).atDouble(centre, 2), MM)
+        ));
     }
 
     @ParameterizedTest
@@ -447,7 +551,7 @@ class GeometryTest {
     })
     void verticalIntersectTest(double xq, double yq, double x, double alpha, double dAlpha, String yr, String yf) {
         double[] result = Geometry.verticalArcIntersect(new Point2D.Double(xq, yq), x,
-                Angle.fromDeg(alpha), Angle.fromDeg(dAlpha));
+                fromDeg(alpha), fromDeg(dAlpha));
         if ("inf".equals(yr)) {
             assertEquals(Double.POSITIVE_INFINITY, result[0]);
         } else if ("-inf".equals(yr)) {
@@ -492,7 +596,7 @@ class GeometryTest {
                               boolean exists, double xn, double yn, double xft, double yft) {
         Tuple2<Point2D, Point2D> result = Geometry.verticalArcInterval(
                 new Point2D.Double(xq, yq), yr, yf, x,
-                Angle.fromDeg(alpha), Angle.fromDeg(dAlpha));
+                fromDeg(alpha), fromDeg(dAlpha));
         assertThat(result, exists
                 ? tupleOf(
                 pointCloseTo(xn, yn, 1e-3),

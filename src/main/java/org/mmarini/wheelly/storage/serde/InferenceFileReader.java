@@ -307,9 +307,9 @@ public class InferenceFileReader implements InferenceReader {
     private org.mmarini.wheelly.perception.WorldModel fromProto(WorldModel worldModel) {
         return new org.mmarini.wheelly.perception.WorldModel(worldSpec,
                 fromProtoBuf(worldModel.getRobotStatus()),
-                fromProtoBuf(worldModel.getRadarMap()),
+                null, null, null, fromProtoBuf(worldModel.getRadarMap()),
                 fromProtoBuf(worldModel.getMarkersList()),
-                null, null);
+                null);
     }
 
     /**

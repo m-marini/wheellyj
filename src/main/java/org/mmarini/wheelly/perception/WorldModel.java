@@ -38,31 +38,36 @@ import java.util.Objects;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Represents the environment world
+ * Immutable snapshot representing the complete perceived state of the robot and its
+ * surrounding environment at a given point in time.
  *
- * @param worldSpec       the world model specification
- * @param robotStatus     the robot status
- * @param radarMap        the radar map
- * @param markers         the markers
- * @param gridMap         the grid map
- * @param prevCameraEvent the previous camera event
+ * @param worldSpec       the static specifications and configuration of the world model
+ * @param robotStatus     the current pose, velocity, and sensor readings of the robot
+ * @param occupancyMap    the probabilistic occupancy grid combining LiDAR and contact sensor log-odds
+ * @param collisionMap
+ * @param egocentricMap
+ * @param radarMap        the map built from radar distance measurements
+ * @param markers         a map associating marker identifiers with detected {@link FiducialMarker} instances
+ * @param prevCameraEvent the most recent correlated camera event processed by the perception pipeline
  */
 public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
+                         OccupancyMap occupancyMap, CollisionMap collisionMap, OccupancyMap egocentricMap,
                          RadarMap radarMap,
                          Map<Integer, FiducialMarker> markers,
-                         GridMap gridMap,
                          CorrelatedCameraEvent prevCameraEvent
 ) implements
-        WithRadarMap, WithRobotStatus, WithFiducialMarkers, WithGridMap {
+        WithRobotStatus, WithFiducialMarkers, WithOccupancyMap, WithEgocentricMap {
 
     /**
      * Creates the world model
      *
      * @param worldSpec       the world model specification
      * @param robotStatus     the robot status
+     * @param occupancyMap    the occupancy map
+     * @param collisionMap
+     * @param egocentricMap   the egocentric map
      * @param radarMap        the radar map
      * @param markers         the markers
-     * @param gridMap         the grid map
      * @param prevCameraEvent the previous camera event
      */
     public WorldModel {
@@ -70,11 +75,29 @@ public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
         requireNonNull(robotStatus);
         requireNonNull(radarMap);
         requireNonNull(markers);
+        requireNonNull(occupancyMap);
+        requireNonNull(collisionMap);
     }
 
-    @Override
-    public RadarMap getRadarMap() {
-        return radarMap;
+    public WorldModel collisionMap(CollisionMap collisionMap) {
+        return Objects.equals(collisionMap, this.collisionMap)
+                ? this
+                : new WorldModel(worldSpec, robotStatus, occupancyMap, collisionMap, egocentricMap, radarMap, markers, prevCameraEvent);
+    }
+
+    /**
+     * Returns a copy of this {@link WorldModel} with the specified egocentric occupancy map.
+     * <p>
+     * If the provided map is equal to the current one, this instance is returned unchanged.
+     * </p>
+     *
+     * @param egocentricMap the new egocentric {@link OccupancyMap}
+     * @return a {@link WorldModel} instance with the updated egocentric occupancy map, or {@code this} if unchanged
+     */
+    public WorldModel egocentricMap(OccupancyMap egocentricMap) {
+        return Objects.equals(egocentricMap, this.egocentricMap)
+                ? this
+                : new WorldModel(worldSpec, robotStatus, occupancyMap, collisionMap, egocentricMap, radarMap, markers, prevCameraEvent);
     }
 
     @Override
@@ -83,25 +106,31 @@ public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
     }
 
     /**
-     * Returns the world model with the grid map
-     *
-     * @param gridMap the grid map
-     */
-    public WorldModel setGridMap(GridMap gridMap) {
-        return Objects.equals(gridMap, this.gridMap)
-                ? this
-                : new WorldModel(worldSpec, robotStatus, radarMap, markers, gridMap, prevCameraEvent);
-    }
-
-    /**
      * Returns the world model with the markers
      *
      * @param markers the markers
      */
-    public WorldModel setMarkers(Map<Integer, FiducialMarker> markers) {
+    public WorldModel markers(Map<Integer, FiducialMarker> markers) {
         return Objects.equals(markers, this.markers)
                 ? this
-                : new WorldModel(worldSpec, robotStatus, radarMap, markers, gridMap, prevCameraEvent);
+                : new WorldModel(worldSpec, robotStatus, occupancyMap, null, egocentricMap, radarMap, markers, prevCameraEvent);
+    }
+
+    /**
+     * Returns a {@link WorldModel} instance with the specified occupancy map.
+     * <p>
+     * Since {@code WorldModel} is immutable, this method returns a new copy with the updated
+     * occupancy map if it differs from the current one, or returns the existing instance unchanged
+     * if they are equal.
+     *
+     * @param occupancyMap the new occupancy map to associate with the world model
+     * @return a {@link WorldModel} instance containing the given occupancy map (either {@code this}
+     * or a newly created copy)
+     */
+    public WorldModel occupancyMap(OccupancyMap occupancyMap) {
+        return Objects.equals(occupancyMap, this.occupancyMap)
+                ? this
+                : new WorldModel(worldSpec, robotStatus, occupancyMap, collisionMap, egocentricMap, radarMap, markers, prevCameraEvent);
     }
 
     /**
@@ -109,10 +138,21 @@ public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
      *
      * @param prevCameraEvent the previous camera event
      */
-    public WorldModel setPrevCameraEvent(CorrelatedCameraEvent prevCameraEvent) {
+    public WorldModel prevCameraEvent(CorrelatedCameraEvent prevCameraEvent) {
         return Objects.equals(prevCameraEvent, this.prevCameraEvent)
                 ? this
-                : new WorldModel(worldSpec, robotStatus, radarMap, markers, gridMap, prevCameraEvent);
+                : new WorldModel(worldSpec, robotStatus, occupancyMap, null, egocentricMap, radarMap, markers, prevCameraEvent);
+    }
+
+    /**
+     * Returns the world model with the robotStatus
+     *
+     * @param robotStatus the robotStatus
+     */
+    public WorldModel robotStatus(RobotStatus robotStatus) {
+        return Objects.equals(robotStatus, this.robotStatus)
+                ? this
+                : new WorldModel(worldSpec, robotStatus, occupancyMap, null, egocentricMap, radarMap, markers, prevCameraEvent);
     }
 
     /**
@@ -123,17 +163,6 @@ public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
     public WorldModel setRadarMap(RadarMap radarMap) {
         return Objects.equals(radarMap, this.radarMap)
                 ? this
-                : new WorldModel(worldSpec, robotStatus, radarMap, markers, gridMap, prevCameraEvent);
-    }
-
-    /**
-     * Returns the world model with the robotStatus
-     *
-     * @param robotStatus the robotStatus
-     */
-    public WorldModel setRobotStatus(RobotStatus robotStatus) {
-        return Objects.equals(robotStatus, this.robotStatus)
-                ? this
-                : new WorldModel(worldSpec, robotStatus, radarMap, markers, gridMap, prevCameraEvent);
+                : new WorldModel(worldSpec, robotStatus, occupancyMap, null, egocentricMap, radarMap, markers, prevCameraEvent);
     }
 }

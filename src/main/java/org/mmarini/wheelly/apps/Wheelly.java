@@ -51,7 +51,6 @@ import org.mmarini.wheelly.gyms.RewardFunction;
 import org.mmarini.wheelly.gyms.WithRewardCallback;
 import org.mmarini.wheelly.mqtt.MqttRobot;
 import org.mmarini.wheelly.perception.FiducialMarker;
-import org.mmarini.wheelly.perception.GridMap;
 import org.mmarini.wheelly.perception.Perceptor;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.rlagents.Agent;
@@ -183,10 +182,10 @@ public class Wheelly {
     private final AtomicBoolean shuttingDown;
     private final JFrame waitFrame;
     private final AtomicBoolean active;
+    private final GridPanel gridPanel;
     private long autosaveInstant;
     private long robotStartTimestamp;
     private Long sessionDuration;
-    private GridPanel gridPanel;
     private long prevRobotStep;
     private long prevStep;
     private List<JFrame> allFrames;
@@ -210,6 +209,7 @@ public class Wheelly {
         this.envPanel = new EnvironmentPanel();
         this.kpisPanel = new KpisPanel();
         this.comMonitor = new ComMonitor();
+        this.gridPanel = new GridPanel();
         this.sensorMonitor = new SensorMonitor();
         this.toolBar = new WheellyToolBar();
         this.robotStartTimestamp = -1;
@@ -414,13 +414,6 @@ public class Wheelly {
                 .subscribe(i ->
                         allFrames.get(allFrames.size() - 1 - Math.toIntExact(i))
                                 .setVisible(true));
-    }
-
-    /**
-     * Creates the panels
-     */
-    private void createPanels() {
-        this.gridPanel = new GridPanel();
     }
 
     /**
@@ -686,28 +679,24 @@ public class Wheelly {
         WorldModel worldModel = inferenceResult.v1();
         RobotStatus robotStatus = worldModel.robotStatus();
         Map<Integer, FiducialMarker> markers = worldModel.markers();
-        GridMap map = worldModel.gridMap();
         long robotClock = robotStatus.robotTime();
         long time = System.currentTimeMillis();
         Angle robotDir = robotStatus.direction();
-        Point2D center = map.center();
+        Point2D center = robotStatus.location();
         /*
          * Transforms the marker locations to grid map coordinates
          */
-        AffineTransform tr = AffineTransform.getRotateInstance(map.direction().toRad());
+        AffineTransform tr = AffineTransform.getRotateInstance(robotDir.toRad());
         tr.translate(-center.getX(), -center.getY());
 
         List<Point2D> mks = markers.values().stream()
                 .map(p -> tr.transform(p.location(), null))
                 .toList();
         SwingUtilities.invokeLater(() -> {
-            envPanel.radarMap(worldModel.radarMap());
-
+            envPanel.occupancyMap(worldModel.occupancyMap());
             envPanel.markers(markers.values());
 
-            gridPanel.setGridMap(map);
-            gridPanel.setRobotDirection(robotDir.sub(map.direction()));
-
+            gridPanel.occupancyMap(worldModel.egocentricMap());
             gridPanel.setMarkers(mks);
 
             if (prevRobotStep >= 0) {
@@ -745,9 +734,6 @@ public class Wheelly {
 
         // Create agent backup
         agent.backup();
-
-        // Create panels
-        createPanels();
 
         // Creates frames
         if (args.getBoolean("windows")) {

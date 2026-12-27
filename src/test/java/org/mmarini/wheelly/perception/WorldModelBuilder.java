@@ -32,6 +32,7 @@ import org.mmarini.Tuple2;
 import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.control.RobotStatusBuilder;
 import org.mmarini.wheelly.robots.HeadStatusId;
+import org.mmarini.wheelly.rrt.OccupancyMapBuilder;
 import org.mmarini.wheelly.utils.Angle;
 
 import java.awt.geom.Point2D;
@@ -45,6 +46,7 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
     public static final double GRID_SIZE = 0.2;
     public static final String ROBOT_ID = "^";
 
+    private final OccupancyMapBuilder mapBuilder;
     private final RadarMapBuilder radarMapBuilder;
     private final RobotStatusBuilder robotStatusBuilder;
     private final MarkersBuilder markersBuilder;
@@ -54,28 +56,29 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
         this.radarMapBuilder = new RadarMapBuilder();
         this.robotStatusBuilder = new RobotStatusBuilder();
         this.markersBuilder = new MarkersBuilder();
+        this.mapBuilder = new OccupancyMapBuilder();
         this.gridMapSize = GRID_MAP_SIZE;
     }
 
     public T addContactsCell(Point2D location) {
         radarMapBuilder.addContactsCell(location);
-        return (T) this;
+        return self();
     }
 
     public T addEchoCell(Point2D location) {
         radarMapBuilder.addEchoCell(location);
-        return (T) this;
+        return self();
     }
 
     public T addEmptyCell(Point2D location) {
         radarMapBuilder.addEmptyCell(location);
-        return (T) this;
+        return self();
     }
 
     public T addMarker(int id, Point2D location) {
         markersBuilder.addMarker(id, location);
         radarMapBuilder.addEchoCell(location);
-        return (T) this;
+        return self();
     }
 
     /**
@@ -96,28 +99,28 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
      */
     public T addMarker(int id, double markerDeg, double markerDistance) {
         Angle robotMarkerDir = Angle.fromDeg(markerDeg).add(robotDir());
-        Point2D markerLocation = robotMarkerDir.at(robotLocation(), markerDistance);
+        Point2D markerLocation = robotMarkerDir.atDouble(robotLocation(), markerDistance);
         markersBuilder.addMarker(id, markerLocation);
-        return (T) this;
+        return self();
     }
 
     public T addTime(long deltaTime) {
         robotStatusBuilder.addTime(deltaTime);
         radarMapBuilder.addTime(deltaTime);
         markersBuilder.addTime(deltaTime);
-        return (T) this;
+        return self();
     }
 
     public T applyMap(String mapText) {
         radarMapBuilder.radarMap(mapText);
         markersBuilder.markers(radarMapBuilder.topology().cellSize(), mapText);
         robotLocation(mapText, ROBOT_ID);
-        return (T) this;
+        return self();
     }
 
     public T backward(double distance) {
         robotStatusBuilder.backward(distance);
-        return (T) this;
+        return self();
     }
 
     /**
@@ -131,34 +134,36 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
         RadarModeller radarModeller = new RangeRadarModeller(radarMap.topology(), 1000, 1000, 1000, 1000, 1000);
         MarkerLocator markerLocator = new MarkerLocator(1000, 1000, 1000, 1, MARKER_SIZE);
         WorldModelSpec worldSpec = new WorldModelSpec(robotStatus.robotSpec(), gridMapSize);
-        WorldModel model = new WorldModel(worldSpec, robotStatus, radarMap, markers, null, null);
-        return new WorldModeller(radarModeller, markerLocator, null, gridMapSize)
+        OccupancyMap map = OccupancyMap.create(radarMap.topology().toSquareGridTopology());
+        CollisionMap collisionMap = CollisionMap.create(map);
+        WorldModel model = new WorldModel(worldSpec, robotStatus, map, collisionMap, null, radarMap, markers, null);
+        return new WorldModeller(radarModeller, markerLocator, OccupancyMapper.DEFAULT_OCCUPANCY_MAPPER, null, gridMapSize)
                 .updateForInference(model);
     }
 
     public T cameraMarker(int markerId) {
         robotStatusBuilder.markerId(markerId);
-        return (T) this;
+        return self();
     }
 
     public T canMoveBackward(boolean canMoveBackward) {
         this.robotStatusBuilder.canMoveBackward(canMoveBackward);
-        return (T) this;
+        return self();
     }
 
     public T canMoveForward(boolean canMoveForward) {
         this.robotStatusBuilder.canMoveForward(canMoveForward);
-        return (T) this;
+        return self();
     }
 
     public T forward(double distance) {
         robotStatusBuilder.forward(distance);
-        return (T) this;
+        return self();
     }
 
     public T frontDistance(double frontDistance) {
         this.robotStatusBuilder.frontDistance(frontDistance);
-        return (T) this;
+        return self();
     }
 
     /**
@@ -184,75 +189,81 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
         } else {
             robotStatusBuilder.frontDistance(0);
         }
-        return (T) this;
+        return self();
     }
+
     public T frontDistanceAtMarker(int id) {
         return frontDistanceAtMarker(id, 0);
     }
 
     public T frontSensor(boolean frontSensor) {
         this.robotStatusBuilder.frontSensor(frontSensor);
-        return (T) this;
+        return self();
     }
 
     public T gridMapSize(int gridMapSize) {
         this.gridMapSize = gridMapSize;
-        return (T) this;
+        return self();
     }
 
     public T halt() {
         this.robotStatusBuilder.halt();
-        return (T) this;
+        return self();
     }
 
     public T headAngle(int headAngle) {
         this.robotStatusBuilder.headAngle(headAngle);
-        return (T) this;
+        return self();
+    }
+
+    public T mapLidarCells(OccupancyMapBuilder.CellMapper cellMapper) {
+        mapBuilder.mapLidars(cellMapper);
+        return self();
+    }
+
+    public T mapLidars(UnaryOperator<MapCell> cellMapper) {
+        radarMapBuilder.map(cellMapper);
+        return self();
     }
 
     public T mapRadar(IntStream range, UnaryOperator<MapCell> cellMapper) {
         radarMapBuilder.mapRadar(range, cellMapper);
-        return (T) this;
-    }
-
-    public T mapRadar(String mapText) {
-        radarMapBuilder.radarMap(mapText);
-        return (T) this;
+        return self();
     }
 
     public T mapRadar(UnaryOperator<MapCell> cellMapper) {
         radarMapBuilder.map(cellMapper);
-        return (T) this;
+        return self();
     }
 
     public T moving(boolean forward) {
         robotStatusBuilder.moving(forward);
-        return (T) this;
+        return self();
     }
 
     public T radarGridSize(double gridSize) {
         radarMapBuilder.gridSize(gridSize);
-        return (T) this;
+        return self();
     }
 
     public T radarSize(int width, int height) {
         radarMapBuilder.radarSize(width, height);
-        return (T) this;
+        return self();
     }
 
     public T rearDistance(double rearDistance) {
         this.robotStatusBuilder.rearDistance(rearDistance);
-        return (T) this;
+        return self();
     }
 
     public T rearSensor(boolean rearSensor) {
         this.robotStatusBuilder.rearSensor(rearSensor);
-        return (T) this;
+        return self();
     }
 
     public T robotDir(int robotDirDeg) {
         this.robotStatusBuilder.robotDir(robotDirDeg);
-        return (T) this;
+        return self();
     }
 
     public T robotDir(Angle robotDirDeg) {
@@ -265,17 +276,17 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
 
     public T robotHeadStatus(HeadStatusId value) {
         robotStatusBuilder.headStatus(value);
-        return (T) this;
+        return self();
     }
 
     public T robotHeadTarget(Point2D target) {
         robotStatusBuilder.headTarget(target);
-        return (T) this;
+        return self();
     }
 
     public T robotHeadTargetDeg(int targetDeg) {
         robotStatusBuilder.headTargetDeg(targetDeg);
-        return (T) this;
+        return self();
     }
 
     public Point2D robotLocation() {
@@ -284,7 +295,7 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
 
     public T robotLocation(Point2D robotLocation) {
         this.robotStatusBuilder.robotLocation(robotLocation);
-        return (T) this;
+        return self();
     }
 
     public T robotLocation(String mapText, String id) {
@@ -293,26 +304,31 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
                 .map(Tuple2::v1)
                 .findAny()
                 .orElse(new Point2D.Double()));
-        return (T) this;
+        return self();
     }
 
     public T robotSpeed(double leftPps, double rightPps) {
         this.robotStatusBuilder.robotSpeed(leftPps, rightPps);
-        return (T) this;
+        return self();
     }
 
     public T robotTarget(Point2D target) {
         robotStatusBuilder.target(target);
-        return (T) this;
+        return self();
     }
 
     public T robotTargetDeg(int targetDeg) {
         robotStatusBuilder.targetDeg(targetDeg);
-        return (T) this;
+        return self();
     }
 
     public T rotating() {
         this.robotStatusBuilder.rotating();
+        return self();
+    }
+
+    @SuppressWarnings("unchecked")
+    protected final T self() {
         return (T) this;
     }
 
@@ -320,11 +336,11 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
         this.robotStatusBuilder.time(time);
         this.radarMapBuilder.time(time);
         this.markersBuilder.time(time);
-        return (T) this;
+        return self();
     }
 
     public T updateLidarTime() {
         robotStatusBuilder.updateLidarTime();
-        return (T) this;
+        return self();
     }
 }

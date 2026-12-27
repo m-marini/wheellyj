@@ -63,7 +63,7 @@ public class MockProcessorContext implements ProcessorContextApi {
     }
 
     @Override
-    public ProcessorContextApi path(List<Point2D> path) {
+    public ProcessorContextApi path(List<Point2D.Float> path) {
         return this;
     }
 
@@ -105,7 +105,7 @@ public class MockProcessorContext implements ProcessorContextApi {
     }
 
     @Override
-    public ProcessorContextApi target(Point2D target) {
+    public ProcessorContextApi target(Point2D.Float target) {
         return this;
     }
 }

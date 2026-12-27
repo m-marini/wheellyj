@@ -55,7 +55,7 @@ public record SensorSignal(Point2D location, Angle direction, double distance,
      * Returns the front location or null if distance = 0
      */
     public Point2D obstacleLocation() {
-        return distance > 0 ? direction.at(location, distance) : null;
+        return distance > 0 ? direction.atDouble(location, distance) : null;
     }
 
 }

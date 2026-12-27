@@ -45,7 +45,6 @@ import org.mmarini.wheelly.control.ControllerApi;
 import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.mqtt.MqttRobot;
 import org.mmarini.wheelly.perception.FiducialMarker;
-import org.mmarini.wheelly.perception.GridMap;
 import org.mmarini.wheelly.perception.Perceptor;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.robots.Obstacle;
@@ -53,7 +52,6 @@ import org.mmarini.wheelly.robots.RobotApi;
 import org.mmarini.wheelly.robots.RobotCommand;
 import org.mmarini.wheelly.robots.SimRobot;
 import org.mmarini.wheelly.swing.*;
-import org.mmarini.wheelly.utils.Angle;
 import org.mmarini.wheelly.utils.AppYaml;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
 import org.slf4j.Logger;
@@ -95,8 +93,7 @@ public class WheellyFsmApp {
         ArgumentParser parser = ArgumentParsers.newFor(WheellyFsmApp.class.getName()).build()
                 .defaultHelp(true)
                 .version(Messages.getString("Wheelly.title"))
-                .description("Run a session of interaction between robot and environment" +
-                        "988888888888888.");
+                .description("Run a session of interaction between robot and environment.");
         parser.addArgument("-c", "--config")
                 .setDefault("fsm-agent.yml")
                 .help("specify yaml configuration file");
@@ -295,7 +292,7 @@ public class WheellyFsmApp {
 
         behaviour.decisionMaker(this::decide);
 
-        /**
+        /*
          * The targeted session duration upper boundary limit transformed into milliseconds (ms).
          */
         long sessionDuration = this.args.getLong("time") * 1000;
@@ -512,24 +509,21 @@ public class WheellyFsmApp {
             prevRobotStep = robotClock;
             this.prevRealStep = clock;
 
-            envPanel.radarMap(worldModel.radarMap());
+            envPanel.occupancyMap(worldModel.occupancyMap());
             envPanel.markers(worldModel.markers().values());
 
             Map<Integer, FiducialMarker> markers = worldModel.markers();
-            GridMap map = worldModel.gridMap();
-            Angle robotDir = status.direction();
             /*
-             * Transforms the marker locations to grid map coordinates
+             * Transforms the marker locations to robot coordinates
              */
-            AffineTransform tr = AffineTransform.getRotateInstance(map.direction().toRad());
-            Point2D center = map.center();
+            AffineTransform tr = AffineTransform.getRotateInstance(status.direction().toRad());
+            Point2D center = status.location();
             tr.translate(-center.getX(), -center.getY());
             List<Point2D> mks = markers.values().stream()
                     .map(p -> tr.transform(p.location(), null))
                     .toList();
 
-            gridPanel.setGridMap(map);
-            gridPanel.setRobotDirection(robotDir.sub(map.direction()));
+            gridPanel.occupancyMap(worldModel.egocentricMap());
             gridPanel.setMarkers(mks);
         });
     }

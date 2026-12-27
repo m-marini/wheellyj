@@ -35,6 +35,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mmarini.RandomArgumentsGenerator;
+import org.mmarini.Utils;
 import org.mmarini.wheelly.robots.CameraEvent;
 import org.mmarini.wheelly.robots.CorrelatedCameraEvent;
 import org.mmarini.wheelly.robots.HeadStatusId;
@@ -49,8 +50,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.Matchers.pointCloseTo;
-import static org.mmarini.Utils.add;
-import static org.mmarini.Utils.mul;
+import static org.mmarini.Utils.addDouble;
 import static org.mmarini.wheelly.robots.RobotSpec.*;
 import static org.mmarini.wheelly.utils.Utils.MM;
 import static org.mmarini.wheelly.utils.Utils.mm2m;
@@ -98,7 +98,7 @@ public class MarkerLocatorTest {
 
     static FiducialMarker createMarkerAt(long markerTime, long cleanTime, CorrelatedCameraEvent event, int markerDeg, double markerDistance) {
         Point2D lidarLocation = DEFAULT_ROBOT_SPEC.frontLidarLocation(event.robotLocation(), event.robotDirection(), event.headDirection());
-        Point2D markerLocation = event.lidarYaw().add(Angle.fromDeg(markerDeg)).at(lidarLocation, markerDistance);
+        Point2D markerLocation = event.lidarYaw().add(Angle.fromDeg(markerDeg)).atDouble(lidarLocation, markerDistance);
         return new FiducialMarker(MARKER0, markerLocation, 1, markerTime, cleanTime);
     }
 
@@ -308,11 +308,11 @@ public class MarkerLocatorTest {
         Point2D lidarLocation = DEFAULT_ROBOT_SPEC.frontLidarLocation(robotLocation,
                 robotDir, headDir);
         Angle labelDir = robotDir.add(headDir).add(Angle.fromDeg(labelDeg));
-        Point2D labelLocation = labelDir.at(lidarLocation, mm2m(distance));
+        Point2D labelLocation = labelDir.atDouble(lidarLocation, mm2m(distance));
 
-        Point2D expectedMarker = add(
-                mul(marker.location(), gamma),
-                mul(labelLocation, notGamma));
+        Point2D expectedMarker = addDouble(
+                Utils.mulDouble(marker.location(), gamma),
+                Utils.mulDouble(labelLocation, notGamma));
         assertThat(newMarker.location(), pointCloseTo(expectedMarker, MM));
     }
 
@@ -352,7 +352,7 @@ public class MarkerLocatorTest {
         Point2D lidarLocation = DEFAULT_ROBOT_SPEC.frontLidarLocation(robotLocation,
                 robotDir, headDir);
         Angle labelDir = robotDir.add(headDir).add(Angle.fromDeg(labelDeg));
-        Point2D expected = labelDir.at(lidarLocation, mm2m(distance));
+        Point2D expected = labelDir.atDouble(lidarLocation, mm2m(distance));
         assertThat(marker.location(), pointCloseTo(expected, MM));
     }
 
@@ -399,7 +399,7 @@ public class MarkerLocatorTest {
         Point2D lidarLocation = DEFAULT_ROBOT_SPEC.frontLidarLocation(robotLocation,
                 robotDir, headDir);
         Angle labelDir = robotDir.add(headDir).add(Angle.fromDeg(labelDeg));
-        Point2D expected = labelDir.at(lidarLocation, mm2m(distance));
+        Point2D expected = labelDir.atDouble(lidarLocation, mm2m(distance));
         assertThat(markerB.location(), pointCloseTo(expected, MM));
     }
 
@@ -438,7 +438,7 @@ public class MarkerLocatorTest {
         Point2D cameraLocation = DEFAULT_ROBOT_SPEC.cameraLocation(robotLocation,
                 robotDir, headDir);
         Angle labelDir = robotDir.add(headDir).add(Angle.fromDeg(labelDeg));
-        Point2D expected = labelDir.at(cameraLocation, mm2m(distance));
+        Point2D expected = labelDir.atDouble(cameraLocation, mm2m(distance));
         assertThat(marker.location(), pointCloseTo(expected, MM));
     }
 

@@ -469,7 +469,7 @@ class MotionMacroActionsStateTurnTest {
         // Given robot location
         Point2D robotLocation = new Point2D.Double(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
-        Point2D target = TOPOLOGY.outerSnap(robotDir.addDeg(targetDeg).at(robotLocation, targetDistance));
+        Point2D target = TOPOLOGY.outerSnap(robotDir.addDeg(targetDeg).atDouble(robotLocation, targetDistance));
         Angle targetBearing = Angle.direction(robotLocation, target);
 
         // And target
@@ -670,7 +670,7 @@ class MotionMacroActionsStateTurnTest {
         // Given robot location
         Point2D robotLocation = new Point2D.Double(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
-        Point2D target = TOPOLOGY.outerSnap(robotDir.addDeg(targetDeg).at(robotLocation, targetDistance));
+        Point2D target = TOPOLOGY.outerSnap(robotDir.addDeg(targetDeg).atDouble(robotLocation, targetDistance));
         Angle targetBearing = Angle.direction(robotLocation, target);
 
         // And target

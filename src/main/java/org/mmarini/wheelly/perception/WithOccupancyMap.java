@@ -29,11 +29,14 @@
 package org.mmarini.wheelly.perception;
 
 /**
- * Returns the grid map
+ * Represents an entity or state object that provides access to an {@link OccupancyMap}.
  */
-public interface WithGridMap extends WithRadarMap {
+public interface WithOccupancyMap {
+
     /**
-     * Returns the grid map
+     * Returns the current occupancy map associated with this instance.
+     *
+     * @return the {@link OccupancyMap} instance
      */
-    GridMap gridMap();
+    OccupancyMap occupancyMap();
 }

@@ -64,13 +64,13 @@ class LookAtTargetStateTest {
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
-    WorldModelBuilder builder;
+    WorldModelBuilder<?> builder;
     LookAtTargetState state;
     List<FSMContext> onCompletions;
 
     @BeforeEach
     void setUp() {
-        this.builder = new WorldModelBuilder();
+        this.builder = new WorldModelBuilder<>();
         this.onCompletions = new ArrayList<>();
         this.state = new LookAtTargetState(1)
                 .onCompletion((ctx, def) -> {
@@ -91,7 +91,7 @@ class LookAtTargetStateTest {
         Angle robotHead0 = Angle.fromDeg(robotDeg);
         Point2D headLoc0 = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotHead0);
         Angle targetHead0 = robotHead0.add(Angle.fromDeg(targetDeg));
-        Point2D target = targetHead0.at(headLoc0, targetDistance);
+        Point2D target = targetHead0.atDouble(headLoc0, targetDistance);
 
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init
@@ -152,7 +152,7 @@ class LookAtTargetStateTest {
         Angle robotHead0 = Angle.fromDeg(robotDeg);
         Point2D headLoc0 = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotHead0);
         Angle targetHead0 = robotHead0.add(Angle.fromDeg(targetDeg));
-        Point2D target = targetHead0.at(headLoc0, targetDistance);
+        Point2D target = targetHead0.atDouble(headLoc0, targetDistance);
 
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init

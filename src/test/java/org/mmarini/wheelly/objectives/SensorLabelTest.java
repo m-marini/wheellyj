@@ -56,7 +56,7 @@ class SensorLabelTest {
                 .frontDistance(distance)
                 .robotSpeed(leftPps, rightPps);
         if (markerId >= 0) {
-            Point2D markerLocation = Angle.fromDeg(headDeg).at(new Point2D.Double(), distance);
+            Point2D markerLocation = Angle.fromDeg(headDeg).atDouble(new Point2D.Double(), distance);
             builder = builder.addMarker(markerId, markerLocation);
         }
         return new MacroActionsState(builder.buildWorldModel(),
