@@ -154,7 +154,7 @@ public class MapPanel extends LayeredCanvas {
      *
      * @param map the {@link OccupancyMap} to render
      */
-    public void occupancyMap(OccupancyMap1 map) {
+    public void occupancyMap(OccupancyMap map) {
         SquareGridTopology topology = map.topology();
         double cellSize = topology.resolution();
         int worldSize = topology.dimension();

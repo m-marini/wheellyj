@@ -33,7 +33,7 @@ import org.mmarini.wheelly.behaviours.BehaviourState;
 import org.mmarini.wheelly.behaviours.HeadActionId;
 import org.mmarini.wheelly.behaviours.MoveActionId;
 import org.mmarini.wheelly.control.RobotStatus;
-import org.mmarini.wheelly.perception.OccupancyMap1;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.perception.WorldModelSpec;
 import org.mmarini.wheelly.robots.*;
@@ -316,7 +316,7 @@ public class MacroActionsStateFunction implements StateFunction {
     INDArray mapSignals(BehaviourState... states) {
         int n = states.length;
         WorldModel model = states[0].worldModel();
-        OccupancyMap1 map = model.egocentricMap();
+        OccupancyMap map = model.egocentricMap();
         int m = map.topology().dimension();
         INDArray mapSignals = Nd4j.zeros(DataType.FLOAT, n, NUM_MAP_CHANNELS, m, m);
         float[] lidarLogOdds = map.lidarLogOdds();

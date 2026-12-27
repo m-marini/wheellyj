@@ -144,11 +144,11 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
      * @return the {@link Point2D} co-ordinates of the nearest obstacle cell, or {@code null} if none found
      */
     private Point2D findObstacleLocation(WorldModel worldModel) {
-        OccupancyMap1 map = worldModel.occupancyMap();
+        OccupancyMap map = worldModel.occupancyMap();
         Point2D.Float robotLocation = toPoint2DFloat(worldModel.robotStatus().location());
         CellFilter<? extends WithTopology> nn = near(robotLocation, config.minObstacleDistance()).not();
         // TODO
-        CellFilter<OccupancyMap1> filter = occupiedCell().and((CellFilter<OccupancyMap1>) nn);
+        CellFilter<OccupancyMap> filter = occupiedCell().and((CellFilter<OccupancyMap>) nn);
         return map.findNearestCell(robotLocation, filter);
     }
 
@@ -395,7 +395,7 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
      */
     private RRTPathFinder obstaclePathFinder(FSMContext context) {
         WorldModel worldModel = context.worldModel();
-        OccupancyMap1 map = worldModel.occupancyMap();
+        OccupancyMap map = worldModel.occupancyMap();
         List<Point2D.Float> obstacles = map.findCells(occupiedCell());
         if (obstacles.isEmpty()) {
             return null;
@@ -507,7 +507,7 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
                 config.nearestTargetProb(),
                 config.freeProb(), location);
         CollisionMap collisionMap = worldModel.collisionMap();
-        OccupancyMap1 map = worldModel.occupancyMap();
+        OccupancyMap map = worldModel.occupancyMap();
         return RRTPathFinder.createUnknownTargets(rrtConfig, map,
                 collisionMap, config.markerStopDistance(), random);
     }

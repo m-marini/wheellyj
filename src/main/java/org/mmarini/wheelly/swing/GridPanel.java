@@ -28,9 +28,7 @@
 
 package org.mmarini.wheelly.swing;
 
-import org.mmarini.wheelly.perception.GridTopology;
 import org.mmarini.wheelly.perception.OccupancyMap;
-import org.mmarini.wheelly.perception.OccupancyMap1;
 import org.mmarini.wheelly.perception.SquareGridTopology;
 
 import javax.swing.*;
@@ -59,17 +57,6 @@ public class GridPanel extends JComponent {
      * @param map the grid map
      */
     private static BaseShape createMap(OccupancyMap map) {
-        return map != null
-                ? createMapShape(map)
-                : null;
-    }
-
-    /**
-     * Return cell points with the colour
-     *
-     * @param map the grid map
-     */
-    private static BaseShape createMap(OccupancyMap1 map) {
         return map != null
                 ? createMapShape(map)
                 : null;
@@ -146,16 +133,6 @@ public class GridPanel extends JComponent {
 
     public void occupancyMap(OccupancyMap map) {
         setMap(createMap(map));
-        GridTopology topology = map.topology();
-        setGridShape(topology, GRID_SIZE);
-        setPreferredSize(new Dimension(
-                (int) (getScale() * topology.width() / topology.cellSize() / DEFAULT_WORLD_SIZE),
-                (int) (getScale() * topology.height() / topology.cellSize() / DEFAULT_WORLD_SIZE)));
-        repaint();
-    }
-
-    public void occupancyMap(OccupancyMap1 map) {
-        setMap(createMap(map));
         SquareGridTopology topology = map.topology();
         setGridShape(topology, GRID_SIZE);
         int size = (int) (getScale() * topology.dimension() / topology.resolution() / DEFAULT_WORLD_SIZE);
@@ -193,15 +170,6 @@ public class GridPanel extends JComponent {
     public void setGridShape(BaseShape gridShape) {
         this.gridShape = gridShape;
         repaint();
-    }
-
-    /**
-     * Set the grid shape
-     *
-     * @param topology the topology
-     */
-    public void setGridShape(GridTopology topology, float gridSize) {
-        setGridShape(BaseShape.createGridShape(topology, gridSize));
     }
 
     /**

@@ -83,7 +83,7 @@ class InferenceFileTest {
     public static final MacroAction AGENT_ACTION = new MacroAction(MoveActionId.MICRO_FORWARD_ACTION, HeadActionId.SCAN_ACTION);
     public static final int NUM_RANDOM_TEST_CASES = 30;
     public static final long SEED = 1234L;
-    public static final OccupancyMap1 MAP = OccupancyMap1.create(SQUARE_TOPOLOGY);
+    public static final OccupancyMap MAP = OccupancyMap.create(SQUARE_TOPOLOGY);
     private static final Map<Integer, FiducialMarker> MARKERS = Map.of(
             UNKNOWN_MARKER, new FiducialMarker(UNKNOWN_MARKER, new Point2D.Double(1, 2), 1, 2, 3));
     public static final WorldModel MODEL = new WorldModel(WORLD_MODEL_SPEC, ROBOT_STATUS, MAP, null, null, RADAR, MARKERS, null);

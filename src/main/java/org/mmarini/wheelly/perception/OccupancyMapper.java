@@ -90,8 +90,8 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
      * @param topology the grid topology defining the layout and resolution of the resulting egocentric map
      * @return a new {@link OccupancyMap} aligned with the specified egocentric frame
      */
-    public OccupancyMap egocentricMap(OccupancyMap map, Point2D centre, Angle dir, GridTopology topology) {
-        GridTopology mapTopology = map.topology();
+    public OccupancyMap egocentricMap(OccupancyMap map, Point2D.Float centre, Angle dir, SquareGridTopology topology) {
+        SquareGridTopology mapTopology = map.topology();
         float[] mapLogOdds = map.lidarLogOdds();
         float[] mapContactLogOdds = map.contactsLogOdds();
         OccupancyMap result = OccupancyMap.create(topology);
@@ -100,7 +100,7 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
         AffineTransform tr = AffineTransform.getTranslateInstance(centre.getX(), centre.getY());
         tr.rotate(-dir.toRad());
         for (int i = 0; i < egoLogOdds.length; i++) {
-            Point2D cellCenter = topology.location(i);
+            Point2D.Float cellCenter = topology.location(i);
             assert cellCenter != null;
             tr.transform(cellCenter, cellCenter);
             int j = mapTopology.indexOf(cellCenter);
@@ -136,18 +136,18 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
      * @return a new {@link OccupancyMap} instance containing the updated contact log-odds
      * and unchanged LiDAR log-odds
      */
-    public OccupancyMap updateContacts(OccupancyMap map, Point2D centre, Angle dir, double distance, boolean frontClearance, boolean rearClearance) {
-        GridTopology topology = map.topology();
+    public OccupancyMap updateContacts(OccupancyMap map, Point2D.Float centre, Angle dir, float distance, boolean frontClearance, boolean rearClearance) {
+        SquareGridTopology topology = map.topology();
         float[] contactsLogOdds = Arrays.copyOf(map.contactsLogOdds(), map.contactsLogOdds().length);
         boolean[] visited = new boolean[topology.numCells()];
-        Consumer<Point2D> clearConsumer = p -> {
+        Consumer<Point2D.Float> clearConsumer = p -> {
             int i = topology.indexOf(p);
             if (i >= 0 && !visited[i]) {
                 contactsLogOdds[i] = clamp(contactsLogOdds[i] + contactLogFree, contactLogMin, contactLogMax);
                 visited[i] = true;
             }
         };
-        Consumer<Point2D> contactConsumer = p -> {
+        Consumer<Point2D.Float> contactConsumer = p -> {
             int i = topology.indexOf(p);
             if (i >= 0 && !visited[i]) {
                 contactsLogOdds[i] = clamp(contactsLogOdds[i] + contactLogOcc, contactLogMin, contactLogMax);
@@ -156,12 +156,12 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
         };
 
         if (!frontClearance) {
-            forEachSectorPoints(centre, distance, dir, PI, topology.cellSize(), contactConsumer);
+            forEachSectorPoints(centre, distance, dir, (float) PI, topology.resolution(), contactConsumer);
         }
-        forEachSectorPoints(centre, distance, dir.opposite(), PI, topology.cellSize(),
+        forEachSectorPoints(centre, distance, dir.opposite(), (float) PI, topology.resolution(),
                 rearClearance ? clearConsumer : contactConsumer);
         if (frontClearance) {
-            forEachSectorPoints(centre, distance, dir, PI, topology.cellSize(), clearConsumer);
+            forEachSectorPoints(centre, distance, dir, (float) PI, topology.resolution(), clearConsumer);
         }
         return new OccupancyMap(topology, map.lidarLogOdds(), contactsLogOdds);
     }
@@ -191,16 +191,16 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
      * @throws NullPointerException if {@code map}, {@code dir}, {@code frontLocation}, or {@code rearLocation} is null
      */
     public OccupancyMap updateLidars(OccupancyMap map, Angle dir,
-                                     Point2D frontLocation, double frontDistance, boolean frontSignal,
-                                     Point2D rearLocation, double rearDistance, boolean rearSignal) {
+                                     Point2D.Float frontLocation, float frontDistance, boolean frontSignal,
+                                     Point2D.Float rearLocation, float rearDistance, boolean rearSignal) {
         float[] oddCells = Arrays.copyOf(map.lidarLogOdds(), map.lidarLogOdds().length);
 
-        Point2D frontTo = dir.atDouble(frontLocation, frontDistance);
+        Point2D.Float frontTo = dir.at(frontLocation, frontDistance);
         int frontTarget = map.topology().indexOf(frontTo);
 
         boolean[] visited = new boolean[map.topology().numCells()];
 
-        Point2D rearTo = dir.opposite().atDouble(rearLocation, rearDistance);
+        Point2D.Float rearTo = dir.opposite().at(rearLocation, rearDistance);
         int rearTarget = map.topology().indexOf(rearTo);
         IntConsumer consumer = i -> {
             if (!visited[i]) {

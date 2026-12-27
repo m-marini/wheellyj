@@ -70,12 +70,12 @@ public record CollisionMap(SquareGridTopology topology,
     }
 
     /**
-     * Creates a new {@code CollisionMap} directly from an {@link OccupancyMap1}.
+     * Creates a new {@code CollisionMap} directly from an {@link OccupancyMap}.
      *
      * @param map the occupancy map containing the grid topology and cell occupancy states
      * @return a newly initialised {@code CollisionMap} instance
      */
-    public static CollisionMap create(OccupancyMap1 map) {
+    public static CollisionMap create(OccupancyMap map) {
         SquareGridTopology topology = map.topology();
         boolean[] occupiedGrid = map.createOccupiedGrid();
         return create(topology, occupiedGrid);

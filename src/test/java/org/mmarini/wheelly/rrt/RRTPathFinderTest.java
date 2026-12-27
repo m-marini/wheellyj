@@ -29,7 +29,10 @@
 package org.mmarini.wheelly.rrt;
 
 import org.junit.jupiter.api.Test;
-import org.mmarini.wheelly.perception.*;
+import org.mmarini.wheelly.perception.CollisionMap;
+import org.mmarini.wheelly.perception.OccupancyMap;
+import org.mmarini.wheelly.perception.OccupancyMapper;
+import org.mmarini.wheelly.perception.SquareGridTopology;
 
 import java.awt.geom.Point2D;
 import java.util.List;
@@ -55,9 +58,9 @@ class RRTPathFinderTest {
     @Test
     void testUnknownTarget() {
         // Given a radar with unknown cells at distance > 2 m
-        SquareGridTopology topology = SquareGridTopology.fromCentre(0,0, RADAR_WIDTH, GRID_SIZE);
+        SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, RADAR_WIDTH, GRID_SIZE);
         Point2D.Float initial = new Point2D.Float();
-        OccupancyMap1 map = new OccupancyMapBuilder(topology)
+        OccupancyMap map = new OccupancyMapBuilder(topology)
                 .mapLidars((p, l, c) ->
                         p.distance(initial) < EMPTY_RADIUS
                                 ? OccupancyMapper.DEFAULT_LIDAR_LOG_MIN : l)

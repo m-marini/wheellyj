@@ -32,7 +32,7 @@ import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import org.mmarini.Tuple2;
 import org.mmarini.wheelly.perception.CollisionMap;
-import org.mmarini.wheelly.perception.OccupancyMap1;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.perception.SquareGridTopology;
 import org.mmarini.wheelly.swing.BaseShape;
 import org.mmarini.wheelly.swing.CompositeShape;
@@ -89,7 +89,7 @@ public class RRTPathFinderTestApp {
             """;
     private static final Logger logger = LoggerFactory.getLogger(RRTPathFinderTestApp.class);
 
-    private static OccupancyMap1 createMap(String map) {
+    private static OccupancyMap createMap(String map) {
         return new OccupancyMapBuilder(DEFAULT_TOPOLOGY)
                 .loadMap(map)
                 .build();
@@ -110,7 +110,7 @@ public class RRTPathFinderTestApp {
 
     private final MapPanel mapPanel;
     private final Point2D.Float robotLocation;
-    private final OccupancyMap1 map;
+    private final OccupancyMap map;
     private RRTPathFinder pathFinder;
     private Disposable disposable;
 

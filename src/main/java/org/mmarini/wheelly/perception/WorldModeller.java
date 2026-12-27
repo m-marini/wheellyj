@@ -79,7 +79,7 @@ public class WorldModeller implements Perceptor {
         RadarModeller radarModeller = PointRadarModeller.create(root, locator);
         MarkerLocator markerModeller = MarkerLocator.create(root, locator);
         int gridSize = locator.path("robotMapSize").getNode(root).asInt();
-        OccupancyMapper1 mapper = OccupancyMapper1.DEFAULT_OCCUPANCY_MAPPER;
+        OccupancyMapper mapper = OccupancyMapper.DEFAULT_OCCUPANCY_MAPPER;
         return new WorldModeller(radarModeller, markerModeller, mapper, null, gridSize);
     }
 
@@ -95,7 +95,7 @@ public class WorldModeller implements Perceptor {
 
     private final RadarModeller radarModeller;
     private final MarkerLocator markerLocator;
-    private final OccupancyMapper1 mapper;
+    private final OccupancyMapper mapper;
     private final SquareGridTopology egocentricTopology;
     private Consumer<Tuple2<WorldModel, RobotCommand>> onDecision;
     private WorldModelSpec worldSpec;
@@ -112,7 +112,7 @@ public class WorldModeller implements Perceptor {
      * @param onDecision    the inference callback list
      * @param robotMapSize  the robot relative map size
      */
-    protected WorldModeller(RadarModeller radarModeller, MarkerLocator markerLocator, OccupancyMapper1 mapper,
+    protected WorldModeller(RadarModeller radarModeller, MarkerLocator markerLocator, OccupancyMapper mapper,
                             Consumer<Tuple2<WorldModel, RobotCommand>> onDecision, int robotMapSize) {
         this.radarModeller = requireNonNull(radarModeller);
         this.mapper = requireNonNull(mapper);
@@ -126,7 +126,7 @@ public class WorldModeller implements Perceptor {
     public WorldModel clearRadarMap() {
         WorldModel model = currentModel;
         if (model != null) {
-            OccupancyMap1 clearMap = OccupancyMap1.create(model.occupancyMap().topology());
+            OccupancyMap clearMap = OccupancyMap.create(model.occupancyMap().topology());
             model = model.setRadarMap(model.radarMap().clean())
                     .occupancyMap(clearMap)
                     .markers(Map.of());
@@ -207,7 +207,7 @@ public class WorldModeller implements Perceptor {
         WorldModel model = currentModel;
         if (model == null) {
             RadarMap radarMap = radarModeller.empty();
-            OccupancyMap1 map = OccupancyMap1.create(radarMap.topology().toSquareGridTopology());
+            OccupancyMap map = OccupancyMap.create(radarMap.topology().toSquareGridTopology());
             Map<Integer, FiducialMarker> markers = Map.of();
             model = new WorldModel(worldSpec, robotStatus, map, null, null, radarMap, markers, null);
         }
@@ -235,8 +235,8 @@ public class WorldModeller implements Perceptor {
     public WorldModel updateForInference(WorldModel model) {
         RobotStatus robotStatus = model.robotStatus();
         // Create the robot-relative radar map
-        OccupancyMap1 map = model.occupancyMap();
-        OccupancyMap1 egoMap = mapper.egocentricMap(map,
+        OccupancyMap map = model.occupancyMap();
+        OccupancyMap egoMap = mapper.egocentricMap(map,
                 toPoint2DFloat(robotStatus.location()), robotStatus.direction(),
                 egocentricTopology);
         CollisionMap collisionMap = CollisionMap.create(map);
@@ -252,7 +252,7 @@ public class WorldModeller implements Perceptor {
      */
     public WorldModel updateStatus(WorldModel model, RobotStatus status) {
         RadarMap newRadarMap = radarModeller.update(model.radarMap(), status);
-        OccupancyMap1 map = updatedOccupancyMap(model.occupancyMap(), status);
+        OccupancyMap map = updatedOccupancyMap(model.occupancyMap(), status);
         model = model.robotStatus(status)
                 .setRadarMap(newRadarMap)
                 .occupancyMap(map);
@@ -281,13 +281,13 @@ public class WorldModeller implements Perceptor {
      * @param status the current status of the robot, providing pose, sensor readings, and specifications
      * @return a new {@link OccupancyMap} incorporating both the LiDAR and contact sensor updates
      */
-    private OccupancyMap1 updatedOccupancyMap(OccupancyMap1 map, RobotStatus status) {
+    private OccupancyMap updatedOccupancyMap(OccupancyMap map, RobotStatus status) {
         float frontDistance = (float) status.frontDistance();
         boolean frontSignal = frontDistance > 0 && frontDistance < status.robotSpec().maxRadarDistance();
         float rearDistance = (float) status.rearDistance();
         boolean rearSignal = rearDistance > 0 && rearDistance < status.robotSpec().maxRadarDistance();
 
-        OccupancyMap1 updatedMap = mapper.updateLidars(map, status.headAbsDirection(),
+        OccupancyMap updatedMap = mapper.updateLidars(map, status.headAbsDirection(),
                 toPoint2DFloat(status.frontLidarLocation()), frontDistance, frontSignal,
                 toPoint2DFloat(status.rearLidarLocation()), rearDistance, rearSignal);
         float contactDistance = (float) status.robotSpec().contactRadius();

@@ -13,7 +13,7 @@ import static java.lang.Math.ceil;
 import static java.lang.Math.max;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mmarini.wheelly.perception.OccupancyMapper1.DEFAULT_OCCUPANCY_MAPPER;
+import static org.mmarini.wheelly.perception.OccupancyMapper.DEFAULT_OCCUPANCY_MAPPER;
 
 class OccupancyMapperContactsTest {
 
@@ -159,12 +159,12 @@ class OccupancyMapperContactsTest {
         );
     }
 
-    private OccupancyMap1 map;
-    private OccupancyMapper1 mapper;
+    private OccupancyMap map;
+    private OccupancyMapper mapper;
 
     @BeforeEach
     void setUp() {
-        this.map = OccupancyMap1.create(TOPOLOGY);
+        this.map = OccupancyMap.create(TOPOLOGY);
         this.mapper = DEFAULT_OCCUPANCY_MAPPER;
     }
 
@@ -174,7 +174,7 @@ class OccupancyMapperContactsTest {
         Angle dir = Angle.fromDeg(dirDeg);
         int n = max((int) ceil(mapper.contactLogMax() / mapper.contactLogOcc()),
                 (int) ceil(mapper.contactLogMin() / mapper.contactLogFree())) + 1;
-        OccupancyMap1 updated = map;
+        OccupancyMap updated = map;
         for (int i = 0; i < n; i++) {
             updated = mapper.updateContacts(updated, centre, dir, distance, frontClearance, rearClearance);
         }
@@ -186,7 +186,7 @@ class OccupancyMapperContactsTest {
     @MethodSource("dataDoubleUpdateContactsFront")
     void testDoubleUpdateContacts(Point2D.Float centre, int dirDeg, float distance, boolean frontClearance, boolean rearClearance, float[] expected) {
         Angle dir = Angle.fromDeg(dirDeg);
-        OccupancyMap1 updated = mapper.updateContacts(map, centre, dir, distance, frontClearance, rearClearance);
+        OccupancyMap updated = mapper.updateContacts(map, centre, dir, distance, frontClearance, rearClearance);
         updated = mapper.updateContacts(updated, centre, dir, distance, frontClearance, rearClearance);
         assertNotNull(updated);
         assertArrayEquals(expected, updated.contactsLogOdds());
@@ -196,7 +196,7 @@ class OccupancyMapperContactsTest {
     @MethodSource("dataUpdateContactsFront")
     void testUpdateContacts(Point2D.Float centre, int dirDeg, float distance, boolean frontClearance, boolean rearClearance, float[] expected) {
         Angle dir = Angle.fromDeg(dirDeg);
-        OccupancyMap1 updated = mapper.updateContacts(map, centre, dir, distance, frontClearance, rearClearance);
+        OccupancyMap updated = mapper.updateContacts(map, centre, dir, distance, frontClearance, rearClearance);
         assertNotNull(updated);
         assertArrayEquals(expected, updated.contactsLogOdds());
     }

@@ -76,7 +76,7 @@ public class RRTPathFinder {
         return new RRTPathFinder(config, checker, targets, freeLocations, random);
     }
 
-    public static RRTPathFinder create(Config config, OccupancyMap1 map, CollisionMap collisionMap,
+    public static RRTPathFinder create(Config config, OccupancyMap map, CollisionMap collisionMap,
                                        float safetyDistance, Collection<Point2D.Float> targets,
                                        Random random) {
         requireNonNull(map);
@@ -199,11 +199,11 @@ public class RRTPathFinder {
         return create(config, map, collisionMap, safetyDistance, targetLocations, random);
     }
 
-    public static RRTPathFinder createUnknownTargets(Config config, OccupancyMap1 map, CollisionMap checker, float safetyDistance,
+    public static RRTPathFinder createUnknownTargets(Config config, OccupancyMap map, CollisionMap checker, float safetyDistance,
                                                      Random random) {
         Point2D.Float initial = toPoint2DFloat(config.initial());
         CellFilter<? extends WithTopology> n = CellFilter.near(initial, ROBOT_RADIUS + map.topology().resolution());
-        CellFilter<OccupancyMap1> f = CellFilter.unknownCell().and((CellFilter<OccupancyMap1>) n);
+        CellFilter<OccupancyMap> f = CellFilter.unknownCell().and((CellFilter<OccupancyMap>) n);
         List<Point2D.Float> targetLocations = map.findSortedCells(f, initial);
         // Create the pathfinder to any of the resulting target locations
         return create(config, map, checker, safetyDistance, targetLocations, random);

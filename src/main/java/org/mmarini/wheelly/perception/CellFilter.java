@@ -30,7 +30,7 @@ package org.mmarini.wheelly.perception;
 
 import java.awt.geom.Point2D;
 
-import static org.mmarini.wheelly.perception.OccupancyMap1.LOG_ODD_THRESHOLD;
+import static org.mmarini.wheelly.perception.OccupancyMap.LOG_ODD_THRESHOLD;
 
 /**
  * Represents a predicate (boolean-valued function) used to evaluate cells within a grid context.
@@ -41,13 +41,13 @@ import static org.mmarini.wheelly.perception.OccupancyMap1.LOG_ODD_THRESHOLD;
  * @param <T> the type of the grid context or map data structure being queried
  */
 public interface CellFilter<T> {
-    CellFilter<OccupancyMap1> OCCUPIED_CELL_FILTER = (p, i) -> {
+    CellFilter<OccupancyMap> OCCUPIED_CELL_FILTER = (p, i) -> {
         float lidar = p.lidarLogOdds()[i];
         float contacts = p.contactsLogOdds()[i];
         return lidar > LOG_ODD_THRESHOLD || contacts > LOG_ODD_THRESHOLD;
     };
 
-    CellFilter<OccupancyMap1> UNKNOWN_CELL_FILTER = (p, i) -> {
+    CellFilter<OccupancyMap> UNKNOWN_CELL_FILTER = (p, i) -> {
         float lidar = p.lidarLogOdds()[i];
         float contacts = p.contactsLogOdds()[i];
         return lidar >= -LOG_ODD_THRESHOLD
@@ -67,9 +67,9 @@ public interface CellFilter<T> {
      * Returns a cell filter that tests whether a grid cell's occupancy state is
      * unknown based on its LiDAR and contact log-odds values.
      *
-     * @return a {@link CellFilter1} matching unknown cells
+     * @return a {@link CellFilter} matching unknown cells
      */
-    static CellFilter<OccupancyMap1> occupiedCell() {
+    static CellFilter<OccupancyMap> occupiedCell() {
         return OCCUPIED_CELL_FILTER;
     }
 
@@ -77,9 +77,9 @@ public interface CellFilter<T> {
      * Returns a cell filter that tests whether a grid cell's occupancy state is
      * unknown based on its LiDAR and contact log-odds values.
      *
-     * @return a {@link CellFilter1} matching unknown cells
+     * @return a {@link CellFilter} matching unknown cells
      */
-    static CellFilter<OccupancyMap1> unknownCell() {
+    static CellFilter<OccupancyMap> unknownCell() {
         return UNKNOWN_CELL_FILTER;
     }
 

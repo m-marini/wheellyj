@@ -49,7 +49,7 @@ class OccupancyMapTest {
                 0, 0, 0,
                 1, 1, 1,
         };
-        OccupancyMap1 map = new OccupancyMap1(TOPOLOGY, logOdds, logOdds);
+        OccupancyMap map = new OccupancyMap(TOPOLOGY, logOdds, logOdds);
         assertNotNull(map);
         assertEquals(logOdds, map.lidarLogOdds());
     }
@@ -57,7 +57,7 @@ class OccupancyMapTest {
     @Test
     void testCreateOccupiedGrid() {
         SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 5, 0.2f);
-        OccupancyMap1 map = OccupancyMap1.create(topology);
+        OccupancyMap map = OccupancyMap.create(topology);
         map.lidarLogOdds()[2] = 3.5f;
         map.lidarLogOdds()[11] = 3.5f;
 
@@ -73,7 +73,7 @@ class OccupancyMapTest {
 
     @Test
     void testEmpty() {
-        OccupancyMap1 map = OccupancyMap1.create(TOPOLOGY);
+        OccupancyMap map = OccupancyMap.create(TOPOLOGY);
         assertNotNull(map);
         assertArrayEquals(new float[]{
                 0, 0, 0,
@@ -102,11 +102,11 @@ class OccupancyMapTest {
         float ox1 = 0.4f;
         float oy1 = 0.4f;
         SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 5, 0.2f);
-        OccupancyMap1 map = OccupancyMap1.create(topology);
+        OccupancyMap map = OccupancyMap.create(topology);
         map.lidarLogOdds()[topology.indexOf(ox, oy)] = 3.5f;
         map.lidarLogOdds()[topology.indexOf(ox1, oy1)] = 3.5f;
 
-        CellFilter<OccupancyMap1> filter = (m, i) ->
+        CellFilter<OccupancyMap> filter = (m, i) ->
                 m.lidarLogOdds()[i] > OccupancyMap.LOG_ODD_THRESHOLD;
         Point2D.Float target = map.findNearestCell(new Point2D.Float(x, y), filter);
 

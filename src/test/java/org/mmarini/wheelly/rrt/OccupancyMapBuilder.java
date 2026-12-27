@@ -29,7 +29,7 @@
 package org.mmarini.wheelly.rrt;
 
 import org.mmarini.Tuple2;
-import org.mmarini.wheelly.perception.OccupancyMap1;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.perception.OccupancyMapper;
 import org.mmarini.wheelly.perception.SquareGridTopology;
 
@@ -100,17 +100,17 @@ public class OccupancyMapBuilder {
                 .filter(t -> t.v1() >= 0);
     }
 
-    private final OccupancyMap1 map;
+    private final OccupancyMap map;
 
     public OccupancyMapBuilder() {
         this(TOPOLOGY);
     }
 
     public OccupancyMapBuilder(SquareGridTopology topology) {
-        map = OccupancyMap1.create(topology);
+        map = OccupancyMap.create(topology);
     }
 
-    public OccupancyMap1 build() {
+    public OccupancyMap build() {
         return map;
     }
 

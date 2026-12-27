@@ -30,7 +30,7 @@ package org.mmarini.wheelly.behaviours.fsm;
 
 import org.mmarini.wheelly.behaviours.HeadActionId;
 import org.mmarini.wheelly.perception.FiducialMarker;
-import org.mmarini.wheelly.perception.OccupancyMap1;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.robots.HeadStatus;
 import org.mmarini.wheelly.utils.Angle;
 import org.slf4j.Logger;
@@ -63,7 +63,7 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
      * @return the {@link Point2D} co-ordinates of the nearest unknown cell, or {@code null} if none found
      */
     private static Point2D findExploration(FSMContext context) {
-        OccupancyMap1 map = context.worldModel().occupancyMap();
+        OccupancyMap map = context.worldModel().occupancyMap();
         Point2D.Float robotLocation = toPoint2DFloat(context.worldModel().robotStatus().location());
         return map.findNearestCell(robotLocation, unknownCell());
 /*
@@ -103,7 +103,7 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
      * @return the {@link Point2D} co-ordinates of the nearest obstacle cell, or {@code null} if none found
      */
     private static Point2D.Float findObstacle(FSMContext context) {
-        OccupancyMap1 map = context.worldModel().occupancyMap();
+        OccupancyMap map = context.worldModel().occupancyMap();
         Point2D.Float robotLocation = toPoint2DFloat(context.worldModel().robotStatus().location());
         return map.findNearestCell(robotLocation, occupiedCell());
     }

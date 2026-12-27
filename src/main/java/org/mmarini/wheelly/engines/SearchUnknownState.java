@@ -31,7 +31,7 @@ package org.mmarini.wheelly.engines;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.perception.CollisionMap;
-import org.mmarini.wheelly.perception.OccupancyMap1;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.rrt.RRTPathFinder;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
@@ -113,7 +113,7 @@ public class SearchUnknownState extends AbstractSearchAndMoveState {
                 : new Random(seed);
         Function<ProcessorContextApi, RRTPathFinder> pathFinderSupplier = context -> {
             WorldModel worldModel = context.worldModel();
-            OccupancyMap1 map = worldModel.occupancyMap();
+            OccupancyMap map = worldModel.occupancyMap();
             RobotStatus status = worldModel.robotStatus();
             Point2D.Float location = toPoint2DFloat(status.location());
             RRTPathFinder.Config config1 = new RRTPathFinder.Config(growthDistance, NEAREST_TARGET_PROB, FREE_PROB, location);

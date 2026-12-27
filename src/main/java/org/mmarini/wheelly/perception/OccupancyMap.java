@@ -30,10 +30,8 @@ package org.mmarini.wheelly.perception;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
-import static java.lang.Math.clamp;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -48,7 +46,8 @@ import static java.util.Objects.requireNonNull;
  * @param lidarLogOdds    the flattened array of log-odds occupancy values for each grid cell
  * @param contactsLogOdds
  */
-public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] contactsLogOdds) {
+public record OccupancyMap(SquareGridTopology topology, float[] lidarLogOdds,
+                           float[] contactsLogOdds) implements WithTopology {
 
     /**
      * The log-odds magnitude threshold used to classify grid cells: values above {@code +1}
@@ -65,7 +64,7 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
      * @return a newly initialised {@link OccupancyMap} instance
      * @throws NullPointerException if {@code topology} is {@code null}
      */
-    public static OccupancyMap create(GridTopology topology) {
+    public static OccupancyMap create(SquareGridTopology topology) {
         float[] lidarLogOdds = new float[topology.numCells()];
         float[] contactsLogOdds = new float[topology.numCells()];
         return new OccupancyMap(topology, lidarLogOdds, contactsLogOdds);
@@ -83,220 +82,88 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
     }
 
     /**
-     * Evaluates the grid cell at the specified row and column against the given filter.
+     * Counts the total number of cells in this occupancy map that satisfy the given {@link CellFilter}.
      *
-     * @param y      the row index of the cell
-     * @param x      the column index of the cell
-     * @param width  the total number of columns in the grid
-     * @param filter the predicate used to test whether the cell is eligible
-     * @return the {@link Point2D} spatial coordinates of the cell if it satisfies the filter;
-     * {@code null} otherwise
+     * @param filter the predicate used to test each cell
+     * @return the number of matching cells in the map
      */
-    private Point2D checkCell(int y, int x, int width, CellFilter1 filter) {
-        int idx = y * width + x;
-        Point2D p = topology.location(idx);
-        return filter.test(p, lidarLogOdds[idx], contactsLogOdds[idx])
-                ? p :
-                null;
+    public int countCells(CellFilter<OccupancyMap> filter) {
+        return topology.countCells(this, filter);
     }
 
     /**
-     * Counts the number of cells in the LiDAR occupancy grid that satisfy the given predicate.
+     * Creates a 1D row-major boolean array representing the occupancy state of every cell
+     * in the map.
      *
-     * @param filter the predicate evaluated against each cell's centre {@link Point2D} coordinates
-     *               and its LiDAR log-odds value
-     * @return the number of cells matching {@code filter}
-     * @throws NullPointerException if {@code filter} is null
+     * @return a boolean array of length {@code topology.numCells()} where {@code true}
+     * indicates an occupied cell and {@code false} indicates an unoccupied cell
      */
-    public int countLidarCells(CellFilter1 filter) {
-        int counter = 0;
-        for (int i = 0; i < lidarLogOdds.length; i++) {
-            Point2D p = topology.location(i);
-            if (filter.test(p, lidarLogOdds[i], contactsLogOdds[i])) {
-                counter++;
-            }
-        }
-        return counter;
-    }
-
-    /**
-     * Creates and returns a 2D boolean matrix representing the occupancy state
-     * of the grid.
-     * <p>
-     * The matrix dimensions match the height and width of the current topology.
-     * Each cell is initialised in row-major order by mapping a linear index
-     * to 2D coordinates.
-     *
-     * @return a {@code boolean[][]} grid of size {@code [height][width]}, where
-     * {@code true} indicates an occupied cell and {@code false} indicates an unoccupied one.
-     */
-    public boolean[][] createOccupiedGrid() {
-        boolean[][] result = new boolean[topology.height()][topology.width()];
-        int idx = 0;
-        for (int i = 0; i < topology.height(); i++) {
-            for (int j = 0; j < topology.width(); j++) {
-                result[i][j] = isOccupied(idx++);
-            }
+    public boolean[] createOccupiedGrid() {
+        int n = topology.numCells();
+        boolean[] result = new boolean[n];
+        for (int i = 0; i < n; i++) {
+            result[i] = isOccupied(i);
         }
         return result;
     }
 
     /**
-     * Converts the stored log-odds values into occupancy probabilities in the range {@code [0.0, 1.0]}.
-     * <p>
-     * Applies the standard logistic sigmoid function {@code p = 1 / (1 + exp(-logOdds))} to each cell.
-     * </p>
+     * Finds the spatial centre coordinates of all cells in this occupancy map that satisfy
+     * the given {@link CellFilter}.
      *
-     * @return a newly allocated array containing the occupancy probability for each cell
+     * @param filter the predicate used to test each cell
+     * @return an unmodifiable {@link List} of {@link Point2D.Float} representing the spatial
+     * centres of all matching cells, ordered by ascending linear index
      */
-    public float[] createProbabilities() {
-        float[] p = new float[lidarLogOdds.length];
-        for (int i = 0; i < p.length; i++) {
-            p[i] = 1.0f / (1.0f + (float) Math.exp(-lidarLogOdds[i]));
-        }
-        return p;
+    public List<Point2D.Float> findCells(CellFilter<OccupancyMap> filter) {
+        return topology.findIndices(this, filter)
+                .mapToObj(topology::location)
+                .toList();
     }
 
     /**
-     * Finds the spatial coordinates of all grid cells that satisfy the given filter condition.
-     * <p>
-     * Iterates through all cells in the grid in linear index order and collects the 2D
-     * coordinates of every cell matching {@code cellFilter}.
+     * Finds the spatial centre coordinates of the closest cell in this occupancy map
+     * to the specified target point that satisfies the given {@link CellFilter}.
      *
-     * @param cellFilter the predicate used to test whether a cell is eligible
-     * @return a {@link List} of {@link Point2D} coordinates for all matching cells
+     * @param centre the target spatial coordinates (must lie within the map bounds)
+     * @param filter the predicate used to test whether a cell is a valid candidate
+     * @return a {@link Point2D.Float} representing the spatial centre of the nearest matching cell,
+     * or {@code null} if no cell in the map satisfies the filter
+     * @throws IllegalArgumentException if {@code centre} lies outside the map bounds
      */
-    public List<Point2D> findCells(CellFilter1 cellFilter) {
-        List<Point2D> result = new ArrayList<>();
-        int n = topology.numCells();
-        for (int i = 0; i < n; i++) {
-            Point2D p = topology.location(i);
-            if (cellFilter.test(p, lidarLogOdds[i], contactsLogOdds[i])) {
-                result.add(p);
-            }
-        }
-        return result;
+    public Point2D.Float findNearestCell(Point2D.Float centre, CellFilter<OccupancyMap> filter) {
+        return topology.findNearestCell(centre, this, filter);
     }
 
     /**
-     * Finds the spatial coordinates of the nearest grid cell to a specified reference point
-     * that satisfies the given filter condition, using an expanding concentric ring search.
-     * <p>
-     * Starting from the grid cell nearest to {@code center}, the search expands outward in
-     * concentric square rings of increasing radius {@code r}. Once a matching cell is found
-     * at Euclidean distance {@code d}, the search continues only until the minimum possible
-     * distance of subsequent rings exceeds {@code d}, guaranteeing exact Euclidean optimality
-     * while avoiding a full-grid scan for nearby matches.
+     * Finds the linear index of the closest cell in this occupancy map to the specified target
+     * point that satisfies the given {@link CellFilter}.
      *
-     * @param center the reference 2D point from which distances to cells are measured
-     * @param filter the predicate used to test whether a cell is eligible
-     * @return the {@link Point2D} coordinates of the nearest matching cell, or {@code null}
-     * if no cell in the grid satisfies the filter
+     * @param centre the target spatial coordinates (must lie within the map bounds)
+     * @param filter the predicate used to test whether a cell is a valid candidate
+     * @return the 1D row-major linear index of the nearest matching cell,
+     * or {@code -1} if no cell in the map satisfies the filter
+     * @throws IllegalArgumentException if {@code centre} lies outside the map bounds
      */
-    public Point2D findNearestCell(Point2D center, CellFilter1 filter) {
-        int width = topology.width();
-        int height = topology.height();
-        double cellSize = topology.cellSize();
-        Point2D nearest = null;
-
-        int[] indices = topology.snapToGridIndex(center);
-        int centerX = indices[1];
-        int centerY = indices[0];
-
-        int clampedX = clamp(centerX, 0, width - 1);
-        int clampedY = clamp(centerY, 0, height - 1);
-
-        int maxRadiusX = Math.max(clampedX, width - 1 - clampedX);
-        int maxRadiusY = Math.max(clampedY, height - 1 - clampedY);
-        int maxRadius = Math.max(maxRadiusX, maxRadiusY);
-
-        double minDistanceSq = Double.POSITIVE_INFINITY;
-
-        Point2D p = checkCell(clampedY, clampedX, width, filter);
-        if (p != null) {
-            minDistanceSq = center.distanceSq(p);
-            nearest = p;
-        }
-
-        for (int r = 1; r <= maxRadius; r++) {
-            double minPossibleDist = (r - 1) * cellSize;
-            if (minPossibleDist * minPossibleDist >= minDistanceSq) {
-                break;
-            }
-
-            int minX = Math.max(0, clampedX - r);
-            int maxX = Math.min(width - 1, clampedX + r);
-
-            int bottomY = clampedY - r;
-            if (bottomY >= 0) {
-                for (int x = minX; x <= maxX; x++) {
-                    p = checkCell(bottomY, x, width, filter);
-                    if (p != null) {
-                        minDistanceSq = center.distanceSq(p);
-                        nearest = p;
-                    }
-                }
-            }
-            int upperY = clampedY + r;
-            if (upperY < height) {
-                for (int x = minX; x <= maxX; x++) {
-                    p = checkCell(upperY, x, width, filter);
-                    if (p != null) {
-                        minDistanceSq = center.distanceSq(p);
-                        nearest = p;
-                    }
-                }
-            }
-            int leftX = clampedX - r;
-            int innerMinY = Math.max(0, clampedY - r + 1);
-            int innerMaxY = Math.min(height - 1, clampedY + r - 1);
-            if (leftX >= 0) {
-                for (int y = innerMinY; y <= innerMaxY; y++) {
-                    p = checkCell(y, leftX, width, filter);
-                    if (p != null) {
-                        minDistanceSq = center.distanceSq(p);
-                        nearest = p;
-                    }
-                }
-            }
-            int rightX = clampedX + r;
-            if (rightX < width) {
-                for (int y = innerMinY; y <= innerMaxY; y++) {
-                    p = checkCell(y, rightX, width, filter);
-                    if (p != null) {
-                        minDistanceSq = center.distanceSq(p);
-                        nearest = p;
-                    }
-                }
-            }
-        }
-        return nearest;
+    public int findNearestIndex(Point2D.Float centre, CellFilter<OccupancyMap> filter) {
+        return topology.findNearestIndex(centre, this, filter);
     }
 
     /**
-     * Finds the spatial coordinates of all grid cells that satisfy the given filter condition,
-     * ordered by increasing Euclidean distance from a specified reference point.
+     * Finds the spatial centre coordinates of all cells in this occupancy map that satisfy
+     * the given {@link CellFilter}, sorted in ascending order of Euclidean distance from
+     * the specified reference point.
      *
-     * @param cellFilter the predicate used to test whether a cell is eligible
-     * @param ref        the reference 2D point from which distances to cells are measured
-     * @return a {@link List} of {@link Point2D} coordinates for all matching cells, sorted from
-     * nearest to farthest relative to {@code ref}
+     * @param filter the predicate used to test each cell
+     * @param ref    the reference spatial coordinates used to compute distances
+     * @return a {@link List} of {@link Point2D.Float} representing the spatial centres of all
+     * matching cells, sorted from nearest to farthest from {@code ref}
      */
-    public List<Point2D> findSortedCell(CellFilter1 cellFilter, Point2D ref) {
-        record Candidate(Point2D p, double distanceSq) {
-        }
-        List<Candidate> candidates = new ArrayList<>();
-        int n = topology.numCells();
-        for (int i = 0; i < n; i++) {
-            Point2D p = topology.location(i);
-            if (cellFilter.test(p, lidarLogOdds[i], contactsLogOdds[i])) {
-                candidates.add(new Candidate(p, p.distanceSq(ref)));
-            }
-        }
-        candidates.sort(Comparator.comparingDouble(Candidate::distanceSq));
-        List<Point2D> result = new ArrayList<>(candidates.size());
-        for (Candidate candidate : candidates) {
-            result.add(candidate.p);
+    public List<Point2D.Float> findSortedCells(CellFilter<OccupancyMap> filter, Point2D.Float ref) {
+        int[] indices = topology.findSortedIndices(this, filter, ref);
+        List<Point2D.Float> result = new ArrayList<>(indices.length);
+        for (int index : indices) {
+            result.add(topology.location(index));
         }
         return result;
     }

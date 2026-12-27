@@ -30,7 +30,7 @@ package org.mmarini.wheelly.objectives;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import org.mmarini.wheelly.gyms.RewardFunction;
-import org.mmarini.wheelly.perception.OccupancyMap1;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
 import org.mmarini.yaml.Locator;
 
@@ -75,8 +75,8 @@ public interface Explore {
      */
     static RewardFunction explore(double reward) {
         return (s0, a, s1) -> {
-            OccupancyMap1 map0 = s0.worldModel().occupancyMap();
-            OccupancyMap1 map1 = s0.worldModel().occupancyMap();
+            OccupancyMap map0 = s0.worldModel().occupancyMap();
+            OccupancyMap map1 = s0.worldModel().occupancyMap();
             int knownCell0Number = map0.countCells(unknownCell());
             int knownCell1Number = map1.countCells(unknownCell());
             return knownCell1Number > knownCell0Number ? reward : 0;

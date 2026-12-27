@@ -170,31 +170,7 @@ public interface BaseShape {
                         .toArray(BaseShape[]::new));
     }
 
-    /**
-     * Creates a composite shape representing all cells of the given occupancy map.
-     * <p>
-     * For each cell in the grid topology, the method determines its display colour from the
-     * corresponding LiDAR and contact log-odds values and generates a filled square shape
-     * centred at the cell's world location.
-     *
-     * @param map the {@link OccupancyMap} containing the grid topology and log-odds data
-     * @return a {@link CompositeShape} comprising the rendered rectangles for every cell in the map
-     */
     static BaseShape createMapShape(OccupancyMap map) {
-        GridTopology topology = map.topology();
-        int n = topology.numCells();
-        double cellSize = topology.cellSize();
-        BaseShape[] shapes = new BaseShape[n];
-        for (int i = 0; i < n; i++) {
-            Point2D center = topology.location(i);
-            Color colour = occupancyCellColour(map.lidarLogOdds()[i], map.contactsLogOdds()[i]);
-            shapes[i] = createRectangle(colour, BaseShape.BORDER_STROKE, true, center,
-                    (float) cellSize, (float) cellSize);
-        }
-        return new CompositeShape(shapes);
-    }
-
-    static BaseShape createMapShape(OccupancyMap1 map) {
         SquareGridTopology topology = map.topology();
         int n = topology.numCells();
         float resolution = topology.resolution();

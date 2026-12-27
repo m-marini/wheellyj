@@ -121,7 +121,7 @@ class CollisionMapTest {
 
     @Test
     void testCreateByMap() {
-        OccupancyMap1 map = OccupancyMap1.create(TOPOLOGY);
+        OccupancyMap map = OccupancyMap.create(TOPOLOGY);
         map.lidarLogOdds()[map.topology().indexOf(-0.4f, -0.2f)] = 3.5f;
         map.lidarLogOdds()[map.topology().indexOf(0.4f, 0.4f)] = 3.5f;
         CollisionMap checker = CollisionMap.create(map);
@@ -180,7 +180,7 @@ class CollisionMapTest {
     })
     void testIsTrajectoryCollidingMap(float x0, float y0, float x1, float y1, float margin,
                                       boolean expected) {
-        OccupancyMap1 map = OccupancyMap1.create(TOPOLOGY);
+        OccupancyMap map = OccupancyMap.create(TOPOLOGY);
         map.lidarLogOdds()[map.topology().indexOf(-0.4f, -0.2f)] = 3.5f;
         map.lidarLogOdds()[map.topology().indexOf(0.4f, 0.4f)] = 3.5f;
         CollisionMap checker = CollisionMap.create(map);

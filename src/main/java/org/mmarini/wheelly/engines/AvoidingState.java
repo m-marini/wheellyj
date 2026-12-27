@@ -31,7 +31,7 @@ package org.mmarini.wheelly.engines;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.perception.CellFilter;
-import org.mmarini.wheelly.perception.OccupancyMap1;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.robots.RobotCommand;
 import org.mmarini.wheelly.utils.Angle;
@@ -128,10 +128,10 @@ public class AvoidingState extends TimeOutState {
      */
     private Point2D.Float computeRadarSafePoint(ProcessorContextApi ctx) {
         WorldModel worldModel = ctx.worldModel();
-        OccupancyMap1 map = worldModel.occupancyMap();
+        OccupancyMap map = worldModel.occupancyMap();
         Point2D.Float robotLocation = toPoint2DFloat(worldModel.robotStatus().location());
         double minDistance = safeDistance + worldModel.robotStatus().robotSpec().targetRange();
-        CellFilter<OccupancyMap1> filter = (map1, i) -> {
+        CellFilter<OccupancyMap> filter = (map1, i) -> {
             // check for distance between minDistance and maxDistance
             Point2D.Float p = map1.topology().location(i);
             double d = p.distance(robotLocation);

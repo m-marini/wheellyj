@@ -51,7 +51,7 @@ import static java.util.Objects.requireNonNull;
  * @param prevCameraEvent the most recent correlated camera event processed by the perception pipeline
  */
 public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
-                         OccupancyMap1 occupancyMap, CollisionMap collisionMap, OccupancyMap1 egocentricMap,
+                         OccupancyMap occupancyMap, CollisionMap collisionMap, OccupancyMap egocentricMap,
                          RadarMap radarMap,
                          Map<Integer, FiducialMarker> markers,
                          CorrelatedCameraEvent prevCameraEvent
@@ -94,7 +94,7 @@ public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
      * @param egocentricMap the new egocentric {@link OccupancyMap}
      * @return a {@link WorldModel} instance with the updated egocentric occupancy map, or {@code this} if unchanged
      */
-    public WorldModel egocentricMap(OccupancyMap1 egocentricMap) {
+    public WorldModel egocentricMap(OccupancyMap egocentricMap) {
         return Objects.equals(egocentricMap, this.egocentricMap)
                 ? this
                 : new WorldModel(worldSpec, robotStatus, occupancyMap, collisionMap, egocentricMap, radarMap, markers, prevCameraEvent);
@@ -127,7 +127,7 @@ public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
      * @return a {@link WorldModel} instance containing the given occupancy map (either {@code this}
      * or a newly created copy)
      */
-    public WorldModel occupancyMap(OccupancyMap1 occupancyMap) {
+    public WorldModel occupancyMap(OccupancyMap occupancyMap) {
         return Objects.equals(occupancyMap, this.occupancyMap)
                 ? this
                 : new WorldModel(worldSpec, robotStatus, occupancyMap, collisionMap, egocentricMap, radarMap, markers, prevCameraEvent);
