@@ -48,7 +48,7 @@ import java.util.stream.Stream;
 
 import static java.util.Objects.requireNonNull;
 import static org.mmarini.wheelly.behaviours.MoveActionId.*;
-import static org.mmarini.wheelly.perception.CellFilter.occupiedCell;
+import static org.mmarini.wheelly.perception.CellFilter1.occupiedCell;
 
 /**
  * Orchestrates complex high-level motion macro-actions for the robot platform.
@@ -143,7 +143,7 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
     private Point2D findObstacleLocation(WorldModel worldModel) {
         OccupancyMap map = worldModel.occupancyMap();
         Point2D robotLocation = worldModel.robotStatus().location();
-        CellFilter filter = (p, logOddLidar, logOddContacts) -> {
+        CellFilter1 filter = (p, logOddLidar, logOddContacts) -> {
             double d = robotLocation.distance(p);
             return occupiedCell().test(p, logOddLidar, logOddContacts)
                     && d >= config.minObstacleDistance();
@@ -393,7 +393,7 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
     private RRTPathFinder obstaclePathFinder(FSMContext context) {
         WorldModel worldModel = context.worldModel();
         OccupancyMap map = worldModel.occupancyMap();
-        List<Point2D> obstacles = map.findCells(CellFilter.occupiedCell());
+        List<Point2D> obstacles = map.findCells(CellFilter1.occupiedCell());
         if (obstacles.isEmpty()) {
             return null;
         }

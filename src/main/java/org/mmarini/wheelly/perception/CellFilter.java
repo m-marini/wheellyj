@@ -28,65 +28,22 @@
 
 package org.mmarini.wheelly.perception;
 
-import java.awt.geom.Point2D;
-
-/**
- * Represents a predicate (boolean-valued function) used to filter grid cells
- * based on their spatial coordinates and sensor log-odds values.
- */
-@FunctionalInterface
-public interface CellFilter {
-
-    CellFilter OCCUPIED_CELL_PREDICATE = (Point2D ignored, float logOddLidar, float logOddContacts) ->
-            logOddLidar > OccupancyMap.LOG_ODD_THRESHOLD || logOddContacts > OccupancyMap.LOG_ODD_THRESHOLD;
-    CellFilter UNKNOWN_CELL_PREDICATE = (Point2D ignored, float logOddLidar, float logOddContacts) ->
-            logOddLidar >= -OccupancyMap.LOG_ODD_THRESHOLD
-                    && logOddLidar <= -OccupancyMap.LOG_ODD_THRESHOLD
-                    && logOddContacts >= -OccupancyMap.LOG_ODD_THRESHOLD
-                    && logOddContacts <= OccupancyMap.LOG_ODD_THRESHOLD;
-
-    static CellFilter near(Point2D center, double distance) {
-        return (p, liddar, contacts) ->
-                p.distance(center) <= distance;
+public interface CellFilter<T> {
+    default CellFilter<T> and(CellFilter<T> other) {
+        return (ctx, index) ->
+                !apply(ctx, index) && other.apply(ctx, index);
     }
 
-    /**
-     * Returns a cell filter that tests whether a grid cell is considered
-     * occupied based on its LiDAR and contact log-odds values.
-     *
-     * @return a {@link CellFilter} matching occupied cells
-     */
-    static CellFilter occupiedCell() {
-        return OCCUPIED_CELL_PREDICATE;
+
+    boolean apply(T context, int index);
+
+    default CellFilter<T> not() {
+        return (ctx, index) ->
+                !apply(ctx, index);
     }
 
-    /**
-     * Returns a cell filter that tests whether a grid cell's occupancy state is
-     * unknown based on its LiDAR and contact log-odds values.
-     *
-     * @return a {@link CellFilter} matching unknown cells
-     */
-    static CellFilter unknownCell() {
-        return UNKNOWN_CELL_PREDICATE;
+    default CellFilter<T> or(CellFilter<T> other) {
+        return (ctx, index) ->
+                !apply(ctx, index) || other.apply(ctx, index);
     }
-
-    default CellFilter and(CellFilter other) {
-        return (p, l, c) ->
-                test(p, l, c) && other.test(p, l, c);
-    }
-
-    default CellFilter not() {
-        return (p, l, c) ->
-                !test(p, l, c);
-    }
-
-    /**
-     * Evaluates this predicate on the given cell properties.
-     *
-     * @param obj           the 2D spatial coordinates of the cell
-     * @param lidarLogOdd   the LiDAR log-odds value associated with the cell
-     * @param contactLogOdd the contact sensor log-odds value associated with the cell
-     * @return {@code true} if the cell matches the filter criteria; {@code false} otherwise
-     */
-    boolean test(Point2D obj, float lidarLogOdd, float contactLogOdd);
 }

@@ -101,7 +101,7 @@ class OccupancyMapTest {
         map.lidarLogOdds()[topology.indexOf(ox, oy)] = 3.5f;
         map.lidarLogOdds()[topology.indexOf(ox1, oy1)] = 3.5f;
 
-        CellFilter filter = (p, lidar, contacts) ->
+        CellFilter1 filter = (p, lidar, contacts) ->
                 lidar > OccupancyMap.LOG_ODD_THRESHOLD;
         Point2D target = map.findNearestCell(new Point2D.Float(x, y), filter);
 

@@ -92,7 +92,7 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
      * @return the {@link Point2D} spatial coordinates of the cell if it satisfies the filter;
      * {@code null} otherwise
      */
-    private Point2D checkCell(int y, int x, int width, CellFilter filter) {
+    private Point2D checkCell(int y, int x, int width, CellFilter1 filter) {
         int idx = y * width + x;
         Point2D p = topology.location(idx);
         return filter.test(p, lidarLogOdds[idx], contactsLogOdds[idx])
@@ -108,7 +108,7 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
      * @return the number of cells matching {@code filter}
      * @throws NullPointerException if {@code filter} is null
      */
-    public int countLidarCells(CellFilter filter) {
+    public int countLidarCells(CellFilter1 filter) {
         int counter = 0;
         for (int i = 0; i < lidarLogOdds.length; i++) {
             Point2D p = topology.location(i);
@@ -166,7 +166,7 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
      * @param cellFilter the predicate used to test whether a cell is eligible
      * @return a {@link List} of {@link Point2D} coordinates for all matching cells
      */
-    public List<Point2D> findCells(CellFilter cellFilter) {
+    public List<Point2D> findCells(CellFilter1 cellFilter) {
         List<Point2D> result = new ArrayList<>();
         int n = topology.numCells();
         for (int i = 0; i < n; i++) {
@@ -193,7 +193,7 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
      * @return the {@link Point2D} coordinates of the nearest matching cell, or {@code null}
      * if no cell in the grid satisfies the filter
      */
-    public Point2D findNearestCell(Point2D center, CellFilter filter) {
+    public Point2D findNearestCell(Point2D center, CellFilter1 filter) {
         int width = topology.width();
         int height = topology.height();
         double cellSize = topology.cellSize();
@@ -282,7 +282,7 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
      * @return a {@link List} of {@link Point2D} coordinates for all matching cells, sorted from
      * nearest to farthest relative to {@code ref}
      */
-    public List<Point2D> findSortedCell(CellFilter cellFilter, Point2D ref) {
+    public List<Point2D> findSortedCell(CellFilter1 cellFilter, Point2D ref) {
         record Candidate(Point2D p, double distanceSq) {
         }
         List<Candidate> candidates = new ArrayList<>();

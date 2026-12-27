@@ -34,7 +34,7 @@ import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
 import org.mmarini.yaml.Locator;
 
-import static org.mmarini.wheelly.perception.CellFilter.unknownCell;
+import static org.mmarini.wheelly.perception.CellFilter1.unknownCell;
 
 /**
  * The explore objective returns
