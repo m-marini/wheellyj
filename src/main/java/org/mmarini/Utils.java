@@ -47,13 +47,17 @@ import static java.util.Map.entry;
 
 public interface Utils {
 
+    static Point2D.Float add(Point2D.Float a, Point2D.Float b) {
+        return new Point2D.Float(a.x + b.x, a.y + b.y);
+    }
+
     /**
      * Returns the sum of 2 points vectors (a + b)
      *
      * @param a the first point
      * @param b the second point
      */
-    static Point2D add(Point2D a, Point2D b) {
+    static Point2D addDouble(Point2D a, Point2D b) {
         return new Point2D.Double(a.getX() + b.getX(), a.getY() + b.getY());
     }
 
@@ -124,7 +128,17 @@ public interface Utils {
      * @param a      the point vector
      * @param lambda the scalar
      */
-    static Point2D mul(Point2D a, double lambda) {
+    static Point2D.Float mul(Point2D.Float a, float lambda) {
+        return new Point2D.Float(a.x * lambda, a.y * lambda);
+    }
+
+    /**
+     * Returns the product of the point vector and the scalar
+     *
+     * @param a      the point vector
+     * @param lambda the scalar
+     */
+    static Point2D mulDouble(Point2D a, double lambda) {
         return new Point2D.Double(a.getX() * lambda, a.getY() * lambda);
     }
 
@@ -134,7 +148,7 @@ public interface Utils {
      * @param a the point vector
      * @param b the second point
      */
-    static double mul(Point2D a, Point2D b) {
+    static double mulDouble(Point2D a, Point2D b) {
         return a.getX() * b.getX() + b.getX() + a.getY() * b.getY();
     }
 
@@ -235,6 +249,11 @@ public interface Utils {
      */
     static <T> List<T> toList(Iterable<T> iterable) {
         return stream(iterable.iterator()).collect(Collectors.toList());
+    }
+
+    static Point2D.Float toPoint2DFloat(Point2D p) {
+        return (p instanceof Point2D.Float pf)
+                ? pf : new Point2D.Float((float) p.getX(), (float) p.getY());
     }
 
     /**

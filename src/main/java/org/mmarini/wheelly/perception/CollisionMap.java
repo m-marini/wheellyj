@@ -2,6 +2,7 @@ package org.mmarini.wheelly.perception;
 
 import java.awt.geom.Point2D;
 import java.util.Arrays;
+import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
@@ -27,7 +28,7 @@ public record CollisionMap(SquareGridTopology topology,
      * @param topology the spatial topology of the square grid
      * @param grid     a 1D row-major boolean array where {@code true} denotes an occupied cell
      * @return a 1D row-major float array containing the Euclidean distance in metres to the
-     *         nearest occupied cell for every grid cell
+     * nearest occupied cell for every grid cell
      */
     private static float[] computeEuclideanDistanceTransform(SquareGridTopology topology, boolean[] grid) {
         int n = topology.numCells();
@@ -164,6 +165,22 @@ public record CollisionMap(SquareGridTopology topology,
     }
 
     /**
+     * Finds the spatial centre coordinates of all cells in this collision map that are
+     * clear given the specified safety margin (i.e. cells whose distance to the nearest
+     * obstacle is strictly greater than {@code margin}).
+     *
+     * @param margin the minimum required clearance distance from obstacles in metres
+     * @return an unmodifiable {@link List} of {@link Point2D.Float} representing the spatial
+     * centres of all clear cells, ordered by ascending linear index
+     */
+    public List<Point2D.Float> findClearCells(float margin) {
+        return topology.findIndices(this, (map, i) ->
+                        !map.isCellBlocked(i, margin))
+                .mapToObj(topology::location)
+                .toList();
+    }
+
+    /**
      * Checks whether a specific grid cell is considered blocked given a safety margin.
      * <p>
      * Coordinates falling outside the grid boundaries are treated as collisions.
@@ -173,12 +190,27 @@ public record CollisionMap(SquareGridTopology topology,
      * @param col    the zero-based column index of the cell
      * @param margin the minimum required clearance distance from obstacles in metres
      * @return {@code true} if the cell is out of bounds or within {@code margin} of an obstacle;
-     *         {@code false} otherwise
+     * {@code false} otherwise
      */
     private boolean isCellBlocked(int row, int col, float margin) {
-        int i = topology.encodeIndex(row, col);
+        return isCellBlocked(topology.encodeIndex(row, col), margin);
+    }
+
+    /**
+     * Checks whether a specific grid cell is considered blocked given a safety margin.
+     * <p>
+     * Negative indices (representing coordinates outside the grid boundaries) are treated
+     * as collisions.
+     * </p>
+     *
+     * @param i      the 1D row-major linear index of the cell
+     * @param margin the minimum required clearance distance from obstacles in metres
+     * @return {@code true} if the index is out of bounds or within {@code margin} of an obstacle;
+     * {@code false} otherwise
+     */
+    private boolean isCellBlocked(int i, float margin) {
         // Treat out-of-bounds as a collision
-        return i < 0 || distanceMap[i] <= margin;
+        return i < 0 || i >= distanceMap.length || distanceMap[i] <= margin;
     }
 
     /**
@@ -196,7 +228,7 @@ public record CollisionMap(SquareGridTopology topology,
      * @param y1     the ending spatial y-coordinate in metres
      * @param margin the minimum required clearance distance from obstacles in metres
      * @return {@code true} if any cell along the trajectory is blocked or out of bounds;
-     *         {@code false} if the entire path is clear
+     * {@code false} if the entire path is clear
      */
     public boolean isTrajectoryColliding(float x0, float y0, float x1, float y1, float margin) {
         // Convert world coordinates to continuous grid coordinates
@@ -249,6 +281,7 @@ public record CollisionMap(SquareGridTopology topology,
         }
         return false;
     }
+
     /**
      * Tests whether a straight-line trajectory between two spatial points collides with any
      * obstacle or violates the specified safety margin.
@@ -257,7 +290,7 @@ public record CollisionMap(SquareGridTopology topology,
      * @param to     the ending spatial point in metres
      * @param margin the minimum required clearance distance from obstacles in metres
      * @return {@code true} if any cell along the trajectory is blocked or out of bounds;
-     *         {@code false} if the entire path is clear
+     * {@code false} if the entire path is clear
      */
     public boolean isTrajectoryColliding(Point2D.Float from, Point2D.Float to, float margin) {
         return isTrajectoryColliding(from.x, from.y, to.x, to.y, margin);

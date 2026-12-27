@@ -62,8 +62,9 @@ import static org.mmarini.wheelly.utils.Utils.MM;
 class InferenceFileTest {
 
     public static final Path FILE = Path.of("tmp/dump.bin");
-    public static final double GRID_SIZE = 0.3;
+    public static final float GRID_SIZE = 0.3f;
     public static final GridTopology TOPOLOGY = GridTopology.create(new Point2D.Double(), 51, 51, GRID_SIZE);
+    public static final SquareGridTopology SQUARE_TOPOLOGY = SquareGridTopology.fromCentre(0,0, 51,  GRID_SIZE);
     public static final RadarMap RADAR = RadarMap.empty(TOPOLOGY);
     public static final WheellyMotionMessage MOTION_MESSAGE = new WheellyMotionMessage(2, 4, 5,
             6, 7, 8, 9, MotionStatusId.HALT, 0, 10, 11, 12, 13, 0, 0);
@@ -82,7 +83,7 @@ class InferenceFileTest {
     public static final MacroAction AGENT_ACTION = new MacroAction(MoveActionId.MICRO_FORWARD_ACTION, HeadActionId.SCAN_ACTION);
     public static final int NUM_RANDOM_TEST_CASES = 30;
     public static final long SEED = 1234L;
-    public static final OccupancyMap MAP = OccupancyMap.create(TOPOLOGY);
+    public static final OccupancyMap1 MAP = OccupancyMap1.create(SQUARE_TOPOLOGY);
     private static final Map<Integer, FiducialMarker> MARKERS = Map.of(
             UNKNOWN_MARKER, new FiducialMarker(UNKNOWN_MARKER, new Point2D.Double(1, 2), 1, 2, 3));
     public static final WorldModel MODEL = new WorldModel(WORLD_MODEL_SPEC, ROBOT_STATUS, MAP, null, null, RADAR, MARKERS, null);

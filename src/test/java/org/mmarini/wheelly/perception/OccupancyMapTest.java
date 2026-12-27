@@ -40,7 +40,7 @@ import static org.mmarini.Matchers.pointCloseTo;
 import static org.mmarini.wheelly.utils.Utils.MM;
 
 class OccupancyMapTest {
-    private static final SquareGridTopology TOPOLOGY = SquareGridTopology.fromCenter(0, 0, 3, 0.2f);
+    private static final SquareGridTopology TOPOLOGY = SquareGridTopology.fromCentre(0, 0, 3, 0.2f);
 
     @Test
     void testCreate() {
@@ -56,7 +56,7 @@ class OccupancyMapTest {
 
     @Test
     void testCreateOccupiedGrid() {
-        SquareGridTopology topology = SquareGridTopology.fromCenter(0, 0, 5, 0.2f);
+        SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 5, 0.2f);
         OccupancyMap1 map = OccupancyMap1.create(topology);
         map.lidarLogOdds()[2] = 3.5f;
         map.lidarLogOdds()[11] = 3.5f;
@@ -101,7 +101,7 @@ class OccupancyMapTest {
         float oy = -0.2f;
         float ox1 = 0.4f;
         float oy1 = 0.4f;
-        SquareGridTopology topology = SquareGridTopology.fromCenter(0, 0, 5, 0.2f);
+        SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 5, 0.2f);
         OccupancyMap1 map = OccupancyMap1.create(topology);
         map.lidarLogOdds()[topology.indexOf(ox, oy)] = 3.5f;
         map.lidarLogOdds()[topology.indexOf(ox1, oy1)] = 3.5f;

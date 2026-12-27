@@ -28,6 +28,10 @@
 
 package org.mmarini.wheelly.perception;
 
+import java.awt.geom.Point2D;
+
+import static org.mmarini.wheelly.perception.OccupancyMap1.LOG_ODD_THRESHOLD;
+
 /**
  * Represents a predicate (boolean-valued function) used to evaluate cells within a grid context.
  * <p>
@@ -37,6 +41,47 @@ package org.mmarini.wheelly.perception;
  * @param <T> the type of the grid context or map data structure being queried
  */
 public interface CellFilter<T> {
+    CellFilter<OccupancyMap1> OCCUPIED_CELL_FILTER = (p, i) -> {
+        float lidar = p.lidarLogOdds()[i];
+        float contacts = p.contactsLogOdds()[i];
+        return lidar > LOG_ODD_THRESHOLD || contacts > LOG_ODD_THRESHOLD;
+    };
+
+    CellFilter<OccupancyMap1> UNKNOWN_CELL_FILTER = (p, i) -> {
+        float lidar = p.lidarLogOdds()[i];
+        float contacts = p.contactsLogOdds()[i];
+        return lidar >= -LOG_ODD_THRESHOLD
+                && lidar <= LOG_ODD_THRESHOLD
+                && contacts >= -LOG_ODD_THRESHOLD
+                && contacts <= LOG_ODD_THRESHOLD;
+    };
+
+    static CellFilter<? extends WithTopology> near(Point2D.Float centre, float distance) {
+        return (map, i) -> {
+            Point2D.Float p = map.topology().location(i);
+            return p.distance(centre) < distance;
+        };
+    }
+
+    /**
+     * Returns a cell filter that tests whether a grid cell's occupancy state is
+     * unknown based on its LiDAR and contact log-odds values.
+     *
+     * @return a {@link CellFilter1} matching unknown cells
+     */
+    static CellFilter<OccupancyMap1> occupiedCell() {
+        return OCCUPIED_CELL_FILTER;
+    }
+
+    /**
+     * Returns a cell filter that tests whether a grid cell's occupancy state is
+     * unknown based on its LiDAR and contact log-odds values.
+     *
+     * @return a {@link CellFilter1} matching unknown cells
+     */
+    static CellFilter<OccupancyMap1> unknownCell() {
+        return UNKNOWN_CELL_FILTER;
+    }
 
     /**
      * Returns a composed {@code CellFilter} that represents a short-circuiting logical AND of

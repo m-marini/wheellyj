@@ -30,11 +30,11 @@ package org.mmarini.wheelly.objectives;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import org.mmarini.wheelly.gyms.RewardFunction;
-import org.mmarini.wheelly.perception.OccupancyMap;
+import org.mmarini.wheelly.perception.OccupancyMap1;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
 import org.mmarini.yaml.Locator;
 
-import static org.mmarini.wheelly.perception.CellFilter1.unknownCell;
+import static org.mmarini.wheelly.perception.CellFilter.unknownCell;
 
 /**
  * The explore objective returns
@@ -49,7 +49,7 @@ public interface Explore {
     String SCHEMA_NAME = "https://mmarini.org/wheelly/objective-explore-schema-0.2";
 
     /**
-     * Returns the function that fuzzy rewards explore behavior from configuration
+     * Returns the function that fuzzy rewards explore behaviour from configuration
      *
      * @param root    the root json document
      * @param locator the locator
@@ -75,10 +75,10 @@ public interface Explore {
      */
     static RewardFunction explore(double reward) {
         return (s0, a, s1) -> {
-            OccupancyMap map0 = s0.worldModel().occupancyMap();
-            OccupancyMap map1 = s0.worldModel().occupancyMap();
-            int knownCell0Number = map0.countLidarCells(unknownCell());
-            int knownCell1Number = map1.countLidarCells(unknownCell());
+            OccupancyMap1 map0 = s0.worldModel().occupancyMap();
+            OccupancyMap1 map1 = s0.worldModel().occupancyMap();
+            int knownCell0Number = map0.countCells(unknownCell());
+            int knownCell1Number = map1.countCells(unknownCell());
             return knownCell1Number > knownCell0Number ? reward : 0;
         };
     }

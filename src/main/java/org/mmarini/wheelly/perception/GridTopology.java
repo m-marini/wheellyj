@@ -37,6 +37,7 @@ import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
 
+import static java.lang.Math.max;
 import static java.lang.Math.round;
 import static java.util.Objects.requireNonNull;
 
@@ -148,7 +149,7 @@ public record GridTopology(Point2D center, int width, int height, double cellSiz
     public void bresenham(Point2D from, Point2D to, IntConsumer consumer) {
         int[] fromIdx = snapToGridIndex(from);
         int[] toIdx = snapToGridIndex(to);
-         bresenham(fromIdx[0], fromIdx[1], toIdx[0], toIdx[1],consumer);
+        bresenham(fromIdx[0], fromIdx[1], toIdx[0], toIdx[1], consumer);
     }
 
     /**
@@ -367,5 +368,9 @@ public record GridTopology(Point2D center, int width, int height, double cellSiz
      */
     public int[] snapToGridIndex(Point2D location) {
         return snapToGridIndex(location.getX(), location.getY());
+    }
+
+    public SquareGridTopology toSquareGridTopology() {
+        return  SquareGridTopology.fromCentre((float) center.getX(), (float) center.getY(), max(width, height), (float) cellSize);
     }
 }

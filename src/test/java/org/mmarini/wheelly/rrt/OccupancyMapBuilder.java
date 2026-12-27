@@ -29,9 +29,9 @@
 package org.mmarini.wheelly.rrt;
 
 import org.mmarini.Tuple2;
-import org.mmarini.wheelly.perception.GridTopology;
-import org.mmarini.wheelly.perception.OccupancyMap;
+import org.mmarini.wheelly.perception.OccupancyMap1;
 import org.mmarini.wheelly.perception.OccupancyMapper;
+import org.mmarini.wheelly.perception.SquareGridTopology;
 
 import java.awt.*;
 import java.awt.geom.Point2D;
@@ -39,12 +39,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static org.mmarini.Utils.mul;
-
 public class OccupancyMapBuilder {
 
-    public static final double GRID_SIZE = 0.2;
-    public static final GridTopology TOPOLOGY = GridTopology.create(new Point2D.Double(), 51, 51, GRID_SIZE);
+    public static final float GRID_SIZE = 0.2f;
+    public static final SquareGridTopology TOPOLOGY = SquareGridTopology.fromCentre(0, 0, 51, GRID_SIZE);
     public static final String UNKNOWN_ID = ".";
     public static final String EMPTY_ID = "+";
     public static final String OBSTACLE_ID = "o";
@@ -56,17 +54,19 @@ public class OccupancyMapBuilder {
      * @param gridSize the grid size (m)
      * @param mapText  the map text
      */
-    public static Stream<Tuple2<Point2D, String>> parseMap(double gridSize, String mapText) {
+    public static Stream<Tuple2<Point2D.Float, String>> parseMap(float gridSize, String mapText) {
         List<Tuple2<Point, String>> result = parseMap(mapText);
         int maxX = result.stream().mapToInt(t -> t.v1().x).max().orElse(0);
         int maxY = result.stream().mapToInt(t -> t.v1().y).max().orElse(0);
-        Point2D p0 = new Point2D.Double(
+        Point2D.Float p0 = new Point2D.Float(
                 -gridSize * maxX / 2,
                 -gridSize * maxY / 2);
         return result.stream()
                 .map(Tuple2.map1(p ->
-                        org.mmarini.Utils.add(p0,
-                                mul(p, gridSize))));
+                        new Point2D.Float(
+                                p0.x + p.x * gridSize,
+                                p0.y + p.y * gridSize
+                        )));
     }
 
     /**
@@ -93,24 +93,24 @@ public class OccupancyMapBuilder {
      * @param topology the grid topology
      * @param mapText  the map text
      */
-    public static Stream<Tuple2<Integer, String>> parseMapByIndices(GridTopology topology, String mapText) {
-        return parseMap(topology.cellSize(), mapText)
+    public static Stream<Tuple2<Integer, String>> parseMapByIndices(SquareGridTopology topology, String mapText) {
+        return parseMap(topology.resolution(), mapText)
                 .map(t ->
                         t.v1(topology.indexOf(t.v1())))
                 .filter(t -> t.v1() >= 0);
     }
 
-    private final OccupancyMap map;
+    private final OccupancyMap1 map;
 
     public OccupancyMapBuilder() {
         this(TOPOLOGY);
     }
 
-    public OccupancyMapBuilder(GridTopology topology) {
-        map = OccupancyMap.create(topology);
+    public OccupancyMapBuilder(SquareGridTopology topology) {
+        map = OccupancyMap1.create(topology);
     }
 
-    public OccupancyMap build() {
+    public OccupancyMap1 build() {
         return map;
     }
 
@@ -122,7 +122,7 @@ public class OccupancyMapBuilder {
         float[] lidars = map.lidarLogOdds();
         float[] contacts = map.contactsLogOdds();
         for (int i = 0; i < lidars.length; i++) {
-            Point2D p = map.topology().location(i);
+            Point2D.Float p = map.topology().location(i);
             contacts[i] = mapper.apply(p, lidars[i], contacts[i]);
         }
         return this;
@@ -132,7 +132,7 @@ public class OccupancyMapBuilder {
         float[] lidars = map.lidarLogOdds();
         float[] contacts = map.contactsLogOdds();
         for (int i = 0; i < lidars.length; i++) {
-            Point2D p = map.topology().location(i);
+            Point2D.Float p = map.topology().location(i);
             lidars[i] = mapper.apply(p, lidars[i], contacts[i]);
         }
         return this;
@@ -141,7 +141,7 @@ public class OccupancyMapBuilder {
     public OccupancyMapBuilder parseMap(String unknown, String empty, String obstacle, String contact,
                                         String mapText) {
         // Creates the cell mapper by cell index
-        GridTopology topology1 = map.topology();
+        SquareGridTopology topology1 = map.topology();
         float[] lidars = map.lidarLogOdds();
         float[] contacts = map.contactsLogOdds();
         parseMapByIndices(topology1, mapText)
@@ -171,6 +171,6 @@ public class OccupancyMapBuilder {
 
     @FunctionalInterface
     public interface CellMapper {
-        float apply(Point2D p, float lidarLogOdd, float contactsLogOdd);
+        float apply(Point2D.Float p, float lidarLogOdd, float contactsLogOdd);
     }
 }

@@ -30,6 +30,7 @@ package org.mmarini.wheelly.behaviours.fsm;
 
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
+import org.mmarini.Utils;
 import org.mmarini.wheelly.behaviours.MoveActionId;
 import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.perception.*;
@@ -47,8 +48,10 @@ import java.util.Random;
 import java.util.stream.Stream;
 
 import static java.util.Objects.requireNonNull;
+import static org.mmarini.Utils.toPoint2DFloat;
 import static org.mmarini.wheelly.behaviours.MoveActionId.*;
-import static org.mmarini.wheelly.perception.CellFilter1.occupiedCell;
+import static org.mmarini.wheelly.perception.CellFilter.near;
+import static org.mmarini.wheelly.perception.CellFilter.occupiedCell;
 
 /**
  * Orchestrates complex high-level motion macro-actions for the robot platform.
@@ -141,13 +144,11 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
      * @return the {@link Point2D} co-ordinates of the nearest obstacle cell, or {@code null} if none found
      */
     private Point2D findObstacleLocation(WorldModel worldModel) {
-        OccupancyMap map = worldModel.occupancyMap();
-        Point2D robotLocation = worldModel.robotStatus().location();
-        CellFilter1 filter = (p, logOddLidar, logOddContacts) -> {
-            double d = robotLocation.distance(p);
-            return occupiedCell().test(p, logOddLidar, logOddContacts)
-                    && d >= config.minObstacleDistance();
-        };
+        OccupancyMap1 map = worldModel.occupancyMap();
+        Point2D.Float robotLocation = toPoint2DFloat(worldModel.robotStatus().location());
+        CellFilter<? extends WithTopology> nn = near(robotLocation, config.minObstacleDistance()).not();
+        // TODO
+        CellFilter<OccupancyMap1> filter = occupiedCell().and((CellFilter<OccupancyMap1>) nn);
         return map.findNearestCell(robotLocation, filter);
     }
 
@@ -308,7 +309,7 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
     private void initTrack(FSMContext context,
                            RRTPathFinder pathFinder,
                            MoveActionId action) {
-        Single<List<Point2D>> pathSupplier = pathFinder != null
+        Single<List<Point2D.Float>> pathSupplier = pathFinder != null
                 ? Single.fromSupplier(() -> searchPath(pathFinder))
                 .subscribeOn(Schedulers.computation())
                 : Single.just(List.of());
@@ -367,13 +368,15 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
         if (markers.isEmpty()) {
             return null;
         }
-        Stream<Point2D> markerStream = markers.values().stream()
-                .map(FiducialMarker::location);
+        Stream<Point2D.Float> markerStream = markers.values().stream()
+                .map(FiducialMarker::location)
+                .map(Utils::toPoint2DFloat);
+        Point2D.Float location = toPoint2DFloat(worldModel.robotStatus().location());
         RRTPathFinder.Config rrtConfig = new RRTPathFinder.Config(config.growthDistance(), config.nearestTargetProb(),
-                config.freeProb(), worldModel.robotStatus().location());
-        GridCollisionChecker checker = worldModel.collisionChecker();
+                config.freeProb(), location);
+        CollisionMap collisionMap = worldModel.collisionMap();
         return RRTPathFinder.createMarkerTargets(rrtConfig, worldModel.radarMap(),
-                checker, config.markerStopDistance(), config.safeDistance(), random, markerStream);
+                collisionMap, config.markerStopDistance(), config.safeDistance(), random, markerStream);
     }
 
     /**
@@ -392,16 +395,17 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
      */
     private RRTPathFinder obstaclePathFinder(FSMContext context) {
         WorldModel worldModel = context.worldModel();
-        OccupancyMap map = worldModel.occupancyMap();
-        List<Point2D> obstacles = map.findCells(CellFilter1.occupiedCell());
+        OccupancyMap1 map = worldModel.occupancyMap();
+        List<Point2D.Float> obstacles = map.findCells(occupiedCell());
         if (obstacles.isEmpty()) {
             return null;
         }
+        Point2D.Float robotLocation = toPoint2DFloat(worldModel.robotStatus().location());
         RRTPathFinder.Config rrtConfig = new RRTPathFinder.Config(config.growthDistance(), config.nearestTargetProb(),
-                config.freeProb(), worldModel.robotStatus().location());
-        GridCollisionChecker checker = worldModel.collisionChecker();
+                config.freeProb(), robotLocation);
+        CollisionMap collisionMap = worldModel.collisionMap();
         return RRTPathFinder.createMarkerTargets(rrtConfig, worldModel.radarMap(),
-                checker, config.markerStopDistance(), config.safeDistance(), random, obstacles.stream());
+                collisionMap, config.markerStopDistance(), config.safeDistance(), random, obstacles.stream());
     }
 
     /**
@@ -435,7 +439,7 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
      * @return the ordered {@link List} of spatial {@link Point2D} waypoint co-ordinates,
      * excluding the initial position, or an empty list if navigation fails
      */
-    protected List<Point2D> searchPath(RRTPathFinder pathFinder) {
+    protected List<Point2D.Float> searchPath(RRTPathFinder pathFinder) {
         if (pathFinder == null) {
             logger.atDebug().log("No path finder");
             return List.of();
@@ -453,7 +457,7 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
             logger.atDebug().log("No path found");
             return List.of();
         }
-        List<Point2D> path = pathFinder.path().stream()
+        List<Point2D.Float> path = pathFinder.path().stream()
                 .skip(1) // skip the start point
                 .toList();
         logger.atDebug().log("Path found");
@@ -498,13 +502,13 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
      */
     private RRTPathFinder unknownAreaPathFinder(FSMContext context) {
         WorldModel worldModel = context.worldModel();
-        Point2D location = worldModel.robotStatus().location();
+        Point2D.Float location = toPoint2DFloat(worldModel.robotStatus().location());
         RRTPathFinder.Config rrtConfig = new RRTPathFinder.Config(config.growthDistance(),
                 config.nearestTargetProb(),
                 config.freeProb(), location);
-        GridCollisionChecker checker = worldModel.collisionChecker();
-        OccupancyMap map = worldModel.occupancyMap();
+        CollisionMap collisionMap = worldModel.collisionMap();
+        OccupancyMap1 map = worldModel.occupancyMap();
         return RRTPathFinder.createUnknownTargets(rrtConfig, map,
-                checker, config.markerStopDistance(), random);
+                collisionMap, config.markerStopDistance(), random);
     }
 }

@@ -30,7 +30,7 @@ package org.mmarini.wheelly.engines;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import org.mmarini.wheelly.control.RobotStatus;
-import org.mmarini.wheelly.perception.GridCollisionChecker;
+import org.mmarini.wheelly.perception.CollisionMap;
 import org.mmarini.wheelly.perception.RadarMap;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.rrt.RRTPathFinder;
@@ -42,6 +42,8 @@ import org.slf4j.LoggerFactory;
 import java.awt.geom.Point2D;
 import java.util.Random;
 import java.util.function.Function;
+
+import static org.mmarini.Utils.toPoint2DFloat;
 
 /**
  * Generates the behaviour to select the path to the least empty sector
@@ -59,8 +61,8 @@ import java.util.function.Function;
  */
 public class SearchRefreshState extends AbstractSearchAndMoveState {
     public static final double CM = 10e-3;
-    public static final double NEAREST_TARGET_PROB = 0.05;
-    public static final double FREE_PROB = 0.9;
+    public static final float NEAREST_TARGET_PROB = 0.05f;
+    public static final float FREE_PROB = 0.9f;
     private static final Logger logger = LoggerFactory.getLogger(SearchRefreshState.class);
     private static final String SCHEMA_NAME = "https://mmarini.org/wheelly/state-search-refresh-schema-0.1";
 
@@ -73,7 +75,7 @@ public class SearchRefreshState extends AbstractSearchAndMoveState {
      */
     public static SearchRefreshState create(JsonNode root, Locator locator, String id) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
-        double growthDistance = locator.path(GROWTH_DISTANCE_ID).getNode(root).asDouble(DEFAULT_GROWTH_DISTANCE);
+        float growthDistance = (float) locator.path(GROWTH_DISTANCE_ID).getNode(root).asDouble(DEFAULT_GROWTH_DISTANCE);
         long seed = locator.path(SEED_ID).getNode(root).asLong();
         Random random = seed == 0
                 ? new Random()
@@ -88,12 +90,13 @@ public class SearchRefreshState extends AbstractSearchAndMoveState {
         float safetyDistance = (float) locator.path(SAFETY_DISTANCE_ID).getNode(root).asDouble(DEFAULT_SAFETY_DISTANCE);
         Function<ProcessorContextApi, RRTPathFinder> pathFinderSupplier = context -> {
             WorldModel worldModel = context.worldModel();
-            GridCollisionChecker checker = context.worldModel().collisionChecker();
+            CollisionMap checker = context.worldModel().collisionMap();
             RadarMap map = worldModel.radarMap();
             RobotStatus status = worldModel.robotStatus();
-            Point2D robotLocation = status.location();
+            Point2D.Float robotLocation = toPoint2DFloat(status.location());
             double maxDistance = status.robotSpec().maxRadarDistance();
-            RRTPathFinder.Config config = new RRTPathFinder.Config(growthDistance, NEAREST_TARGET_PROB, FREE_PROB, robotLocation);
+            RRTPathFinder.Config config = new RRTPathFinder.Config(growthDistance, NEAREST_TARGET_PROB, FREE_PROB,
+                    robotLocation);
             return RRTPathFinder.createLeastEmptyTargets(config, map, checker, safetyDistance + (float) CM, maxDistance, random);
         };
         return new SearchRefreshState(id, onInit, onEntry, onExit, timeout, maxIterations, minGoals, maxSearchTime, pathFinderSupplier);

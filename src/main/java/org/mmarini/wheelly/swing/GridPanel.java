@@ -30,6 +30,8 @@ package org.mmarini.wheelly.swing;
 
 import org.mmarini.wheelly.perception.GridTopology;
 import org.mmarini.wheelly.perception.OccupancyMap;
+import org.mmarini.wheelly.perception.OccupancyMap1;
+import org.mmarini.wheelly.perception.SquareGridTopology;
 
 import javax.swing.*;
 import java.awt.*;
@@ -57,6 +59,17 @@ public class GridPanel extends JComponent {
      * @param map the grid map
      */
     private static BaseShape createMap(OccupancyMap map) {
+        return map != null
+                ? createMapShape(map)
+                : null;
+    }
+
+    /**
+     * Return cell points with the colour
+     *
+     * @param map the grid map
+     */
+    private static BaseShape createMap(OccupancyMap1 map) {
         return map != null
                 ? createMapShape(map)
                 : null;
@@ -141,6 +154,15 @@ public class GridPanel extends JComponent {
         repaint();
     }
 
+    public void occupancyMap(OccupancyMap1 map) {
+        setMap(createMap(map));
+        SquareGridTopology topology = map.topology();
+        setGridShape(topology, GRID_SIZE);
+        int size = (int) (getScale() * topology.dimension() / topology.resolution() / DEFAULT_WORLD_SIZE);
+        setPreferredSize(new Dimension(size, size));
+        repaint();
+    }
+
     @Override
     protected void paintComponent(Graphics g) {
         Dimension size = getSize();
@@ -179,6 +201,15 @@ public class GridPanel extends JComponent {
      * @param topology the topology
      */
     public void setGridShape(GridTopology topology, float gridSize) {
+        setGridShape(BaseShape.createGridShape(topology, gridSize));
+    }
+
+    /**
+     * Set the grid shape
+     *
+     * @param topology the topology
+     */
+    public void setGridShape(SquareGridTopology topology, float gridSize) {
         setGridShape(BaseShape.createGridShape(topology, gridSize));
     }
 

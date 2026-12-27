@@ -53,7 +53,7 @@ class CollisionMapTest {
     static final float D24 = (float) (0.2 * sqrt(4 + 16));
     static final float D33 = (float) (0.2 * sqrt(9 + 9));
     static final float D34 = (float) (0.2 * sqrt(9 + 16));
-    private static final SquareGridTopology TOPOLOGY = SquareGridTopology.fromCenter(0, 0, 5, 0.2f);
+    private static final SquareGridTopology TOPOLOGY = SquareGridTopology.fromCentre(0, 0, 5, 0.2f);
 
     @Test
     void testCreate() {

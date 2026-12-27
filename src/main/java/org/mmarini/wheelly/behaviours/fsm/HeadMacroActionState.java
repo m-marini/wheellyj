@@ -30,7 +30,7 @@ package org.mmarini.wheelly.behaviours.fsm;
 
 import org.mmarini.wheelly.behaviours.HeadActionId;
 import org.mmarini.wheelly.perception.FiducialMarker;
-import org.mmarini.wheelly.perception.OccupancyMap;
+import org.mmarini.wheelly.perception.OccupancyMap1;
 import org.mmarini.wheelly.robots.HeadStatus;
 import org.mmarini.wheelly.utils.Angle;
 import org.slf4j.Logger;
@@ -40,9 +40,10 @@ import java.awt.geom.Point2D;
 import java.util.Comparator;
 
 import static java.util.Objects.requireNonNull;
+import static org.mmarini.Utils.toPoint2DFloat;
 import static org.mmarini.wheelly.behaviours.HeadActionId.*;
-import static org.mmarini.wheelly.perception.CellFilter1.occupiedCell;
-import static org.mmarini.wheelly.perception.CellFilter1.unknownCell;
+import static org.mmarini.wheelly.perception.CellFilter.occupiedCell;
+import static org.mmarini.wheelly.perception.CellFilter.unknownCell;
 
 /**
  * Manages the execution of complex macro-actions for the robot's sensor head.
@@ -62,8 +63,8 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
      * @return the {@link Point2D} co-ordinates of the nearest unknown cell, or {@code null} if none found
      */
     private static Point2D findExploration(FSMContext context) {
-        OccupancyMap map = context.worldModel().occupancyMap();
-        Point2D robotLocation = context.worldModel().robotStatus().location();
+        OccupancyMap1 map = context.worldModel().occupancyMap();
+        Point2D.Float robotLocation = toPoint2DFloat(context.worldModel().robotStatus().location());
         return map.findNearestCell(robotLocation, unknownCell());
 /*
         WorldModel worldModel = context.worldModel();
@@ -101,9 +102,9 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
      * @param context the environmental context
      * @return the {@link Point2D} co-ordinates of the nearest obstacle cell, or {@code null} if none found
      */
-    private static Point2D findObstacle(FSMContext context) {
-        OccupancyMap map = context.worldModel().occupancyMap();
-        Point2D robotLocation = context.worldModel().robotStatus().location();
+    private static Point2D.Float findObstacle(FSMContext context) {
+        OccupancyMap1 map = context.worldModel().occupancyMap();
+        Point2D.Float robotLocation = toPoint2DFloat(context.worldModel().robotStatus().location());
         return map.findNearestCell(robotLocation, occupiedCell());
     }
 
@@ -170,7 +171,7 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
             if (currentState == null) {
                 expired = false;
                 initTime = context.worldModel().robotStatus().robotTime();
-                // initialise look at stright if never initialised
+                // initialise look at straight if never initialised
                 super.init(context);
                 initLookAtStraightState(context);
                 expired = false;

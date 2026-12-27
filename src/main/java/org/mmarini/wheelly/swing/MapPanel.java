@@ -30,10 +30,7 @@ package org.mmarini.wheelly.swing;
 
 import org.mmarini.Tuple2;
 import org.mmarini.wheelly.control.RobotStatus;
-import org.mmarini.wheelly.perception.FiducialMarker;
-import org.mmarini.wheelly.perception.GridTopology;
-import org.mmarini.wheelly.perception.OccupancyMap;
-import org.mmarini.wheelly.perception.RadarMap;
+import org.mmarini.wheelly.perception.*;
 import org.mmarini.wheelly.robots.Obstacle;
 import org.mmarini.wheelly.robots.ObstacleMap;
 import org.mmarini.wheelly.utils.Angle;
@@ -80,7 +77,7 @@ public class MapPanel extends LayeredCanvas {
      * @param colour the edge colour
      * @param edges  the edges
      */
-    public void edges(Color colour, Collection<Tuple2<Point2D, Point2D>> edges) {
+    public void edges(Color colour, Collection<? extends Tuple2<? extends Point2D, ? extends Point2D>> edges) {
         BaseShape shape = edges != null
                 ? CompositeShape.create(edges.stream()
                 .map(t -> createPolygon(colour, BORDER_STROKE, false, null,
@@ -157,10 +154,10 @@ public class MapPanel extends LayeredCanvas {
      *
      * @param map the {@link OccupancyMap} to render
      */
-    public void occupancyMap(OccupancyMap map) {
-        GridTopology topology = map.topology();
-        double cellSize = topology.cellSize();
-        int worldSize = max(topology.width(), topology.height());
+    public void occupancyMap(OccupancyMap1 map) {
+        SquareGridTopology topology = map.topology();
+        double cellSize = topology.resolution();
+        int worldSize = topology.dimension();
         int size = round(scale() * worldSize * cellSize + MAP_INSETS);
         setLayer(Layers.GRID.ordinal(), BaseShape.createGridShape(topology, GRID_SIZE));
         setLayer(Layers.RADAR_MAP.ordinal(), BaseShape.createMapShape(map));
@@ -186,7 +183,7 @@ public class MapPanel extends LayeredCanvas {
      * @param colour the colour of path
      * @param path   the location of path vertices
      */
-    public void path(Color colour, Stream<Point2D> path) {
+    public void path(Color colour, Stream<? extends Point2D> path) {
         BaseShape shape = path != null
                 ? createPolygon(colour, BORDER_STROKE, false, null, path)
                 : null;

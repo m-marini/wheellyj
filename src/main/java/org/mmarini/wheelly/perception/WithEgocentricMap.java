@@ -38,5 +38,5 @@ public interface WithEgocentricMap {
      *
      * @return the egocentric {@link OccupancyMap} instance
      */
-    OccupancyMap egocentricMap();
+    OccupancyMap1 egocentricMap();
 }

@@ -86,7 +86,7 @@ public abstract class AbstractSearchAndMoveState extends TimeOutState {
     private final Function<ProcessorContextApi, RRTPathFinder> pathFinderSupplier;
     private final AtomicReference<Object> searchStatus;
     private int targetIndex;
-    private List<Point2D> path;
+    private List<Point2D.Float> path;
 
     /**
      * Create the abstract node
@@ -124,7 +124,7 @@ public abstract class AbstractSearchAndMoveState extends TimeOutState {
         // Run the search process
         Maybe.fromSupplier(() -> {
                     logger.atDebug().log("Searching ...");
-                    List<Point2D> path = searchPath(pathFinder);
+                    List<Point2D.Float> path = searchPath(pathFinder);
                     logger.atDebug().log("Search completed");
                     return path;
                 })
@@ -197,7 +197,7 @@ public abstract class AbstractSearchAndMoveState extends TimeOutState {
     /**
      * Returns the path
      */
-    List<Point2D> path() {
+    List<Point2D.Float> path() {
         return path;
     }
 
@@ -206,7 +206,7 @@ public abstract class AbstractSearchAndMoveState extends TimeOutState {
      *
      * @param pathFinder the pathfinder
      */
-    protected List<Point2D> searchPath(RRTPathFinder pathFinder) {
+    protected List<Point2D.Float> searchPath(RRTPathFinder pathFinder) {
         if (pathFinder == null) {
             return null;
         }
@@ -223,7 +223,7 @@ public abstract class AbstractSearchAndMoveState extends TimeOutState {
             logger.atDebug().log("No path found");
             return null;
         }
-        List<Point2D> path = pathFinder.path();
+        List<Point2D.Float> path = pathFinder.path();
         logger.atDebug().log("Path found");
         return path;
     }

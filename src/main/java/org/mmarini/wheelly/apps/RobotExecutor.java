@@ -459,7 +459,7 @@ public class RobotExecutor {
      *
      * @param path the ordered list of spatial coordinate points mapping the route target
      */
-    private void onPath(List<Point2D> path) {
+    private void onPath(List<Point2D.Float> path) {
         envPanel.path(PATH_COLOR, path.toArray(Point2D[]::new));
     }
 

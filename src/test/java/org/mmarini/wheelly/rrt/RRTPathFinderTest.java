@@ -29,10 +29,7 @@
 package org.mmarini.wheelly.rrt;
 
 import org.junit.jupiter.api.Test;
-import org.mmarini.wheelly.perception.GridCollisionChecker;
-import org.mmarini.wheelly.perception.GridTopology;
-import org.mmarini.wheelly.perception.OccupancyMap;
-import org.mmarini.wheelly.perception.OccupancyMapper;
+import org.mmarini.wheelly.perception.*;
 
 import java.awt.geom.Point2D;
 import java.util.List;
@@ -51,17 +48,16 @@ class RRTPathFinderTest {
 
     public static final long SEED = 1234L;
     public static final int MAX_ITERATIONS = 100;
-    public static final double GRID_SIZE = 0.1;
-    public static final int RADAR_HEIGHT = 100;
+    public static final float GRID_SIZE = 0.1f;
     public static final int RADAR_WIDTH = 100;
-    public static final double EMPTY_RADIUS = 2D;
+    public static final float EMPTY_RADIUS = 2f;
 
     @Test
     void testUnknownTarget() {
         // Given a radar with unknown cells at distance > 2 m
-        GridTopology topology = GridTopology.create(new Point2D.Double(), RADAR_WIDTH, RADAR_HEIGHT, GRID_SIZE);
-        Point2D initial = new Point2D.Double();
-        OccupancyMap map = new OccupancyMapBuilder(topology)
+        SquareGridTopology topology = SquareGridTopology.fromCentre(0,0, RADAR_WIDTH, GRID_SIZE);
+        Point2D.Float initial = new Point2D.Float();
+        OccupancyMap1 map = new OccupancyMapBuilder(topology)
                 .mapLidars((p, l, c) ->
                         p.distance(initial) < EMPTY_RADIUS
                                 ? OccupancyMapper.DEFAULT_LIDAR_LOG_MIN : l)
@@ -69,7 +65,7 @@ class RRTPathFinderTest {
         Random random = new Random(SEED);
         // Given the related pathfinder
         RRTPathFinder.Config config1 = new RRTPathFinder.Config(DEFAULT_GROWTH_DISTANCE, NEAREST_TARGET_PROB, FREE_PROB, initial);
-        GridCollisionChecker checker = GridCollisionChecker.create(map);
+        CollisionMap checker = CollisionMap.create(map);
         RRTPathFinder pathFinder = RRTPathFinder.createUnknownTargets(config1, map, checker, DEFAULT_SAFETY_DISTANCE, random);
 
         // Then the target should not be empty
@@ -88,7 +84,7 @@ class RRTPathFinderTest {
         assertTrue(pathFinder.isFound());
 
         // And the path should contain a point
-        List<Point2D> path = pathFinder.path();
+        List<Point2D.Float> path = pathFinder.path();
         assertNotNull(path);
         assertThat(path, not(empty()));
     }

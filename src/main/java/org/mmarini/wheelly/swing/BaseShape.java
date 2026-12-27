@@ -28,9 +28,7 @@
 
 package org.mmarini.wheelly.swing;
 
-import org.mmarini.wheelly.perception.GridTopology;
-import org.mmarini.wheelly.perception.MapCell;
-import org.mmarini.wheelly.perception.OccupancyMap;
+import org.mmarini.wheelly.perception.*;
 import org.mmarini.wheelly.utils.Angle;
 
 import java.awt.*;
@@ -146,6 +144,11 @@ public interface BaseShape {
         return createGridShape(size, gridSize);
     }
 
+    static BaseShape createGridShape(SquareGridTopology topology, float gridSize) {
+        float size = topology.dimension() * topology.resolution();
+        return createGridShape(size, gridSize);
+    }
+
     /**
      * Return cell points with the colour
      *
@@ -191,6 +194,20 @@ public interface BaseShape {
         return new CompositeShape(shapes);
     }
 
+    static BaseShape createMapShape(OccupancyMap1 map) {
+        SquareGridTopology topology = map.topology();
+        int n = topology.numCells();
+        float resolution = topology.resolution();
+        BaseShape[] shapes = new BaseShape[n];
+        for (int i = 0; i < n; i++) {
+            Point2D center = topology.location(i);
+            Color colour = occupancyCellColour(map.lidarLogOdds()[i], map.contactsLogOdds()[i]);
+            shapes[i] = createRectangle(colour, BaseShape.BORDER_STROKE, true, center,
+                    resolution, resolution);
+        }
+        return new CompositeShape(shapes);
+    }
+
     /**
      * Returns a polygonal shape
      *
@@ -227,7 +244,7 @@ public interface BaseShape {
 
     }
 
-    static BaseShape createPolygon(Color color, BasicStroke stroke, boolean filled, AffineTransform at, Stream<Point2D> path) {
+    static BaseShape createPolygon(Color color, BasicStroke stroke, boolean filled, AffineTransform at, Stream<? extends Point2D> path) {
         return createPolygon(color, stroke, filled, at, path.toArray(Point2D[]::new));
     }
 

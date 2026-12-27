@@ -33,7 +33,7 @@ import org.mmarini.wheelly.behaviours.BehaviourState;
 import org.mmarini.wheelly.behaviours.HeadActionId;
 import org.mmarini.wheelly.behaviours.MoveActionId;
 import org.mmarini.wheelly.control.RobotStatus;
-import org.mmarini.wheelly.perception.OccupancyMap;
+import org.mmarini.wheelly.perception.OccupancyMap1;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.perception.WorldModelSpec;
 import org.mmarini.wheelly.robots.*;
@@ -316,16 +316,15 @@ public class MacroActionsStateFunction implements StateFunction {
     INDArray mapSignals(BehaviourState... states) {
         int n = states.length;
         WorldModel model = states[0].worldModel();
-        OccupancyMap map = model.egocentricMap();
-        int width = map.topology().width();
-        int height = map.topology().height();
-        INDArray mapSignals = Nd4j.zeros(DataType.FLOAT, n, NUM_MAP_CHANNELS, width, height);
+        OccupancyMap1 map = model.egocentricMap();
+        int m = map.topology().dimension();
+        INDArray mapSignals = Nd4j.zeros(DataType.FLOAT, n, NUM_MAP_CHANNELS, m, m);
+        float[] lidarLogOdds = map.lidarLogOdds();
+        float[] contactLogOdds = map.contactsLogOdds();
         for (int k = 0; k < n; k++) {
             int idx = 0;
-            float[] lidarLogOdds = map.lidarLogOdds();
-            float[] contactLogOdds = map.contactsLogOdds();
-            for (int i = 0; i < height; i++) {
-                for (int j = 0; j < width; j++) {
+            for (int i = 0; i < m; i++) {
+                for (int j = 0; j < m; j++) {
                     mapSignals.putScalar(new int[]{k, 0, i, j}, lidarLogOdds[idx]);
                     mapSignals.putScalar(new int[]{k, 1, i, j}, contactLogOdds[idx]);
                     idx++;

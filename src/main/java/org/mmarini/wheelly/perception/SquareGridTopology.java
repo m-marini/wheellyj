@@ -63,7 +63,7 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
      * @return a new {@code SquareGridTopology} instance centred at {@code (x, y)}
      * @throws IllegalArgumentException if {@code dimension} or {@code resolution} is not positive
      */
-    public static SquareGridTopology fromCenter(float x, float y, int dimension, float resolution) {
+    public static SquareGridTopology fromCentre(float x, float y, int dimension, float resolution) {
         float x0 = x - (dimension - 1) * resolution / 2;
         float y0 = y - (dimension - 1) * resolution / 2;
         return new SquareGridTopology(x0, y0, dimension, resolution);
@@ -95,6 +95,7 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
     public void bresenham(Point2D.Float from, Point2D.Float to, IntConsumer consumer) {
         bresenham(row(from), col(from), row(to), col(to), consumer);
     }
+
     /**
      * Traverses a straight-line path between two grid cells using Bresenham's line algorithm,
      * passing the 1D row-major linear index of each visited cell within the grid bounds to the
@@ -432,6 +433,18 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
      */
     public int indexOf(Point2D.Float location) {
         return indexOf(location.x, location.y);
+    }
+    /**
+     * Snaps continuous spatial coordinates to the centre of the grid cell containing them,
+     * provided the point lies within the grid bounds.
+     *
+     * @param x the continuous spatial x-coordinate
+     * @param y the continuous spatial y-coordinate
+     * @return a {@link Point2D.Float} representing the spatial centre of the containing cell,
+     *         or {@code null} if {@code (x, y)} lies outside the grid bounds
+     */
+    public Point2D.Float innerSnap(float x, float y) {
+        return location(indexOf(x, y));
     }
 
     /**

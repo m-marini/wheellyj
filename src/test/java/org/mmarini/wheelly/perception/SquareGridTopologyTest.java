@@ -49,7 +49,7 @@ class SquareGridTopologyTest {
 
     @BeforeEach
     void setUp() {
-        this.topology = SquareGridTopology.fromCenter(0, 0, DIMENSION, RESOLUTION);
+        this.topology = SquareGridTopology.fromCentre(0, 0, DIMENSION, RESOLUTION);
     }
 
     @ParameterizedTest
@@ -63,7 +63,7 @@ class SquareGridTopologyTest {
             "-1,-1",
     })
     void testCenter(float x, float y) {
-        topology = SquareGridTopology.fromCenter(x, y, DIMENSION, RESOLUTION);
+        topology = SquareGridTopology.fromCentre(x, y, DIMENSION, RESOLUTION);
         assertThat(topology.center(), pointCloseTo(x, y, MM));
     }
 
@@ -94,7 +94,7 @@ class SquareGridTopologyTest {
             "1, 1.4, 4",
     })
     void testCol(float x0, float x, int expected) {
-        topology = SquareGridTopology.fromCenter(x0, 0, DIMENSION, RESOLUTION);
+        topology = SquareGridTopology.fromCentre(x0, 0, DIMENSION, RESOLUTION);
         assertEquals(expected, topology.col(x));
     }
 
@@ -205,7 +205,7 @@ class SquareGridTopologyTest {
             "0,1, 4, -0.3,0.7",
     })
     void testFromCenter(float x, float y, int dimension, double x0, double y0) {
-        topology = SquareGridTopology.fromCenter(x, y, dimension, RESOLUTION);
+        topology = SquareGridTopology.fromCentre(x, y, dimension, RESOLUTION);
         assertThat((double) topology.x0(), closeTo(x0, MM));
         assertThat((double) topology.y0(), closeTo(y0, MM));
     }
@@ -221,7 +221,7 @@ class SquareGridTopologyTest {
             "1,2, 24, 1.4,2.4"
     })
     void testLocation(float x0, float y0, int idx, float expectedX, float expectedY) {
-        topology = SquareGridTopology.fromCenter(x0, y0, DIMENSION, RESOLUTION);
+        topology = SquareGridTopology.fromCentre(x0, y0, DIMENSION, RESOLUTION);
         Point2D.Float p = topology.location(idx);
         assertThat(p, pointCloseTo(expectedX, expectedY, MM));
     }
@@ -279,7 +279,7 @@ class SquareGridTopologyTest {
             "1, 1.4, 4",
     })
     void testRow(float y0, float y, int expected) {
-        topology = SquareGridTopology.fromCenter(0, y0, DIMENSION, RESOLUTION);
+        topology = SquareGridTopology.fromCentre(0, y0, DIMENSION, RESOLUTION);
         assertEquals(expected, topology.row(y));
     }
 }

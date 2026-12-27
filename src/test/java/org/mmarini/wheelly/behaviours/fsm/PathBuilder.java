@@ -36,15 +36,15 @@ import java.util.List;
 
 public class PathBuilder {
 
-    public static PathBuilder builder(Point2D location, double robotDeg) {
+    public static PathBuilder builder(Point2D.Float location, float robotDeg) {
         return new PathBuilder(new ArrayList<>(), location, Angle.fromDeg(robotDeg));
     }
 
-    private final List<Point2D> path;
-    private Point2D location;
+    private final List<Point2D.Float> path;
+    private Point2D.Float location;
     private Angle direction;
 
-    protected PathBuilder(List<Point2D> path, Point2D location, Angle direction) {
+    protected PathBuilder(List<Point2D.Float> path, Point2D.Float location, Angle direction) {
         this.path = path;
         this.location = location;
         this.direction = direction;
@@ -55,12 +55,12 @@ public class PathBuilder {
         return this;
     }
 
-    public List<Point2D> build() {
+    public List<Point2D.Float> build() {
         return path;
     }
 
-    public PathBuilder move(double distance) {
-        location = direction.atDouble(location, distance);
+    public PathBuilder move(float distance) {
+        location = direction.at(location, distance);
         return this;
     }
 

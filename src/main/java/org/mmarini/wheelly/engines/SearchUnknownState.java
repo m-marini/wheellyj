@@ -30,8 +30,8 @@ package org.mmarini.wheelly.engines;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import org.mmarini.wheelly.control.RobotStatus;
-import org.mmarini.wheelly.perception.GridCollisionChecker;
-import org.mmarini.wheelly.perception.OccupancyMap;
+import org.mmarini.wheelly.perception.CollisionMap;
+import org.mmarini.wheelly.perception.OccupancyMap1;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.rrt.RRTPathFinder;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
@@ -39,9 +39,11 @@ import org.mmarini.yaml.Locator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.awt.geom.Point2D;
 import java.util.Random;
 import java.util.function.Function;
 
+import static org.mmarini.Utils.toPoint2DFloat;
 import static org.mmarini.wheelly.engines.SearchRefreshState.FREE_PROB;
 import static org.mmarini.wheelly.engines.SearchRefreshState.NEAREST_TARGET_PROB;
 
@@ -75,7 +77,7 @@ public class SearchUnknownState extends AbstractSearchAndMoveState {
      */
     public static SearchUnknownState create(JsonNode root, Locator locator, String id) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
-        double growthDistance = locator.path(GROWTH_DISTANCE_ID).getNode(root).asDouble(DEFAULT_GROWTH_DISTANCE);
+        float growthDistance = (float) locator.path(GROWTH_DISTANCE_ID).getNode(root).asDouble(DEFAULT_GROWTH_DISTANCE);
         long seed = locator.path(SEED_ID).getNode(root).asLong();
         int maxIterations = locator.path(MAX_ITERATIONS_ID).getNode(root).asInt(Integer.MAX_VALUE);
         int minGoals = locator.path(MIN_GOALS_ID).getNode(root).asInt(DEFAULT_MIN_GOALS);
@@ -105,17 +107,18 @@ public class SearchUnknownState extends AbstractSearchAndMoveState {
      */
     public static SearchUnknownState create(String id, ProcessorCommand onInit, ProcessorCommand onEntry, ProcessorCommand onExit,
                                             long seed, long timeout, int maxIterations, int minGoals,
-                                            long maxSearchTime, float safetyDistance, double growthDistance) {
+                                            long maxSearchTime, float safetyDistance, float growthDistance) {
         Random random = seed == 0
                 ? new Random()
                 : new Random(seed);
         Function<ProcessorContextApi, RRTPathFinder> pathFinderSupplier = context -> {
             WorldModel worldModel = context.worldModel();
-            OccupancyMap map = worldModel.occupancyMap();
+            OccupancyMap1 map = worldModel.occupancyMap();
             RobotStatus status = worldModel.robotStatus();
-            RRTPathFinder.Config config1 = new RRTPathFinder.Config(growthDistance, NEAREST_TARGET_PROB, FREE_PROB, status.location());
-            GridCollisionChecker checker = worldModel.collisionChecker();
-            return RRTPathFinder.createUnknownTargets(config1, map, checker, safetyDistance + (float) CM, random);
+            Point2D.Float location = toPoint2DFloat(status.location());
+            RRTPathFinder.Config config1 = new RRTPathFinder.Config(growthDistance, NEAREST_TARGET_PROB, FREE_PROB, location);
+            CollisionMap collisionMap = worldModel.collisionMap();
+            return RRTPathFinder.createUnknownTargets(config1, map, collisionMap, safetyDistance + (float) CM, random);
         };
         return new SearchUnknownState(id, onInit, onEntry, onExit, timeout, maxIterations, minGoals, maxSearchTime, pathFinderSupplier);
     }

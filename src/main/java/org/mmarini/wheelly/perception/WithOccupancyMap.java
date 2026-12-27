@@ -38,5 +38,5 @@ public interface WithOccupancyMap {
      *
      * @return the {@link OccupancyMap} instance
      */
-    OccupancyMap occupancyMap();
+    OccupancyMap1 occupancyMap();
 }

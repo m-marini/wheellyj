@@ -18,8 +18,8 @@ import static org.mmarini.wheelly.utils.Angle.*;
 
 class OccupancyMapperLidarsTest {
 
-    public static final SquareGridTopology TOPOLOGY = SquareGridTopology.fromCenter(0, 0, 5, 0.2f);
-    public static final SquareGridTopology EGO_TOPOLOGY = SquareGridTopology.fromCenter(0, 0, 7, 0.2f);
+    public static final SquareGridTopology TOPOLOGY = SquareGridTopology.fromCentre(0, 0, 5, 0.2f);
+    public static final SquareGridTopology EGO_TOPOLOGY = SquareGridTopology.fromCentre(0, 0, 7, 0.2f);
     static final float i = DEFAULT_OCCUPANCY_MAPPER.lidarLogFree();
     static final float I = DEFAULT_OCCUPANCY_MAPPER.lidarLogMin();
     static final float x = DEFAULT_OCCUPANCY_MAPPER.lidarLogOcc();

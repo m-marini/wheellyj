@@ -29,9 +29,10 @@
 package org.mmarini.wheelly.engines;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.mmarini.Utils;
 import org.mmarini.wheelly.control.RobotStatus;
+import org.mmarini.wheelly.perception.CollisionMap;
 import org.mmarini.wheelly.perception.FiducialMarker;
-import org.mmarini.wheelly.perception.GridCollisionChecker;
 import org.mmarini.wheelly.perception.RadarMap;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.rrt.RRTPathFinder;
@@ -45,6 +46,7 @@ import java.util.Arrays;
 import java.util.Random;
 import java.util.function.Function;
 
+import static org.mmarini.Utils.toPoint2DFloat;
 import static org.mmarini.wheelly.engines.SearchRefreshState.FREE_PROB;
 import static org.mmarini.wheelly.engines.SearchRefreshState.NEAREST_TARGET_PROB;
 
@@ -120,10 +122,13 @@ public class SearchLabelState extends AbstractSearchAndMoveState {
             WorldModel worldModel = context.worldModel();
             RadarMap map = worldModel.radarMap();
             RobotStatus status = worldModel.robotStatus();
-            Point2D robotLocation = status.location();
-            Point2D[] markers = worldModel.markers().values().stream().map(FiducialMarker::location).toArray(Point2D[]::new);
+            Point2D.Float robotLocation = toPoint2DFloat(status.location());
+            Point2D.Float[] markers = worldModel.markers().values().stream()
+                    .map(FiducialMarker::location)
+                    .map(Utils::toPoint2DFloat)
+                    .toArray(Point2D.Float[]::new);
             RRTPathFinder.Config config1 = new RRTPathFinder.Config(growthDistance, NEAREST_TARGET_PROB, FREE_PROB, robotLocation);
-            GridCollisionChecker checker = worldModel.collisionChecker();
+            CollisionMap checker = worldModel.collisionMap();
             return markers.length == 0
                     ? null
                     : RRTPathFinder.createMarkerTargets(config1, map, checker, distance, safetyDistance + CM, random,
