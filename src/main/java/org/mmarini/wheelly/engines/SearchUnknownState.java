@@ -30,7 +30,8 @@ package org.mmarini.wheelly.engines;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import org.mmarini.wheelly.control.RobotStatus;
-import org.mmarini.wheelly.perception.RadarMap;
+import org.mmarini.wheelly.perception.GridCollisionChecker;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.rrt.RRTPathFinder;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
@@ -83,7 +84,7 @@ public class SearchUnknownState extends AbstractSearchAndMoveState {
         ProcessorCommand onEntry = ProcessorCommand.create(root, locator.path("onEntry"));
         ProcessorCommand onExit = ProcessorCommand.create(root, locator.path("onExit"));
         long timeout = locator.path(TIMEOUT_ID).getNode(root).asLong(DEFAULT_TIMEOUT);
-        double safetyDistance = locator.path(SAFETY_DISTANCE_ID).getNode(root).asDouble(DEFAULT_SAFETY_DISTANCE);
+        float safetyDistance = (float) locator.path(SAFETY_DISTANCE_ID).getNode(root).asDouble(DEFAULT_SAFETY_DISTANCE);
         return create(id, onInit, onEntry, onExit, seed, timeout, maxIterations, minGoals, maxSearchTime, safetyDistance, growthDistance);
     }
 
@@ -104,16 +105,17 @@ public class SearchUnknownState extends AbstractSearchAndMoveState {
      */
     public static SearchUnknownState create(String id, ProcessorCommand onInit, ProcessorCommand onEntry, ProcessorCommand onExit,
                                             long seed, long timeout, int maxIterations, int minGoals,
-                                            long maxSearchTime, double safetyDistance, double growthDistance) {
+                                            long maxSearchTime, float safetyDistance, double growthDistance) {
         Random random = seed == 0
                 ? new Random()
                 : new Random(seed);
         Function<ProcessorContextApi, RRTPathFinder> pathFinderSupplier = context -> {
             WorldModel worldModel = context.worldModel();
-            RadarMap map = worldModel.radarMap();
+            OccupancyMap map = worldModel.occupancyMap();
             RobotStatus status = worldModel.robotStatus();
             RRTPathFinder.Config config1 = new RRTPathFinder.Config(growthDistance, NEAREST_TARGET_PROB, FREE_PROB, status.location());
-            return RRTPathFinder.createUnknownTargets(config1, map, safetyDistance + CM, random);
+            GridCollisionChecker checker = worldModel.collisionChecker();
+            return RRTPathFinder.createUnknownTargets(config1, map, checker, safetyDistance + (float) CM, random);
         };
         return new SearchUnknownState(id, onInit, onEntry, onExit, timeout, maxIterations, minGoals, maxSearchTime, pathFinderSupplier);
     }

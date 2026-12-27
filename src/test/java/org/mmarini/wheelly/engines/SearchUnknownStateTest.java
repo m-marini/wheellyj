@@ -34,6 +34,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mmarini.RandomArgumentsGenerator;
+import org.mmarini.wheelly.perception.OccupancyMapper;
 
 import java.awt.geom.Point2D;
 import java.util.concurrent.TimeUnit;
@@ -81,10 +82,16 @@ class SearchUnknownStateTest {
         // and any radar cell within this 2-unit radius modified by adding an anechoic echo (addAnechoic)
         // to simulate a clearance obstruction or physical object.
         ProcessorContextApi ctx = new ProcessorContextBuilder(robotX, robotY, robotDeg, headDeg)
+                /*
                 .mapRadar(cell ->
                         cell.location().distance(robotLocation) > distance
                                 ? cell
                                 : cell.addAnechoic(ECHO_TIME, DECAY))
+                 */
+                .mapLidarCells((p, l, c) ->
+                        p.distance(robotLocation) > distance
+                                ? l : OccupancyMapper.DEFAULT_LIDAR_LOG_MIN
+                )
                 .build();
 
         // When state is initialised with the processing context (state.init(ctx)).

@@ -32,10 +32,7 @@ import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import org.mmarini.wheelly.behaviours.MoveActionId;
 import org.mmarini.wheelly.control.RobotStatus;
-import org.mmarini.wheelly.perception.CellFilter;
-import org.mmarini.wheelly.perception.FiducialMarker;
-import org.mmarini.wheelly.perception.OccupancyMap;
-import org.mmarini.wheelly.perception.WorldModel;
+import org.mmarini.wheelly.perception.*;
 import org.mmarini.wheelly.robots.MotionStatus;
 import org.mmarini.wheelly.rrt.RRTPathFinder;
 import org.mmarini.wheelly.utils.Angle;
@@ -374,8 +371,9 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
                 .map(FiducialMarker::location);
         RRTPathFinder.Config rrtConfig = new RRTPathFinder.Config(config.growthDistance(), config.nearestTargetProb(),
                 config.freeProb(), worldModel.robotStatus().location());
+        GridCollisionChecker checker = worldModel.collisionChecker();
         return RRTPathFinder.createMarkerTargets(rrtConfig, worldModel.radarMap(),
-                config.markerStopDistance(), config.safeDistance(), random, markerStream);
+                checker, config.markerStopDistance(), config.safeDistance(), random, markerStream);
     }
 
     /**
@@ -395,14 +393,15 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
     private RRTPathFinder obstaclePathFinder(FSMContext context) {
         WorldModel worldModel = context.worldModel();
         OccupancyMap map = worldModel.occupancyMap();
-        List<Point2D> obstacles = map.find(CellFilter.occupiedCell());
+        List<Point2D> obstacles = map.findCells(CellFilter.occupiedCell());
         if (obstacles.isEmpty()) {
             return null;
         }
         RRTPathFinder.Config rrtConfig = new RRTPathFinder.Config(config.growthDistance(), config.nearestTargetProb(),
                 config.freeProb(), worldModel.robotStatus().location());
+        GridCollisionChecker checker = worldModel.collisionChecker();
         return RRTPathFinder.createMarkerTargets(rrtConfig, worldModel.radarMap(),
-                config.markerStopDistance(), config.safeDistance(), random, obstacles.stream());
+                checker, config.markerStopDistance(), config.safeDistance(), random, obstacles.stream());
     }
 
     /**
@@ -499,9 +498,13 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
      */
     private RRTPathFinder unknownAreaPathFinder(FSMContext context) {
         WorldModel worldModel = context.worldModel();
-        RRTPathFinder.Config rrtConfig = new RRTPathFinder.Config(config.growthDistance(), config.nearestTargetProb(),
-                config.freeProb(), worldModel.robotStatus().location());
-        return RRTPathFinder.createUnknownTargets(rrtConfig, worldModel.radarMap(),
-                config.markerStopDistance(), random);
+        Point2D location = worldModel.robotStatus().location();
+        RRTPathFinder.Config rrtConfig = new RRTPathFinder.Config(config.growthDistance(),
+                config.nearestTargetProb(),
+                config.freeProb(), location);
+        GridCollisionChecker checker = worldModel.collisionChecker();
+        OccupancyMap map = worldModel.occupancyMap();
+        return RRTPathFinder.createUnknownTargets(rrtConfig, map,
+                checker, config.markerStopDistance(), random);
     }
 }

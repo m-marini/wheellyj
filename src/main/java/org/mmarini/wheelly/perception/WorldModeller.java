@@ -126,7 +126,7 @@ public class WorldModeller implements Perceptor {
     public WorldModel clearRadarMap() {
         WorldModel model = currentModel;
         if (model != null) {
-            OccupancyMap clearMap = CellFilter.empty(model.occupancyMap().topology());
+            OccupancyMap clearMap = OccupancyMap.create(model.occupancyMap().topology());
             model = model.setRadarMap(model.radarMap().clean())
                     .occupancyMap(clearMap)
                     .markers(Map.of());
@@ -207,9 +207,9 @@ public class WorldModeller implements Perceptor {
         WorldModel model = currentModel;
         if (model == null) {
             RadarMap radarMap = radarModeller.empty();
-            OccupancyMap map = CellFilter.empty(radarMap.topology());
+            OccupancyMap map = OccupancyMap.create(radarMap.topology());
             Map<Integer, FiducialMarker> markers = Map.of();
-            model = new WorldModel(worldSpec, robotStatus, radarMap, markers, null, map, null);
+            model = new WorldModel(worldSpec, robotStatus, map, null, null, radarMap, markers, null);
         }
         model = this.updateStatus(model, robotStatus);
         currentModel = model;
@@ -235,10 +235,12 @@ public class WorldModeller implements Perceptor {
     public WorldModel updateForInference(WorldModel model) {
         RobotStatus robotStatus = model.robotStatus();
         // Create the robot-relative radar map
-        OccupancyMap egoMap = mapper.egocentricMap(model.occupancyMap(),
+        OccupancyMap map = model.occupancyMap();
+        OccupancyMap egoMap = mapper.egocentricMap(map,
                 robotStatus.location(), robotStatus.direction(),
                 egocentricTopology);
-        return model.egocentricMap(egoMap);
+        GridCollisionChecker checker = GridCollisionChecker.create(map);
+        return model.egocentricMap(egoMap).collisionChecker(checker);
     }
 
     /**

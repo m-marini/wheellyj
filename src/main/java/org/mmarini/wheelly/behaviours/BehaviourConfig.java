@@ -29,5 +29,5 @@
 package org.mmarini.wheelly.behaviours;
 
 public interface BehaviourConfig {
-    double markerStopDistance();
+    float markerStopDistance();
 }

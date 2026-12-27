@@ -61,8 +61,8 @@ public class AvoidingState extends TimeOutState {
 
     public static final String SAFE_DISTANCE_ID = "safeDistance";
     public static final String MAX_DISTANCE_ID = "maxDistance";
-    public static final double DEFAULT_SAFE_DISTANCE = 0.3;
-    public static final double DEFAULT_MAX_DISTANCE = 1;
+    public static final float DEFAULT_SAFE_DISTANCE = 0.3f;
+    public static final float DEFAULT_MAX_DISTANCE = 1;
     public static final int DIRECTION_RANGE = 120;
     private static final Logger logger = LoggerFactory.getLogger(AvoidingState.class);
 

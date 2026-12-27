@@ -60,13 +60,13 @@ import static org.mmarini.wheelly.engines.AvoidingState.DEFAULT_SAFE_DISTANCE;
  * @param freeProb            The probability of sampling a completely random node from all obstacle-free locations
  */
 public record MacroActionConfig(long commitmentDuration, long maxSearchTime, int minNumberOfSamples,
-                                int minGoals, int maxIterations, double microDistance, double minMarkerDistance,
-                                double minObstacleDistance,
-                                double safeDistance, double growthDistance, double markerStopDistance,
+                                int minGoals, int maxIterations, float microDistance, float minMarkerDistance,
+                                float minObstacleDistance,
+                                float safeDistance, float growthDistance, float markerStopDistance,
                                 Angle scanAngleInterval,
                                 Angle turnScanAngle,
-                                Angle microAngle, double nearestTargetProb,
-                                double freeProb) implements BehaviourConfig {
+                                Angle microAngle, float nearestTargetProb,
+                                float freeProb) implements BehaviourConfig {
 
     /**
      * The JSON property identifier for the default action commitment duration.
@@ -186,37 +186,37 @@ public record MacroActionConfig(long commitmentDuration, long maxSearchTime, int
     /**
      * The default linear displacement step distance in metres.
      */
-    public static final double DEFAULT_MICRO_DISTANCE = 0.3;
+    public static final float DEFAULT_MICRO_DISTANCE = 0.3f;
 
     /**
      * The default minimal safety clearance from tracking markers in metres.
      */
-    public static final double DEFAULT_MIN_MARKER_DISTANCE = 0.3;
+    public static final float DEFAULT_MIN_MARKER_DISTANCE = 0.3f;
 
     /**
      * The default minimal clearance distance from physical obstacles in metres.
      */
-    public static final double DEFAULT_MIN_OBSTACLE_DISTANCE = 0.3;
+    public static final float DEFAULT_MIN_OBSTACLE_DISTANCE = 0.3f;
 
     /**
      * The default expansion step size for RRT tree progression in metres.
      */
-    public static final double DEFAULT_GROWTH_DISTANCE = 0.3;
+    public static final float DEFAULT_GROWTH_DISTANCE = 0.3f;
 
     /**
      * The default deceleration stop buffer before a targeted marker in metres.
      */
-    public static final double DEFAULT_MARKER_STOP_DISTANCE = 0.9;
+    public static final float DEFAULT_MARKER_STOP_DISTANCE = 0.9f;
 
     /**
      * The default random node sampling weight over free environmental sectors.
      */
-    public static final double DEFAULT_FREE_PROB = 0.5;
+    public static final float DEFAULT_FREE_PROB = 0.5f;
 
     /**
      * The default nearest-target selection weight applied during exploratory path branches.
      */
-    public static final double DEFAULT_NEAREST_TARGET_PROB = 0.05;
+    public static final float DEFAULT_NEAREST_TARGET_PROB = 0.05f;
 
     /**
      * The default angular representation profile for micro-manoeuvres.
@@ -266,21 +266,21 @@ public record MacroActionConfig(long commitmentDuration, long maxSearchTime, int
                 .getNode(root).asInt(DEFAULT_MIN_GOALS);
         int maxIteration = locator.path(MAX_ITERATION_ID)
                 .getNode(root).asInt(DEFAULT_MAX_ITERATIONS);
-        double microDistance = locator.path(MICRO_DISTANCE_ID)
+        float microDistance = (float) locator.path(MICRO_DISTANCE_ID)
                 .getNode(root).asDouble(DEFAULT_MICRO_DISTANCE);
-        double growthDistance = locator.path(GROWTH_DISTANCE_ID)
+        float growthDistance = (float) locator.path(GROWTH_DISTANCE_ID)
                 .getNode(root).asDouble(DEFAULT_GROWTH_DISTANCE);
-        double markerStopDistance = locator.path(MARKER_STOP_DISTANCE_ID)
+        float markerStopDistance = (float) locator.path(MARKER_STOP_DISTANCE_ID)
                 .getNode(root).asDouble(DEFAULT_GROWTH_DISTANCE);
-        double minMarkerDistance = locator.path(MIN_MARKER_DISTANCE_ID)
+        float minMarkerDistance = (float) locator.path(MIN_MARKER_DISTANCE_ID)
                 .getNode(root).asDouble(DEFAULT_MIN_MARKER_DISTANCE);
-        double minObstacleDistance = locator.path(MIN_OBSTACLE_DISTANCE_ID)
+        float minObstacleDistance = (float) locator.path(MIN_OBSTACLE_DISTANCE_ID)
                 .getNode(root).asDouble(DEFAULT_MIN_OBSTACLE_DISTANCE);
-        double safeDistance = locator.path(SAFE_DISTANCE_ID)
+        float safeDistance = (float) locator.path(SAFE_DISTANCE_ID)
                 .getNode(root).asDouble(DEFAULT_SAFE_DISTANCE);
-        double nearestTargetProb = locator.path(NEAREST_TARGET_PROB_ID)
+        float nearestTargetProb = (float) locator.path(NEAREST_TARGET_PROB_ID)
                 .getNode(root).asDouble(DEFAULT_NEAREST_TARGET_PROB);
-        double freeProb = locator.path(FREE_PROB_ID).getNode(root).asDouble(DEFAULT_FREE_PROB);
+        float freeProb = (float) locator.path(FREE_PROB_ID).getNode(root).asDouble(DEFAULT_FREE_PROB);
         Angle turnScanAngle = Angle.fromDeg(locator.path(TURN_SCAN_ANGLE_ID)
                 .getNode(root).asInt(DEFAULT_TURN_SCAN_ANGLE_DEG));
         Angle microAngle = Angle.fromDeg(locator.path(MICRO_ANGLE_ID)

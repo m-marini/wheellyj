@@ -31,6 +31,7 @@ package org.mmarini.wheelly.engines;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.perception.FiducialMarker;
+import org.mmarini.wheelly.perception.GridCollisionChecker;
 import org.mmarini.wheelly.perception.RadarMap;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.rrt.RRTPathFinder;
@@ -61,7 +62,7 @@ public class SearchLabelState extends AbstractSearchAndMoveState {
     public static final String DISTANCE_ID = "distance";
     private static final String SCHEMA_NAME = "https://mmarini.org/wheelly/state-search-label-schema-0.1";
     private static final Logger logger = LoggerFactory.getLogger(SearchLabelState.class);
-    private static final double CM = 10e-3;
+    private static final float CM = 10e-3f;
 
     /**
      * Returns the exploring state from configuration
@@ -72,8 +73,8 @@ public class SearchLabelState extends AbstractSearchAndMoveState {
      */
     public static SearchLabelState create(JsonNode root, Locator locator, String id) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
-        double distance = locator.path(DISTANCE_ID).getNode(root).asDouble();
-        double growthDistance = locator.path(GROWTH_DISTANCE_ID).getNode(root).asDouble(DEFAULT_GROWTH_DISTANCE);
+        float distance = (float) locator.path(DISTANCE_ID).getNode(root).asDouble();
+        float growthDistance = (float) locator.path(GROWTH_DISTANCE_ID).getNode(root).asDouble(DEFAULT_GROWTH_DISTANCE);
         long seed = locator.path(SEED_ID).getNode(root).asLong();
         int maxIterations = locator.path(MAX_ITERATIONS_ID).getNode(root).asInt(Integer.MAX_VALUE);
         int minGoals = locator.path(MIN_GOALS_ID).getNode(root).asInt(1);
@@ -82,7 +83,7 @@ public class SearchLabelState extends AbstractSearchAndMoveState {
         ProcessorCommand onEntry = ProcessorCommand.create(root, locator.path("onEntry"));
         ProcessorCommand onExit = ProcessorCommand.create(root, locator.path("onExit"));
         long timeout = locator.path(TIMEOUT_ID).getNode(root).asLong(DEFAULT_TIMEOUT);
-        double safetyDistance = locator.path(SAFETY_DISTANCE_ID).getNode(root).asDouble(DEFAULT_SAFETY_DISTANCE);
+        float safetyDistance = (float) locator.path(SAFETY_DISTANCE_ID).getNode(root).asDouble(DEFAULT_SAFETY_DISTANCE);
         return create(id, timeout, maxIterations, minGoals, maxSearchTime, distance, growthDistance, seed, safetyDistance
                 , onInit, onEntry, onExit);
     }
@@ -104,10 +105,10 @@ public class SearchLabelState extends AbstractSearchAndMoveState {
      * @param onExit         the exit command
      */
     public static SearchLabelState create(String id,
-                                          long timeout, int maxIterations, int minGoals, long maxSearchTime, double distance,
-                                          double growthDistance,
+                                          long timeout, int maxIterations, int minGoals, long maxSearchTime, float distance,
+                                          float growthDistance,
                                           long seed,
-                                          double safetyDistance,
+                                          float safetyDistance,
                                           ProcessorCommand onInit,
                                           ProcessorCommand onEntry,
                                           ProcessorCommand onExit
@@ -122,9 +123,10 @@ public class SearchLabelState extends AbstractSearchAndMoveState {
             Point2D robotLocation = status.location();
             Point2D[] markers = worldModel.markers().values().stream().map(FiducialMarker::location).toArray(Point2D[]::new);
             RRTPathFinder.Config config1 = new RRTPathFinder.Config(growthDistance, NEAREST_TARGET_PROB, FREE_PROB, robotLocation);
+            GridCollisionChecker checker = worldModel.collisionChecker();
             return markers.length == 0
                     ? null
-                    : RRTPathFinder.createMarkerTargets(config1, map, distance, safetyDistance + CM, random,
+                    : RRTPathFinder.createMarkerTargets(config1, map, checker, distance, safetyDistance + CM, random,
                     Arrays.stream(markers));
         };
         return new SearchLabelState(id, onInit, onEntry, onExit, timeout, maxIterations, minGoals, maxSearchTime, pathFinderSupplier);

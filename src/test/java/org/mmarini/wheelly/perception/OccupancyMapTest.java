@@ -63,7 +63,7 @@ class OccupancyMapTest {
 
     @Test
     void testEmpty() {
-        OccupancyMap map = CellFilter.empty(TOPOLOGY);
+        OccupancyMap map = OccupancyMap.create(TOPOLOGY);
         assertNotNull(map);
         assertArrayEquals(new float[]{
                 0, 0, 0,
@@ -97,7 +97,7 @@ class OccupancyMapTest {
         float ox1 = 0.4f;
         float oy1 = 0.4f;
         GridTopology topology = GridTopology.create(new Point2D.Float(), 5, 5, 0.2);
-        OccupancyMap map = CellFilter.empty(topology);
+        OccupancyMap map = OccupancyMap.create(topology);
         map.lidarLogOdds()[topology.indexOf(ox, oy)] = 3.5f;
         map.lidarLogOdds()[topology.indexOf(ox1, oy1)] = 3.5f;
 

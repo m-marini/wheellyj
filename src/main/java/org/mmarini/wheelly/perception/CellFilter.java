@@ -45,18 +45,6 @@ public interface CellFilter {
                     && logOddContacts >= -OccupancyMap.LOG_ODD_THRESHOLD
                     && logOddContacts <= OccupancyMap.LOG_ODD_THRESHOLD;
 
-    /**
-     * Creates an empty occupancy map initialised with zero log-odds (unknown probability) for all cells.
-     *
-     * @param topology the grid topology defining the dimensions of the map
-     * @return a new {@link OccupancyMap} with all cells set to {@code 0.0f}
-     */
-    static OccupancyMap empty(GridTopology topology) {
-        float[] logOdds = new float[topology.width() * topology.height()];
-        float[] contactsLogOdds = new float[topology.width() * topology.height()];
-        return new OccupancyMap(topology, logOdds, contactsLogOdds);
-    }
-
     static CellFilter near(Point2D center, double distance) {
         return (p, liddar, contacts) ->
                 p.distance(center) <= distance;
@@ -80,6 +68,16 @@ public interface CellFilter {
      */
     static CellFilter unknownCell() {
         return UNKNOWN_CELL_PREDICATE;
+    }
+
+    default CellFilter and(CellFilter other) {
+        return (p, l, c) ->
+                test(p, l, c) && other.test(p, l, c);
+    }
+
+    default CellFilter not() {
+        return (p, l, c) ->
+                !test(p, l, c);
     }
 
     /**

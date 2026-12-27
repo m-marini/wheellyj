@@ -59,6 +59,14 @@ import static org.mmarini.wheelly.utils.Geometry.forEachSectorPoints;
  */
 public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidarLogMin, float lidarLogMax,
                               float contactLogOcc, float contactLogFree, float contactLogMin, float contactLogMax) {
+    public static final float DEFAULT_LIDAR_LOG_OCC = 0.7f;
+    public static final float DEFAULT_LIDAR_LOG_FREE = -0.2f;
+    public static final float DEFAULT_LIDAR_LOG_MIN = -3.5f;
+    public static final float DEFAULT_LIDAR_LOG_MAX = 3.5f;
+    public static final float DEFAULT_CONTACT_LOG_OCC = 2.5f;
+    public static final float DEFAULT_CONTACT_LOG_FREE = -0.05f;
+    public static final float DEFAULT_CONTACT_LOG_MIN = -3.5f;
+    public static final float DEFAULT_CONTACT_LOG_MAX = 3.5f;
     /**
      * Default occupancy mapper configured with standard log-odds parameters for LiDAR
      * ({@code lidarLogOcc = 0.7f}, {@code lidarLogFree = -0.2f}, {@code lidarLogMin = -3.5f}, {@code lidarLogMax = 3.5f})
@@ -66,8 +74,8 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
      * ({@code contactLogOcc = 2.5f}, {@code contactLogFree = -0.05f}, {@code contactLogMin = -3.5f}, {@code contactLogMax = 3.5f}).
      */
     public static final OccupancyMapper DEFAULT_OCCUPANCY_MAPPER = new OccupancyMapper(
-            0.7f, -0.2f, -3.5f, 3.5f,
-            2.5f, -0.05f, -3.5f, 3.5f);
+            DEFAULT_LIDAR_LOG_OCC, DEFAULT_LIDAR_LOG_FREE, DEFAULT_LIDAR_LOG_MIN, DEFAULT_LIDAR_LOG_MAX,
+            DEFAULT_CONTACT_LOG_OCC, DEFAULT_CONTACT_LOG_FREE, DEFAULT_CONTACT_LOG_MIN, DEFAULT_CONTACT_LOG_MAX);
 
     /**
      * Generates an egocentric occupancy map centred on a specific pose by sampling a global map.
@@ -86,7 +94,7 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
         GridTopology mapTopology = map.topology();
         float[] mapLogOdds = map.lidarLogOdds();
         float[] mapContactLogOdds = map.contactsLogOdds();
-        OccupancyMap result = CellFilter.empty(topology);
+        OccupancyMap result = OccupancyMap.create(topology);
         float[] egoLogOdds = result.lidarLogOdds();
         float[] egoContactLogOdds = result.contactsLogOdds();
         AffineTransform tr = AffineTransform.getTranslateInstance(centre.getX(), centre.getY());

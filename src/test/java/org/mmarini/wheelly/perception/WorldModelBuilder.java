@@ -32,6 +32,7 @@ import org.mmarini.Tuple2;
 import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.control.RobotStatusBuilder;
 import org.mmarini.wheelly.robots.HeadStatusId;
+import org.mmarini.wheelly.rrt.OccupancyMapBuilder;
 import org.mmarini.wheelly.utils.Angle;
 
 import java.awt.geom.Point2D;
@@ -45,6 +46,7 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
     public static final double GRID_SIZE = 0.2;
     public static final String ROBOT_ID = "^";
 
+    private final OccupancyMapBuilder mapBuilder;
     private final RadarMapBuilder radarMapBuilder;
     private final RobotStatusBuilder robotStatusBuilder;
     private final MarkersBuilder markersBuilder;
@@ -54,6 +56,7 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
         this.radarMapBuilder = new RadarMapBuilder();
         this.robotStatusBuilder = new RobotStatusBuilder();
         this.markersBuilder = new MarkersBuilder();
+        this.mapBuilder = new OccupancyMapBuilder();
         this.gridMapSize = GRID_MAP_SIZE;
     }
 
@@ -131,8 +134,9 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
         RadarModeller radarModeller = new RangeRadarModeller(radarMap.topology(), 1000, 1000, 1000, 1000, 1000);
         MarkerLocator markerLocator = new MarkerLocator(1000, 1000, 1000, 1, MARKER_SIZE);
         WorldModelSpec worldSpec = new WorldModelSpec(robotStatus.robotSpec(), gridMapSize);
-        OccupancyMap map = CellFilter.empty(radarMap.topology());
-        WorldModel model = new WorldModel(worldSpec, robotStatus, radarMap, markers, null, map, null);
+        OccupancyMap map = OccupancyMap.create(radarMap.topology());
+        GridCollisionChecker checker = GridCollisionChecker.create(map);
+        WorldModel model = new WorldModel(worldSpec, robotStatus, map, checker, null, radarMap, markers, null);
         return new WorldModeller(radarModeller, markerLocator, OccupancyMapper.DEFAULT_OCCUPANCY_MAPPER, null, gridMapSize)
                 .updateForInference(model);
     }
@@ -212,6 +216,11 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
         return self();
     }
 
+    public T mapLidarCells(OccupancyMapBuilder.CellMapper cellMapper) {
+        mapBuilder.mapLidars(cellMapper);
+        return self();
+    }
+
     public T mapRadar(IntStream range, UnaryOperator<MapCell> cellMapper) {
         radarMapBuilder.mapRadar(range, cellMapper);
         return self();
@@ -222,8 +231,14 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
         return self();
     }
 
+
     public T moving(boolean forward) {
         robotStatusBuilder.moving(forward);
+        return self();
+    }
+
+    public T mapLidars(UnaryOperator<MapCell> cellMapper) {
+        radarMapBuilder.map(cellMapper);
         return self();
     }
 

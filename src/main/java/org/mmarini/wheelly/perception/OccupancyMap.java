@@ -30,6 +30,7 @@ package org.mmarini.wheelly.perception;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import static java.lang.Math.clamp;
@@ -48,12 +49,27 @@ import static java.util.Objects.requireNonNull;
  * @param contactsLogOdds
  */
 public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] contactsLogOdds) {
+
     /**
      * The log-odds magnitude threshold used to classify grid cells: values above {@code +1}
      * indicate an occupied cell (probability &gt; {@code 0.731}), whereas values below {@code -1}
      * indicate a free cell (probability &lt; {@code 0.269}).
      */
     public static final float LOG_ODD_THRESHOLD = 1;
+
+    /**
+     * Creates a new, empty {@link OccupancyMap} initialised with zero log-odds
+     * for both LiDAR and contact sensors across all cells in the specified topology.
+     *
+     * @param topology the grid topology defining the spatial layout and number of cells
+     * @return a newly initialised {@link OccupancyMap} instance
+     * @throws NullPointerException if {@code topology} is {@code null}
+     */
+    public static OccupancyMap create(GridTopology topology) {
+        float[] lidarLogOdds = new float[topology.numCells()];
+        float[] contactsLogOdds = new float[topology.numCells()];
+        return new OccupancyMap(topology, lidarLogOdds, contactsLogOdds);
+    }
 
     /**
      * Compact constructor validating that neither the topology nor the log-odds array is {@code null}.
@@ -141,7 +157,16 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
         return p;
     }
 
-    public List<Point2D> find(CellFilter cellFilter) {
+    /**
+     * Finds the spatial coordinates of all grid cells that satisfy the given filter condition.
+     * <p>
+     * Iterates through all cells in the grid in linear index order and collects the 2D
+     * coordinates of every cell matching {@code cellFilter}.
+     *
+     * @param cellFilter the predicate used to test whether a cell is eligible
+     * @return a {@link List} of {@link Point2D} coordinates for all matching cells
+     */
+    public List<Point2D> findCells(CellFilter cellFilter) {
         List<Point2D> result = new ArrayList<>();
         int n = topology.numCells();
         for (int i = 0; i < n; i++) {
@@ -246,6 +271,34 @@ public record OccupancyMap(GridTopology topology, float[] lidarLogOdds, float[] 
             }
         }
         return nearest;
+    }
+
+    /**
+     * Finds the spatial coordinates of all grid cells that satisfy the given filter condition,
+     * ordered by increasing Euclidean distance from a specified reference point.
+     *
+     * @param cellFilter the predicate used to test whether a cell is eligible
+     * @param ref        the reference 2D point from which distances to cells are measured
+     * @return a {@link List} of {@link Point2D} coordinates for all matching cells, sorted from
+     * nearest to farthest relative to {@code ref}
+     */
+    public List<Point2D> findSortedCell(CellFilter cellFilter, Point2D ref) {
+        record Candidate(Point2D p, double distanceSq) {
+        }
+        List<Candidate> candidates = new ArrayList<>();
+        int n = topology.numCells();
+        for (int i = 0; i < n; i++) {
+            Point2D p = topology.location(i);
+            if (cellFilter.test(p, lidarLogOdds[i], contactsLogOdds[i])) {
+                candidates.add(new Candidate(p, p.distanceSq(ref)));
+            }
+        }
+        candidates.sort(Comparator.comparingDouble(Candidate::distanceSq));
+        List<Point2D> result = new ArrayList<>(candidates.size());
+        for (Candidate candidate : candidates) {
+            result.add(candidate.p);
+        }
+        return result;
     }
 
     /**

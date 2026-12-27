@@ -1,23 +1,25 @@
 package org.mmarini.wheelly.perception;
 
 import java.awt.geom.Point2D;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import static java.util.Objects.requireNonNull;
 
 /**
  * Provides fast collision checking against a 2D occupancy grid using a precomputed
  * Euclidean Distance Transform (EDT) map and grid raycasting.
  *
- * @param width       the number of columns in the grid
- * @param height      the number of rows in the grid
+ * @param topology
  * @param x0          the world X-coordinate of the centre of the bottom-left cell {@code (0, 0)}
  * @param y0          the world Y-coordinate of the centre of the bottom-left cell {@code (0, 0)}
- * @param resolution  the physical size of each grid cell in metres (e.g., {@code 0.05} m/cell)
  * @param distanceMap a 2D matrix {@code [y][x]} containing the Euclidean distance in metres
  *                    from each cell to the nearest obstacle
  */
-public record GridCollisionChecker(int width, int height,
-                                   float x0, float y0, float resolution, // es. 0.05 metri per cella
+public record GridCollisionChecker(GridTopology topology,
+                                   float x0, float y0,
                                    float[][] distanceMap) {
-
     /**
      * Computes the exact Euclidean Distance Transform (EDT) in {@code O(width * height)} time
      * using the Felzenszwalb &amp; Huttenlocher algorithm.
@@ -25,25 +27,29 @@ public record GridCollisionChecker(int width, int height,
      * @param grid       a 2D boolean grid {@code [y][x]} where {@code true} represents an obstacle
      * @param resolution the physical size of each grid cell in metres
      * @return a 2D matrix {@code [y][x]} of Euclidean distances to the nearest obstacle, expressed in metres
+     * (or {@link Float#POSITIVE_INFINITY} if the grid contains no obstacles)
      */
     private static float[][] computeEuclideanDistanceTransform(boolean[][] grid, float resolution) {
         int height = grid.length;
         int width = grid[0].length;
-        float max = 1e18f;
         float[][] dt = new float[height][width];
 
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
-                dt[y][x] = grid[y][x] ? 0 : max;
+                dt[y][x] = grid[y][x] ? 0f : Float.POSITIVE_INFINITY;
             }
         }
 
         // Pass along columns
         float[] f = new float[Math.max(width, height)];
         for (int x = 0; x < width; x++) {
-            for (int y = 0; y < height; y++) f[y] = dt[y][x];
+            for (int y = 0; y < height; y++) {
+                f[y] = dt[y][x];
+            }
             float[] d = edt1D(f, height);
-            for (int y = 0; y < height; y++) dt[y][x] = d[y];
+            for (int y = 0; y < height; y++) {
+                dt[y][x] = d[y];
+            }
         }
 
         // Pass along rows and convert to metric units
@@ -68,8 +74,7 @@ public record GridCollisionChecker(int width, int height,
      */
     public static GridCollisionChecker create(float x0, float y0, float resolution, boolean[][] occupiedGrid) {
         float[][] distanceMap = computeEuclideanDistanceTransform(occupiedGrid, resolution);
-        return new GridCollisionChecker(occupiedGrid[0].length, occupiedGrid.length,
-                x0, y0, resolution, distanceMap);
+        return new GridCollisionChecker(null, x0, y0, distanceMap);
     }
 
     /**
@@ -83,11 +88,20 @@ public record GridCollisionChecker(int width, int height,
         float x0 = (float) (topology.center().getX() - (topology.width() - 1) * topology.cellSize() / 2);
         float y0 = (float) (topology.center().getY() - (topology.height() - 1) * topology.cellSize() / 2);
         boolean[][] occupiedGrid = map.createOccupiedGrid();
-        return create(x0, y0, (float) map.topology().cellSize(), occupiedGrid);
+        return create(topology, x0, y0, occupiedGrid);
+    }
+
+    private static GridCollisionChecker create(GridTopology topology, float x0, float y0, boolean[][] occupiedGrid) {
+        float[][] distanceMap = computeEuclideanDistanceTransform(occupiedGrid, (float) topology.cellSize());
+        return new GridCollisionChecker(topology, x0, y0, distanceMap);
     }
 
     /**
      * Computes the 1D squared Euclidean Distance Transform using the lower envelope of parabolas.
+     * <p>
+     * Infinite input values ({@link Float#POSITIVE_INFINITY}) are skipped safely without producing
+     * {@code NaN} during parabola intersection calculations. If all elements in {@code f} are
+     * infinite, the returned array is filled with {@link Float#POSITIVE_INFINITY}.
      *
      * @param f the 1D array of initial squared distance values
      * @param n the number of elements to process in {@code f}
@@ -97,30 +111,62 @@ public record GridCollisionChecker(int width, int height,
         float[] d = new float[n];
         int[] v = new int[n];
         double[] z = new double[n + 1];
-        int k = 0;
-        v[0] = 0;
-        z[0] = Float.NEGATIVE_INFINITY;
-        z[1] = Float.POSITIVE_INFINITY;
+        int k = -1;
 
-        for (int q = 1; q < n; q++) {
-            double s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2.0 * q - 2.0 * v[k]);
-            while (s <= z[k]) {
-                k--;
-                s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2.0 * q - 2.0 * v[k]);
+        for (int q = 0; q < n; q++) {
+            if (Float.isInfinite(f[q])) {
+                continue;
             }
-            k++;
-            v[k] = q;
-            z[k] = s;
-            z[k + 1] = Float.POSITIVE_INFINITY;
+            if (k < 0) {
+                k = 0;
+                v[0] = q;
+                z[0] = Double.NEGATIVE_INFINITY;
+                z[1] = Double.POSITIVE_INFINITY;
+            } else {
+                double fq = f[q] + (double) q * q;
+                double s = (fq - (f[v[k]] + (double) v[k] * v[k])) / (2.0 * (q - v[k]));
+                while (s <= z[k]) {
+                    k--;
+                    s = (fq - (f[v[k]] + (double) v[k] * v[k])) / (2.0 * (q - v[k]));
+                }
+                k++;
+                v[k] = q;
+                z[k] = s;
+                z[k + 1] = Double.POSITIVE_INFINITY;
+            }
+        }
+
+        if (k < 0) {
+            Arrays.fill(d, Float.POSITIVE_INFINITY);
+            return d;
         }
 
         k = 0;
         for (int q = 0; q < n; q++) {
-            while (z[k + 1] < q) k++;
+            while (z[k + 1] < q) {
+                k++;
+            }
             float dx = q - v[k];
             d[q] = dx * dx + f[v[k]];
         }
         return d;
+    }
+
+    public GridCollisionChecker {
+        requireNonNull(topology);
+        requireNonNull(distanceMap);
+    }
+
+    public List<Point2D> findCells(float margin) {
+        List<Point2D> cells = new ArrayList<>();
+        for (int y = 0; y < topology.height(); y++) {
+            for (int x = 0; x < topology.width(); x++) {
+                if (!isCellBlocked(x, y, margin)) {
+                    cells.add(topology.location(y, x));
+                }
+            }
+        }
+        return cells;
     }
 
     /**
@@ -138,7 +184,7 @@ public record GridCollisionChecker(int width, int height,
 
     private boolean isCellBlocked(int x, int y, float margin) {
         // Treat out-of-bounds as a collision
-        if (x < 0 || x >= width || y < 0 || y >= height) {
+        if (x < 0 || y < 0 || x >= topology.width() || y >= topology.height()) {
             return true;
         }
         return distanceMap[y][x] <= margin;
@@ -165,6 +211,8 @@ public record GridCollisionChecker(int width, int height,
         y0 -= this.y0;
         x1 -= this.x0;
         y1 -= this.y0;
+
+        float resolution = (float) topology.cellSize();
 
         float gx0 = (x0 / resolution) + 0.5f;
         float gy0 = (y0 / resolution) + 0.5f;

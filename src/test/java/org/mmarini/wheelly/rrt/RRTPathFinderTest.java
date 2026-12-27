@@ -29,9 +29,10 @@
 package org.mmarini.wheelly.rrt;
 
 import org.junit.jupiter.api.Test;
+import org.mmarini.wheelly.perception.GridCollisionChecker;
 import org.mmarini.wheelly.perception.GridTopology;
-import org.mmarini.wheelly.perception.PointRadarModeller;
-import org.mmarini.wheelly.perception.RadarMap;
+import org.mmarini.wheelly.perception.OccupancyMap;
+import org.mmarini.wheelly.perception.OccupancyMapper;
 
 import java.awt.geom.Point2D;
 import java.util.List;
@@ -60,15 +61,16 @@ class RRTPathFinderTest {
         // Given a radar with unknown cells at distance > 2 m
         GridTopology topology = GridTopology.create(new Point2D.Double(), RADAR_WIDTH, RADAR_HEIGHT, GRID_SIZE);
         Point2D initial = new Point2D.Double();
-        RadarMap map = RadarMap.empty(topology)
-                .map(cell ->
-                        cell.location().distance(initial) < EMPTY_RADIUS
-                                ? cell.addAnechoic(1, PointRadarModeller.DEFAULT_DECAY)
-                                : cell);
+        OccupancyMap map = new OccupancyMapBuilder(topology)
+                .mapLidars((p, l, c) ->
+                        p.distance(initial) < EMPTY_RADIUS
+                                ? OccupancyMapper.DEFAULT_LIDAR_LOG_MIN : l)
+                .build();
         Random random = new Random(SEED);
         // Given the related pathfinder
         RRTPathFinder.Config config1 = new RRTPathFinder.Config(DEFAULT_GROWTH_DISTANCE, NEAREST_TARGET_PROB, FREE_PROB, initial);
-        RRTPathFinder pathFinder = RRTPathFinder.createUnknownTargets(config1, map, DEFAULT_SAFETY_DISTANCE, random);
+        GridCollisionChecker checker = GridCollisionChecker.create(map);
+        RRTPathFinder pathFinder = RRTPathFinder.createUnknownTargets(config1, map, checker, DEFAULT_SAFETY_DISTANCE, random);
 
         // Then the target should not be empty
         assertFalse(pathFinder.targets().isEmpty());

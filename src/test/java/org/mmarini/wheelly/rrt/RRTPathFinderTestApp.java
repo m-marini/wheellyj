@@ -30,11 +30,8 @@ package org.mmarini.wheelly.rrt;
 
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.disposables.Disposable;
-import org.jetbrains.annotations.NotNull;
 import org.mmarini.Tuple2;
-import org.mmarini.wheelly.perception.GridTopology;
-import org.mmarini.wheelly.perception.RadarMap;
-import org.mmarini.wheelly.perception.RadarMapBuilder;
+import org.mmarini.wheelly.perception.*;
 import org.mmarini.wheelly.swing.BaseShape;
 import org.mmarini.wheelly.swing.CompositeShape;
 import org.mmarini.wheelly.swing.MapPanel;
@@ -68,7 +65,6 @@ public class RRTPathFinderTestApp {
     public static final int SEED = 1234;
     public static final int TICK_INTERVAL = 10;
     public static final Color EDGE_COLOR = new Color(0f, 0.5f, 0);
-    public static final double KNWON_RADIUS = 2;
     public static final String ROBOT_ID = "^";
     public static final String MAP_TEXT = """
             +++++++++++++++++
@@ -90,29 +86,10 @@ public class RRTPathFinderTestApp {
             +++++++++++++++++
             """;
     private static final Logger logger = LoggerFactory.getLogger(RRTPathFinderTestApp.class);
-    private static final double AREA_LIMITS = 2;
 
-    @NotNull
-    private static RadarMap createMap(Point2D robotLocation) {
-        return RadarMap.empty(DEFAULT_TOPOLOGY)
-                .map(cell -> {
-                            Point2D location = cell.location();
-                            return location.getX() == -AREA_LIMITS || location.getX() == AREA_LIMITS
-                                    || location.getY() == -AREA_LIMITS || location.getY() == AREA_LIMITS
-                                    || location.getX() == 1 && location.getY() == 1
-                                    ? cell.addEchogenic(1, 1)
-                                    : location.distance(robotLocation) <= KNWON_RADIUS
-                                    ? cell.addAnechoic(1, 1)
-                                    : cell;
-                        }
-                );
-    }
-
-    private static RadarMap createMap(String map) {
-        return new RadarMapBuilder()
-                .radarSize(DEFAULT_TOPOLOGY.width(), DEFAULT_TOPOLOGY.height())
-                .gridSize(DEFAULT_TOPOLOGY.cellSize())
-                .radarMap(map)
+    private static OccupancyMap createMap(String map) {
+        return new OccupancyMapBuilder(DEFAULT_TOPOLOGY)
+                .loadMap(map)
                 .build();
     }
 
@@ -131,14 +108,14 @@ public class RRTPathFinderTestApp {
 
     private final MapPanel mapPanel;
     private final Point2D robotLocation;
-    private final RadarMap radarMap;
+    private final OccupancyMap map;
     private RRTPathFinder pathFinder;
     private Disposable disposable;
 
     public RRTPathFinderTestApp() {
         mapPanel = new MapPanel();
         this.robotLocation = readRobotLocation(MAP_TEXT);
-        radarMap = createMap(MAP_TEXT);
+        map = createMap(MAP_TEXT);
     }
 
     private void run() {
@@ -147,11 +124,12 @@ public class RRTPathFinderTestApp {
         layHorizontally(frame);
         frame.setVisible(true);
         mapPanel.robot(robotLocation, DEG0, DEG0, MAX_RADAR_DISTANCE);
-        mapPanel.radarMap(radarMap);
+        mapPanel.occupancyMap(map);
 
         Random random = new Random(SEED);
         RRTPathFinder.Config config1 = new RRTPathFinder.Config(DEFAULT_GROWTH_DISTANCE, NEAREST_TARGET_PROB, FREE_PROB, robotLocation);
-        this.pathFinder = RRTPathFinder.createUnknownTargets(config1, radarMap, 0.221, random);
+        GridCollisionChecker checker = GridCollisionChecker.create(map);
+        this.pathFinder = RRTPathFinder.createUnknownTargets(config1, map, checker, 0.221f, random);
         pathFinder.init();
         disposable = Flowable.interval(TICK_INTERVAL, TimeUnit.MILLISECONDS, hu.akarnokd.rxjava3.swing.SwingSchedulers.edt())
                 .subscribe(this::tick);
@@ -168,10 +146,6 @@ public class RRTPathFinderTestApp {
             return;
         }
         pathFinder.grow();
-        /*
-        pathFinder.freeLocations();
-        pathFinder.last();
-         */
         Stream<BaseShape> goalShapes = goals.stream()
                 .map(center ->
                         createCircle(new Color(1f, 1f, 0, 0.5f), BORDER_STROKE, true, center, 0.1f)

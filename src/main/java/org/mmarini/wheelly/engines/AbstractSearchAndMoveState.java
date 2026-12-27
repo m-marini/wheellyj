@@ -76,9 +76,9 @@ public abstract class AbstractSearchAndMoveState extends TimeOutState {
     public static final String MIN_GOALS_ID = "minGoals";
     public static final String SAFETY_DISTANCE_ID = "safetyDistance";
     public static final String SEED_ID = "seed";
-    public static final double DEFAULT_GROWTH_DISTANCE = 0.5;
+    public static final float DEFAULT_GROWTH_DISTANCE = 0.5f;
     public static final long DEFAULT_MAX_SEARCH_TIME = 3600000;
-    public static final double DEFAULT_SAFETY_DISTANCE = 0.3;
+    public static final float DEFAULT_SAFETY_DISTANCE = 0.3f;
     private static final Logger logger = LoggerFactory.getLogger(AbstractSearchAndMoveState.class);
     private final int maxIterations;
     private final int minGoals;

@@ -47,7 +47,7 @@ import static org.mmarini.wheelly.utils.Utils.MM;
 
 class SearchLabelStateTest {
 
-    public static final double TARGET_DISTANCE = 0.4;
+    public static final float TARGET_DISTANCE = 0.4f;
 
     private SearchLabelState state;
 
@@ -107,6 +107,6 @@ class SearchLabelStateTest {
         assertThat(path, hasSize(greaterThanOrEqualTo(1)));
         Point2D target = path.getLast();
         double at = marker.distance(target);
-        assertThat(at, lessThanOrEqualTo(TARGET_DISTANCE));
+        assertThat(at, lessThanOrEqualTo((double) TARGET_DISTANCE));
     }
 }

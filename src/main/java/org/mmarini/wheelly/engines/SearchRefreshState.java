@@ -30,6 +30,7 @@ package org.mmarini.wheelly.engines;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import org.mmarini.wheelly.control.RobotStatus;
+import org.mmarini.wheelly.perception.GridCollisionChecker;
 import org.mmarini.wheelly.perception.RadarMap;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.rrt.RRTPathFinder;
@@ -58,10 +59,10 @@ import java.util.function.Function;
  */
 public class SearchRefreshState extends AbstractSearchAndMoveState {
     public static final double CM = 10e-3;
-    private static final Logger logger = LoggerFactory.getLogger(SearchRefreshState.class);
-    private static final String SCHEMA_NAME = "https://mmarini.org/wheelly/state-search-refresh-schema-0.1";
     public static final double NEAREST_TARGET_PROB = 0.05;
     public static final double FREE_PROB = 0.9;
+    private static final Logger logger = LoggerFactory.getLogger(SearchRefreshState.class);
+    private static final String SCHEMA_NAME = "https://mmarini.org/wheelly/state-search-refresh-schema-0.1";
 
     /**
      * Returns the exploring state from configuration
@@ -84,15 +85,16 @@ public class SearchRefreshState extends AbstractSearchAndMoveState {
         ProcessorCommand onEntry = ProcessorCommand.create(root, locator.path("onEntry"));
         ProcessorCommand onExit = ProcessorCommand.create(root, locator.path("onExit"));
         long timeout = locator.path(TIMEOUT_ID).getNode(root).asLong(DEFAULT_TIMEOUT);
-        double safetyDistance = locator.path(SAFETY_DISTANCE_ID).getNode(root).asDouble(DEFAULT_SAFETY_DISTANCE);
+        float safetyDistance = (float) locator.path(SAFETY_DISTANCE_ID).getNode(root).asDouble(DEFAULT_SAFETY_DISTANCE);
         Function<ProcessorContextApi, RRTPathFinder> pathFinderSupplier = context -> {
             WorldModel worldModel = context.worldModel();
+            GridCollisionChecker checker = context.worldModel().collisionChecker();
             RadarMap map = worldModel.radarMap();
             RobotStatus status = worldModel.robotStatus();
             Point2D robotLocation = status.location();
             double maxDistance = status.robotSpec().maxRadarDistance();
             RRTPathFinder.Config config = new RRTPathFinder.Config(growthDistance, NEAREST_TARGET_PROB, FREE_PROB, robotLocation);
-            return RRTPathFinder.createLeastEmptyTargets(config, map, safetyDistance + CM, maxDistance, random);
+            return RRTPathFinder.createLeastEmptyTargets(config, map, checker, safetyDistance + (float) CM, maxDistance, random);
         };
         return new SearchRefreshState(id, onInit, onEntry, onExit, timeout, maxIterations, minGoals, maxSearchTime, pathFinderSupplier);
     }
