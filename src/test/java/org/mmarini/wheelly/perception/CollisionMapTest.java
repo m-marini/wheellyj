@@ -38,7 +38,7 @@ import static java.lang.Math.sqrt;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class GridCollisionCheckerTest {
+class CollisionMapTest {
     static final float D0 = 0;
     static final float D1 = 0.2f;
     static final float D2 = 0.4f;
@@ -53,85 +53,85 @@ class GridCollisionCheckerTest {
     static final float D24 = (float) (0.2 * sqrt(4 + 16));
     static final float D33 = (float) (0.2 * sqrt(9 + 9));
     static final float D34 = (float) (0.2 * sqrt(9 + 16));
-    private static final GridTopology TOPOLOGY = GridTopology.create(new Point2D.Float(), 5, 5, 0.2);
+    private static final SquareGridTopology TOPOLOGY = SquareGridTopology.fromCenter(0, 0, 5, 0.2f);
 
     @Test
     void testCreate() {
-        boolean[][] map = new boolean[][]{
-                {false, false, false, false, false},
-                {false, false, false, false, false},
-                {false, false, true, false, false},
-                {false, false, false, false, false},
-                {false, false, false, false, false},
+        boolean[] map = new boolean[]{
+                false, false, false, false, false,
+                false, false, false, false, false,
+                false, false, true, false, false,
+                false, false, false, false, false,
+                false, false, false, false, false
         };
-        GridCollisionChecker checker = GridCollisionChecker.create(0, 0, 0.2f, map);
+        CollisionMap checker = CollisionMap.create(TOPOLOGY, map);
 
         float d11 = (float) (0.2 * sqrt(1 + 1));
         float d12 = (float) (0.2 * sqrt(1 + 4));
         float d22 = (float) (0.2 * sqrt(4 + 4));
 
-        assertArrayEquals(new float[][]{
-                {d22, d12, 0.4f, d12, d22},
-                {d12, d11, 0.2f, d11, d12},
-                {0.4f, 0.2f, 0, 0.2f, 0.4f},
-                {d12, d11, 0.2f, d11, d12},
-                {d22, d12, 0.4f, d12, d22},
+        assertArrayEquals(new float[]{
+                d22, d12, 0.4f, d12, d22,
+                d12, d11, 0.2f, d11, d12,
+                0.4f, 0.2f, 0, 0.2f, 0.4f,
+                d12, d11, 0.2f, d11, d12,
+                d22, d12, 0.4f, d12, d22,
         }, checker.distanceMap());
     }
 
     @Test
     void testCreate1() {
-        boolean[][] map = new boolean[][]{
-                {false, false, false, false, false},
-                {true, false, false, false, false},
-                {false, false, false, false, false},
-                {false, false, false, false, false},
-                {false, false, false, false, false},
+        boolean[] map = new boolean[]{
+                false, false, false, false, false,
+                true, false, false, false, false,
+                false, false, false, false, false,
+                false, false, false, false, false,
+                false, false, false, false, false,
         };
-        GridCollisionChecker checker = GridCollisionChecker.create(0, 0, 0.2f, map);
+        CollisionMap checker = CollisionMap.create(TOPOLOGY, map);
 
-        assertArrayEquals(new float[][]{
-                {D1, D11, D12, D13, D14},
-                {D0, D1, D2, D3, D4},
-                {D1, D11, D12, D13, D14},
-                {D2, D12, D22, D23, D24},
-                {D3, D13, D23, D33, D34},
+        assertArrayEquals(new float[]{
+                D1, D11, D12, D13, D14,
+                D0, D1, D2, D3, D4,
+                D1, D11, D12, D13, D14,
+                D2, D12, D22, D23, D24,
+                D3, D13, D23, D33, D34,
         }, checker.distanceMap());
     }
 
     @Test
     void testCreate2() {
-        boolean[][] map = new boolean[][]{
-                {false, false, false, false, false},
-                {true, false, false, false, false},
-                {false, false, false, false, false},
-                {false, false, false, false, false},
-                {false, false, false, false, true},
+        boolean[] map = new boolean[]{
+                false, false, false, false, false,
+                true, false, false, false, false,
+                false, false, false, false, false,
+                false, false, false, false, false,
+                false, false, false, false, true,
         };
-        GridCollisionChecker checker = GridCollisionChecker.create(0, 0, 0.2f, map);
+        CollisionMap checker = CollisionMap.create(TOPOLOGY, map);
 
-        assertArrayEquals(new float[][]{
-                {D1, D11, D12, D13, D4},
-                {D0, D1, D2, D3, D3},
-                {D1, D11, D12, D12, D2},
-                {D2, D12, D12, D11, D1},
-                {D3, D3, D2, D1, 0},
+        assertArrayEquals(new float[]{
+                D1, D11, D12, D13, D4,
+                D0, D1, D2, D3, D3,
+                D1, D11, D12, D12, D2,
+                D2, D12, D12, D11, D1,
+                D3, D3, D2, D1, 0,
         }, checker.distanceMap());
     }
 
     @Test
     void testCreateByMap() {
-        OccupancyMap map = OccupancyMap.create(TOPOLOGY);
-        map.lidarLogOdds()[map.topology().indexOf(-0.4, -0.2)] = 3.5f;
-        map.lidarLogOdds()[map.topology().indexOf(0.4, 0.4)] = 3.5f;
-        GridCollisionChecker checker = GridCollisionChecker.create(map);
+        OccupancyMap1 map = OccupancyMap1.create(TOPOLOGY);
+        map.lidarLogOdds()[map.topology().indexOf(-0.4f, -0.2f)] = 3.5f;
+        map.lidarLogOdds()[map.topology().indexOf(0.4f, 0.4f)] = 3.5f;
+        CollisionMap checker = CollisionMap.create(map);
 
-        assertArrayEquals(new float[][]{
-                {D1, D11, D12, D13, D4},
-                {D0, D1, D2, D3, D3},
-                {D1, D11, D12, D12, D2},
-                {D2, D12, D12, D11, D1},
-                {D3, D3, D2, D1, 0},
+        assertArrayEquals(new float[]{
+                D1, D11, D12, D13, D4,
+                D0, D1, D2, D3, D3,
+                D1, D11, D12, D12, D2,
+                D2, D12, D12, D11, D1,
+                D3, D3, D2, D1, 0,
         }, checker.distanceMap());
     }
 
@@ -155,14 +155,14 @@ class GridCollisionCheckerTest {
     void testIsTrajectoryColliding(float x0, float y0, float x1, float y1, float margin,
                                    boolean expected) {
 
-        boolean[][] map = new boolean[][]{
-                {false, false, false, false, false},
-                {true, false, false, false, false},
-                {false, false, false, false, false},
-                {false, false, false, false, false},
-                {false, false, false, false, true},
+        boolean[] map = new boolean[]{
+                false, false, false, false, false,
+                true, false, false, false, false,
+                false, false, false, false, false,
+                false, false, false, false, false,
+                false, false, false, false, true,
         };
-        GridCollisionChecker checker = GridCollisionChecker.create(0, 0, 100f, map);
+        CollisionMap checker = CollisionMap.create(new SquareGridTopology(0, 0, 5, 100f), map);
 
         boolean result1 = checker.isTrajectoryColliding(x0, y0, x1, y1, margin);
         boolean result2 = checker.isTrajectoryColliding(x1, y1, x0, y0, margin);
@@ -180,16 +180,29 @@ class GridCollisionCheckerTest {
     })
     void testIsTrajectoryCollidingMap(float x0, float y0, float x1, float y1, float margin,
                                       boolean expected) {
-        OccupancyMap map = OccupancyMap.create(TOPOLOGY);
-        map.lidarLogOdds()[map.topology().indexOf(-0.4, -0.2)] = 3.5f;
-        map.lidarLogOdds()[map.topology().indexOf(0.4, 0.4)] = 3.5f;
-        GridCollisionChecker checker = GridCollisionChecker.create(map);
+        OccupancyMap1 map = OccupancyMap1.create(TOPOLOGY);
+        map.lidarLogOdds()[map.topology().indexOf(-0.4f, -0.2f)] = 3.5f;
+        map.lidarLogOdds()[map.topology().indexOf(0.4f, 0.4f)] = 3.5f;
+        CollisionMap checker = CollisionMap.create(map);
 
 
         boolean result1 = checker.isTrajectoryColliding(x0, y0, x1, y1, margin);
         boolean result2 = checker.isTrajectoryColliding(x1, y1, x0, y0, margin);
+        boolean result3 = checker.isTrajectoryColliding(new Point2D.Float(x0, y0), new Point2D.Float(x1, y1), margin);
 
         assertEquals(expected, result1);
         assertEquals(expected, result2);
+        assertEquals(expected, result3);
     }
+
+    @Test
+    void testEdt1DDominatedParabola() {
+        float[] f = {0f, 10f, 0f};
+        float[] expected = {0f, 1f, 0f};
+
+        float[] result = CollisionMap.edt1D(f, f.length);
+
+        assertArrayEquals(expected, result, 1e-5f);
+    }
+
 }
