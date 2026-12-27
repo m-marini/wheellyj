@@ -146,9 +146,10 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
     private Point2D findObstacleLocation(WorldModel worldModel) {
         OccupancyMap map = worldModel.occupancyMap();
         Point2D.Float robotLocation = toPoint2DFloat(worldModel.robotStatus().location());
-        CellFilter<? extends WithTopology> nn = near(robotLocation, config.minObstacleDistance()).not();
-        // TODO
-        CellFilter<OccupancyMap> filter = occupiedCell().and((CellFilter<OccupancyMap>) nn);
+        CellFilter<OccupancyMap> filter = occupiedCell()
+                .and(
+                        near(robotLocation, config.minObstacleDistance())
+                                .not());
         return map.findNearestCell(robotLocation, filter);
     }
 

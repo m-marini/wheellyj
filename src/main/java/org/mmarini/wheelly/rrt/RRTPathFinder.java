@@ -202,8 +202,10 @@ public class RRTPathFinder {
     public static RRTPathFinder createUnknownTargets(Config config, OccupancyMap map, CollisionMap checker, float safetyDistance,
                                                      Random random) {
         Point2D.Float initial = toPoint2DFloat(config.initial());
-        CellFilter<? extends WithTopology> n = CellFilter.near(initial, ROBOT_RADIUS + map.topology().resolution());
-        CellFilter<OccupancyMap> f = CellFilter.unknownCell().and((CellFilter<OccupancyMap>) n);
+        CellFilter<OccupancyMap> f = CellFilter.unknownCell()
+                .and(
+                        CellFilter.near(initial, ROBOT_RADIUS + map.topology().resolution())
+                                .not());
         List<Point2D.Float> targetLocations = map.findSortedCells(f, initial);
         // Create the pathfinder to any of the resulting target locations
         return create(config, map, checker, safetyDistance, targetLocations, random);

@@ -63,7 +63,8 @@ class RRTPathFinderTest {
         OccupancyMap map = new OccupancyMapBuilder(topology)
                 .mapLidars((p, l, c) ->
                         p.distance(initial) < EMPTY_RADIUS
-                                ? OccupancyMapper.DEFAULT_LIDAR_LOG_MIN : l)
+                                ? OccupancyMapper.DEFAULT_LIDAR_LOG_MIN
+                                : l)
                 .build();
         Random random = new Random(SEED);
         // Given the related pathfinder

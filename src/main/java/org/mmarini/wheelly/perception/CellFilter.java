@@ -56,10 +56,11 @@ public interface CellFilter<T> {
                 && contacts <= LOG_ODD_THRESHOLD;
     };
 
-    static CellFilter<? extends WithTopology> near(Point2D.Float centre, float distance) {
+    static <T extends WithTopology> CellFilter<T> near(Point2D.Float centre, float distance) {
+        double distanceSq = distance * distance;
         return (map, i) -> {
             Point2D.Float p = map.topology().location(i);
-            return p.distance(centre) < distance;
+            return p.distanceSq(centre) < distanceSq;
         };
     }
 
@@ -90,7 +91,7 @@ public interface CellFilter<T> {
      * @param other a filter that will be logically-ANDed with this filter
      * @return a composed {@code CellFilter} representing the logical AND of this filter and {@code other}
      */
-    default CellFilter<T> and(CellFilter<T> other) {
+    default CellFilter<T> and(CellFilter<? super T> other) {
         return (ctx, index) ->
                 test(ctx, index) && other.test(ctx, index);
     }
@@ -112,7 +113,7 @@ public interface CellFilter<T> {
      * @param other a filter that will be logically-ORed with this filter
      * @return a composed {@code CellFilter} representing the logical OR of this filter and {@code other}
      */
-    default CellFilter<T> or(CellFilter<T> other) {
+    default CellFilter<T> or(CellFilter<? super T> other) {
         return (ctx, index) ->
                 test(ctx, index) || other.test(ctx, index);
     }
