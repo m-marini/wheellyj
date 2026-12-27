@@ -29,9 +29,12 @@
 package org.mmarini.wheelly.perception;
 
 import java.awt.geom.Point2D;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.IntStream;
 
+import static java.lang.Math.floor;
 import static java.lang.String.format;
-import static org.jbox2d.common.MathUtils.floor;
 
 /**
  * Represents the spatial topology of a two-dimensional square grid.
@@ -89,8 +92,42 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
                 y0 + (dimension - 1) * resolution / 2);
     }
 
+    /**
+     * Evaluates a single cell against the given filter and updates the nearest matching cell
+     * if this cell is closer to the target point than the current minimum.
+     *
+     * @param nearest       a single-element array holding the linear index of the closest valid cell found so far
+     * @param minDistanceSq a single-element array holding the squared distance to the closest valid cell found so far
+     * @param map           the grid data structure passed to the filter
+     * @param row           the zero-based row index of the cell to check
+     * @param col           the zero-based column index of the cell to check
+     * @param center        the target spatial coordinates
+     * @param filter        the predicate used to test whether the cell is a valid candidate
+     * @param <T>           the type of the underlying map data
+     */
+    private <T> void checkCell(int[] nearest, double[] minDistanceSq, T map, int row, int col, Point2D.Float center, CellFilter<T> filter) {
+        int idx = encodeIndex(row, col);
+        if (filter.apply(map, idx)) {
+            double d = location(row, col).distanceSq(center);
+            if (d < minDistanceSq[0]) {
+                minDistanceSq[0] = d;
+                nearest[0] = idx;
+            }
+        }
+    }
+
+    /**
+     * Converts a continuous spatial x-coordinate into its corresponding zero-based column index.
+     * <p>
+     * Note that the returned index is unbounded and may be negative or greater than or equal to
+     * {@code dimension} if the coordinate lies outside the grid.
+     * </p>
+     *
+     * @param x the continuous spatial x-coordinate
+     * @return the zero-based column index containing {@code x}
+     */
     public int col(float x) {
-        return floor((x - x0) / resolution + 0.5f);
+        return (int) floor((x - x0) / resolution + 0.5f);
     }
 
     /**
@@ -103,6 +140,16 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
      */
     public boolean contains(int row, int col) {
         return row >= 0 && col >= 0 && row < dimension && col < dimension;
+    }
+
+    public <T> int countCells(T map, CellFilter<T> filter) {
+        int counter = 0;
+        for (int i = 0; i < numCells(); i++) {
+            if (filter.apply(map, i)) {
+                counter++;
+            }
+        }
+        return counter;
     }
 
     /**
@@ -140,6 +187,134 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
     }
 
     /**
+     * Returns a sequential {@link IntStream} of 1D row-major linear indices for all cells
+     * in the grid that satisfy the given {@link CellFilter}.
+     * <p>
+     * Elements are evaluated lazily as the stream is consumed.
+     * </p>
+     *
+     * @param map    the grid data structure passed to the filter
+     * @param filter the predicate used to test each cell
+     * @param <T>    the type of the underlying map data
+     * @return an {@link IntStream} yielding the matching linear cell indices in ascending order
+     */
+    public <T> IntStream findIndices(T map, CellFilter<T> filter) {
+        return IntStream.range(0, numCells())
+                .filter(i -> filter.apply(map, i));
+    }
+
+    /**
+     * Finds the linear index of the closest cell to the specified target point that satisfies
+     * the given {@link CellFilter}.
+     * <p>
+     * The search starts at the cell containing {@code centre} and expands outward in concentric
+     * square rings, terminating early once no subsequent ring can contain a closer cell.
+     * </p>
+     *
+     * @param centre the target spatial coordinates (must lie within the grid bounds)
+     * @param map    the grid data structure passed to the filter
+     * @param filter the predicate used to test whether a cell is a valid candidate
+     * @param <T>    the type of the underlying map data
+     * @return the 1D row-major linear index of the nearest matching cell,
+     * or {@code -1} if no cell in the grid satisfies the filter
+     * @throws IllegalArgumentException if {@code centre} lies outside the grid bounds
+     */
+    public <T> int findNearestIndex(Point2D.Float centre, T map, CellFilter<T> filter) {
+        int d = dimension;
+
+        int centreCol = col(centre.x);
+        int centreRow = row(centre.y);
+        if (!contains(centreRow, centreCol)) {
+            throw new IllegalArgumentException("centre must lie in the grid");
+        }
+
+        int maxRadiusCol = Math.max(centreCol, d - 1 - centreCol);
+        int maxRadiusRow = Math.max(centreRow, d - 1 - centreRow);
+        int maxRadius = Math.max(maxRadiusCol, maxRadiusRow);
+
+        double[] minDistanceSq = new double[]{Double.POSITIVE_INFINITY};
+        int[] nearest = new int[]{-1};
+
+        checkCell(nearest, minDistanceSq, map, centreRow, centreCol, centre, filter);
+
+        for (int r = 1; r <= maxRadius; r++) {
+            double minPossibleDist = (r - 1) * resolution;
+            if (minPossibleDist * minPossibleDist >= minDistanceSq[0]) {
+                break;
+            }
+
+            int minCol = Math.max(0, centreCol - r);
+            int maxCol = Math.min(d - 1, centreCol + r);
+
+            int bottomRow = centreRow - r;
+            if (bottomRow >= 0) {
+                for (int col = minCol; col <= maxCol; col++) {
+                    checkCell(nearest, minDistanceSq, map, bottomRow, col, centre, filter);
+                }
+            }
+            int upperRow = centreRow + r;
+            if (upperRow < d) {
+                for (int col = minCol; col <= maxCol; col++) {
+                    checkCell(nearest, minDistanceSq, map, upperRow, col, centre, filter);
+                }
+            }
+            int leftCol = centreCol - r;
+            int minRow = Math.max(0, centreRow - r + 1);
+            int maxRow = Math.min(d - 1, centreRow + r - 1);
+            if (leftCol >= 0) {
+                for (int row = minRow; row <= maxRow; row++) {
+                    checkCell(nearest, minDistanceSq, map, row, leftCol, centre, filter);
+                }
+            }
+            int rightCol = centreCol + r;
+            if (rightCol < d) {
+                for (int row = minRow; row <= maxRow; row++) {
+                    checkCell(nearest, minDistanceSq, map, row, rightCol, centre, filter);
+                }
+            }
+        }
+        return nearest[0];
+    }
+
+    /**
+     * Finds the 1D row-major linear indices of all cells in the grid that satisfy the given
+     * {@link CellFilter}, sorted in ascending order of Euclidean distance from the specified
+     * reference point.
+     *
+     * @param map    the grid data structure passed to the filter
+     * @param filter the predicate used to test each cell
+     * @param ref    the reference spatial coordinates used to compute distances
+     * @param <T>    the type of the underlying map data
+     * @return an array of matching linear cell indices sorted from nearest to farthest from {@code ref}
+     */
+    public <T> int[] findSortedIndices(T map, CellFilter<T> filter, Point2D.Float ref) {
+        record Candidate(int idx, float distanceSq) implements Comparable<Candidate> {
+            @Override
+            public int compareTo(Candidate o) {
+                return Float.compare(this.distanceSq, o.distanceSq);
+            }
+        }
+        List<Candidate> candidates = new ArrayList<>();
+        for (int row = 0; row < dimension; row++) {
+            float dy = y0 + row * resolution - ref.y;
+            float dySq = dy * dy;
+            for (int col = 0; col < dimension; col++) {
+                int i = encodeIndex(row, col);
+                if (filter.apply(map, i)) {
+                    float dx = x0 + col * resolution - ref.x;
+                    candidates.add(new Candidate(i, dySq + dx * dx));
+                }
+            }
+        }
+        candidates.sort(null);
+        int[] result = new int[candidates.size()];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = candidates.get(i).idx;
+        }
+        return result;
+    }
+
+    /**
      * Computes the continuous spatial coordinates of the centre of the specified cell.
      *
      * @param row the zero-based row index
@@ -153,6 +328,19 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
     }
 
     /**
+     * Computes the continuous spatial coordinates of the centre of the cell at the specified linear index.
+     *
+     * @param index the 1D row-major linear cell index
+     * @return a {@link Point2D.Float} representing the spatial centre of the cell,
+     * or {@code null} if the index is out of bounds
+     */
+    public Point2D.Float location(int index) {
+        return (index >= 0 && index < numCells())
+                ? location(index / dimension, index % dimension)
+                : null;
+    }
+
+    /**
      * Returns the total number of cells in the square grid.
      *
      * @return the total cell count ({@code dimension * dimension})
@@ -161,7 +349,17 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
         return dimension * dimension;
     }
 
+    /**
+     * Converts a continuous spatial y-coordinate into its corresponding zero-based row index.
+     * <p>
+     * Note that the returned index is unbounded and may be negative or greater than or equal to
+     * {@code dimension} if the coordinate lies outside the grid.
+     * </p>
+     *
+     * @param y the continuous spatial y-coordinate
+     * @return the zero-based row index containing {@code y}
+     */
     public int row(float y) {
-        return floor((y - y0) / resolution + 0.5f);
+        return (int) floor((y - y0) / resolution + 0.5f);
     }
 }
