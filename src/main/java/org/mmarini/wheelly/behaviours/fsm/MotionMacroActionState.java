@@ -264,7 +264,7 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
         Angle targetDir = isForward
                 ? robotDir
                 : robotDir.opposite();
-        Point2D target = targetDir.at(robotStatus.location(),
+        Point2D target = targetDir.atDouble(robotStatus.location(),
                 config.microDistance() + robotStatus.robotSpec().targetRange());
         MotionStatus moveStatus = isForward
                 ? MotionStatus.forward(target)

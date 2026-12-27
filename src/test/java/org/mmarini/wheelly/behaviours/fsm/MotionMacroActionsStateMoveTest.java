@@ -130,8 +130,8 @@ class MotionMacroActionsStateMoveTest {
                 .robotStatus()
                 .robotSpec()
                 .targetRange();
-        Point2D target1 = robotDir.opposite().at(robotLocation, targetRange + DEFAULT_SAFE_DISTANCE);
-        Point2D target2 = robotDir.opposite().at(robotLocation, targetRange + DEFAULT_SAFE_DISTANCE + MOVE_DISTANCE);
+        Point2D target1 = robotDir.opposite().atDouble(robotLocation, targetRange + DEFAULT_SAFE_DISTANCE);
+        Point2D target2 = robotDir.opposite().atDouble(robotLocation, targetRange + DEFAULT_SAFE_DISTANCE + MOVE_DISTANCE);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init
                 .add(builder)
@@ -298,7 +298,7 @@ class MotionMacroActionsStateMoveTest {
         // Given robot location
         Point2D robotLocation = new Point2D.Double(x, y);
         // And location target point
-        Point2D target = Angle.fromDeg(robotDeg).opposite().at(robotLocation, DEFAULT_MICRO_DISTANCE + DEFAULT_TARGET_RANGE);
+        Point2D target = Angle.fromDeg(robotDeg).opposite().atDouble(robotLocation, DEFAULT_MICRO_DISTANCE + DEFAULT_TARGET_RANGE);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
@@ -362,7 +362,7 @@ class MotionMacroActionsStateMoveTest {
         // Given robot location
         Point2D robotLocation = new Point2D.Double(x, y);
         // And location target point
-        Point2D target = Angle.fromDeg(robotDeg).at(robotLocation, DEFAULT_MICRO_DISTANCE + DEFAULT_TARGET_RANGE);
+        Point2D target = Angle.fromDeg(robotDeg).atDouble(robotLocation, DEFAULT_MICRO_DISTANCE + DEFAULT_TARGET_RANGE);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
@@ -427,7 +427,7 @@ class MotionMacroActionsStateMoveTest {
         // Given robot location
         Point2D robotLocation = new Point2D.Double(x, y);
         // And location target point
-        Point2D target = Angle.fromDeg(robotDeg).at(robotLocation, DEFAULT_MICRO_DISTANCE + DEFAULT_TARGET_RANGE);
+        Point2D target = Angle.fromDeg(robotDeg).atDouble(robotLocation, DEFAULT_MICRO_DISTANCE + DEFAULT_TARGET_RANGE);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()

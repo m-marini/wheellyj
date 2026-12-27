@@ -105,9 +105,9 @@ public interface AreaExpression {
     static AreaExpression angle(Point2D center, Angle direction, Angle fov, double size) {
         Angle halfFov = fov.div(2);
         Angle rightDir = direction.sub(halfFov);
-        Point2D rightPoint = rightDir.add(Angle.DEG270).at(center, size);
+        Point2D rightPoint = rightDir.add(Angle.DEG270).atDouble(center, size);
         Angle leftDir = direction.add(halfFov);
-        Point2D leftPoint = leftDir.add(Angle.DEG90).at(center, size);
+        Point2D leftPoint = leftDir.add(Angle.DEG90).atDouble(center, size);
         return and(rightHalfPlane(rightPoint, rightDir),
                 rightHalfPlane(leftPoint, leftDir.opposite()));
     }

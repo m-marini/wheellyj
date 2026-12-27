@@ -74,14 +74,14 @@ class MovePathStateTest {
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
-    WorldModelBuilder builder;
+    WorldModelBuilder<?> builder;
     MovePathState state;
     List<FSMContext> onCompletionContexts;
     List<FSMContext> onContactContexts;
 
     @BeforeEach
     void setUp() {
-        this.builder = new WorldModelBuilder();
+        this.builder = new WorldModelBuilder<>();
         this.onCompletionContexts = new ArrayList<>();
         this.onContactContexts = new ArrayList<>();
         this.state = new MovePathState()
@@ -395,9 +395,9 @@ class MovePathStateTest {
         Point2D robotLocation = new Point2D.Double(x, y);
         // And path points
         Angle heading0 = Angle.fromDeg(robotDeg).add(DIR_DEG_0);
-        Point2D target0 = heading0.at(robotLocation, DISTANCE0);
+        Point2D target0 = heading0.atDouble(robotLocation, DISTANCE0);
         Angle heading1 = DIR_DEG_1.add(heading0);
-        Point2D target1 = heading1.at(target0, DISTANCE1);
+        Point2D target1 = heading1.atDouble(target0, DISTANCE1);
         List<Point2D> path = List.of(target0, target1);
         // And context
         Iterator<MockFSMContext> iter = MockFSMContext.builder()

@@ -189,7 +189,7 @@ class SimRobotTest {
         Angle robotDirection = Angle.fromDeg(robotDeg);
         this.robot.robotDir(robotDirection);
         Point2D target = Angle.fromDeg(targetAngle).add(robotDirection)
-                .at(ORIGIN, targetDistance);
+                .atDouble(ORIGIN, targetDistance);
         long rt = 10000;
         List<WheellyMotionMessage> motions = new ArrayList<>();
         robot.addOnMotion(motions::add);
@@ -274,7 +274,7 @@ class SimRobotTest {
         Angle robotDirection = Angle.fromDeg(robotDeg);
         this.robot.robotDir(robotDirection);
         Point2D target = Angle.fromDeg(targetAngle).add(robotDirection)
-                .at(ORIGIN, targetDistance);
+                .atDouble(ORIGIN, targetDistance);
         List<WheellyMotionMessage> motions = new ArrayList<>();
         robot.addOnMotion(motions::add);
 
@@ -354,7 +354,7 @@ class SimRobotTest {
         Angle targetDir = Angle.fromDeg(targetDeg).add(robotDir);
         // And a tracking target
         Point2D headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
-        Point2D target = targetDir.at(headPosition, targetDistance);
+        Point2D target = targetDir.atDouble(headPosition, targetDistance);
         // And a sim robot connected and robotConfigured
         robot.robotPos(x, y);
         robot.robotDir(robotDir);
@@ -393,7 +393,7 @@ class SimRobotTest {
         Angle targetDir = Angle.fromDeg(targetDeg).add(robotDir);
         // And a tracking target
         Point2D headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
-        Point2D target = targetDir.at(headPosition, targetDistance);
+        Point2D target = targetDir.atDouble(headPosition, targetDistance);
         // And a sim robot connected and robotConfigured
         robot.robotPos(x, y);
         robot.robotDir(robotDir);
@@ -432,7 +432,7 @@ class SimRobotTest {
         Angle targetDir = Angle.fromDeg(targetDeg).add(robotDir);
         // And a tracking target
         Point2D headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
-        Point2D target = targetDir.at(headPosition, targetDistance);
+        Point2D target = targetDir.atDouble(headPosition, targetDistance);
         // And a sim robot connected and robotConfigured
         robot.robotPos(x, y);
         robot.robotDir(robotDir);
@@ -471,7 +471,7 @@ class SimRobotTest {
         Angle targetDir = Angle.fromDeg(targetDeg).add(robotDir);
         // And a tracking target
         Point2D headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
-        Point2D target = targetDir.at(headPosition, targetDistance);
+        Point2D target = targetDir.atDouble(headPosition, targetDistance);
         // And a sim robot connected and robotConfigured
         robot.robotPos(x, y);
         robot.robotDir(robotDir);
@@ -543,7 +543,7 @@ class SimRobotTest {
         Angle targetDir = Angle.fromDeg(targetDeg).add(robotDir);
         // And a tracking target
         Point2D headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
-        Point2D target = targetDir.at(headPosition, targetDistance);
+        Point2D target = targetDir.atDouble(headPosition, targetDistance);
         // And a sim robot connected and robotConfigured
         robot.robotPos(x, y);
         robot.robotDir(robotDir);
@@ -582,7 +582,7 @@ class SimRobotTest {
         Angle targetDir = Angle.fromDeg(targetDeg).add(robotDir);
         // And a tracking target
         Point2D headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
-        Point2D target = targetDir.at(headPosition, targetDistance);
+        Point2D target = targetDir.atDouble(headPosition, targetDistance);
         // And a sim robot connected and robotConfigured
         robot.robotPos(x, y);
         robot.robotDir(robotDir);
@@ -621,7 +621,7 @@ class SimRobotTest {
         Angle targetDir = Angle.fromDeg(targetDeg).add(robotDir);
         // And a tracking target
         Point2D headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
-        Point2D target = targetDir.at(headPosition, targetDistance);
+        Point2D target = targetDir.atDouble(headPosition, targetDistance);
         // And a sim robot connected and robotConfigured
         robot.robotPos(x, y);
         robot.robotDir(robotDir);
@@ -660,7 +660,7 @@ class SimRobotTest {
         Angle targetDir = Angle.fromDeg(targetDeg).add(robotDir);
         // And a tracking target
         Point2D headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
-        Point2D target = targetDir.at(headPosition, targetDistance);
+        Point2D target = targetDir.atDouble(headPosition, targetDistance);
         // And a sim robot connected and robotConfigured
         robot.robotPos(x, y);
         robot.robotDir(robotDir);
@@ -894,7 +894,7 @@ class SimRobotTest {
         // Given a robot connected and robotConfigured
         Angle robotDirection = Angle.fromDeg(robotDeg);
         this.robot.robotDir(robotDirection);
-        Point2D target = robotDirection.opposite().at(ORIGIN, MAX_DISTANCE);
+        Point2D target = robotDirection.opposite().atDouble(ORIGIN, MAX_DISTANCE);
 
         // When move to 0 DEG at max power
         long rt = 10000;
@@ -904,7 +904,7 @@ class SimRobotTest {
 
         // Then the location should be the expected location
         double expDistance = MAX_ACC / JBOX_SCALE / 2 * INTERVAL * INTERVAL * 1e-3 * 1e-3;
-        Point2D expLocation = robotDirection.opposite().at(ORIGIN, expDistance);
+        Point2D expLocation = robotDirection.opposite().atDouble(ORIGIN, expDistance);
 
         assertThat(robot.location(), pointCloseTo(expLocation, MM));
     }
@@ -917,7 +917,7 @@ class SimRobotTest {
         // Given a robot connected and robotConfigured
         Angle robotDirection = Angle.fromDeg(robotDeg);
         this.robot.robotDir(robotDirection);
-        Point2D target = robotDirection.at(ORIGIN, MAX_DISTANCE);
+        Point2D target = robotDirection.atDouble(ORIGIN, MAX_DISTANCE);
 
         // When move to 0 DEG at max power
         long rt = 10000;
@@ -927,7 +927,7 @@ class SimRobotTest {
 
         // Then the location should be the expected location
         double expDistance = MAX_ACC / JBOX_SCALE / 2 * INTERVAL * INTERVAL * 1e-3 * 1e-3;
-        Point2D expLocation = robotDirection.at(ORIGIN, expDistance);
+        Point2D expLocation = robotDirection.atDouble(ORIGIN, expDistance);
 
         assertThat(robot.location(), pointCloseTo(expLocation, MM));
     }

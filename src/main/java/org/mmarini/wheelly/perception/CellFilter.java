@@ -28,22 +28,56 @@
 
 package org.mmarini.wheelly.perception;
 
+/**
+ * Represents a predicate (boolean-valued function) used to evaluate cells within a grid context.
+ * <p>
+ * This is a {@link FunctionalInterface} whose functional method is {@link #test(Object, int)}.
+ * </p>
+ *
+ * @param <T> the type of the grid context or map data structure being queried
+ */
 public interface CellFilter<T> {
+
+    /**
+     * Returns a composed {@code CellFilter} that represents a short-circuiting logical AND of
+     * this filter and another.
+     *
+     * @param other a filter that will be logically-ANDed with this filter
+     * @return a composed {@code CellFilter} representing the logical AND of this filter and {@code other}
+     */
     default CellFilter<T> and(CellFilter<T> other) {
         return (ctx, index) ->
-                !apply(ctx, index) && other.apply(ctx, index);
+                test(ctx, index) && other.test(ctx, index);
     }
 
-
-    boolean apply(T context, int index);
-
+    /**
+     * Returns a {@code CellFilter} that represents the logical negation of this filter.
+     *
+     * @return a filter representing the logical negation of this filter
+     */
     default CellFilter<T> not() {
         return (ctx, index) ->
-                !apply(ctx, index);
+                !test(ctx, index);
     }
 
+    /**
+     * Returns a composed {@code CellFilter} that represents a short-circuiting logical OR of
+     * this filter and another.
+     *
+     * @param other a filter that will be logically-ORed with this filter
+     * @return a composed {@code CellFilter} representing the logical OR of this filter and {@code other}
+     */
     default CellFilter<T> or(CellFilter<T> other) {
         return (ctx, index) ->
-                !apply(ctx, index) || other.apply(ctx, index);
+                test(ctx, index) || other.test(ctx, index);
     }
+
+    /**
+     * Evaluates this filter on the given grid context and 1D cell index.
+     *
+     * @param context the grid context or map data structure
+     * @param index   the 1D row-major linear cell index
+     * @return {@code true} if the cell matches the filter criteria; {@code false} otherwise
+     */
+    boolean test(T context, int index);
 }

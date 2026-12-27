@@ -99,7 +99,7 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
      */
     public T addMarker(int id, double markerDeg, double markerDistance) {
         Angle robotMarkerDir = Angle.fromDeg(markerDeg).add(robotDir());
-        Point2D markerLocation = robotMarkerDir.at(robotLocation(), markerDistance);
+        Point2D markerLocation = robotMarkerDir.atDouble(robotLocation(), markerDistance);
         markersBuilder.addMarker(id, markerLocation);
         return self();
     }

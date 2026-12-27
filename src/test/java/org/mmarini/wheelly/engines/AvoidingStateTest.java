@@ -159,7 +159,7 @@ class AvoidingStateTest {
         // And the target point must at the safety distance
         Angle robotDir = context.worldModel().robotStatus().direction();
         Point2D robotLocation = context.worldModel().robotStatus().location();
-        Point2D safePoint = robotDir.opposite().at(robotLocation, DEFAULT_SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
+        Point2D safePoint = robotDir.opposite().atDouble(robotLocation, DEFAULT_SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
         assertThat(commands.motionStatus().target(), pointCloseTo(safePoint, MM));
         // And the head should be frontal
         assertThat(commands.headStatus().direction(), angleCloseTo(0));
@@ -239,7 +239,7 @@ class AvoidingStateTest {
         assertEquals(BACKWARD, commands.motionStatus().status());
         // And the target point must at the safety distance
         RobotStatus status1 = context1.worldModel().robotStatus();
-        Point2D safePoint = status1.direction().opposite().at(status1.location(), DEFAULT_SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
+        Point2D safePoint = status1.direction().opposite().atDouble(status1.location(), DEFAULT_SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
         assertThat(commands.motionStatus().target(), pointCloseTo(safePoint, MM));
         // And the head should be frontal
         assertThat(commands.headStatus().direction(), angleCloseTo(0));
@@ -353,7 +353,7 @@ class AvoidingStateTest {
         // And the target point must at the safety distance
         Angle robotDir = context.worldModel().robotStatus().direction();
         Point2D robotLocation = context.worldModel().robotStatus().location();
-        Point2D safePoint = robotDir.at(robotLocation, DEFAULT_SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
+        Point2D safePoint = robotDir.atDouble(robotLocation, DEFAULT_SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
         assertThat(commands.motionStatus().target(), pointCloseTo(safePoint, MM));
         // And the head should be frontal
         assertThat(commands.headStatus().direction(), angleCloseTo(0));
@@ -434,7 +434,7 @@ class AvoidingStateTest {
         // And the target point must at the safety distance
         RobotStatus status1 = context1.worldModel().robotStatus();
         Point2D safePoint = status1.direction()
-                .at(status1.location(),
+                .atDouble(status1.location(),
                         DEFAULT_SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
         assertThat(commands.motionStatus().target(), pointCloseTo(safePoint, MM));
         // And the head should be frontal

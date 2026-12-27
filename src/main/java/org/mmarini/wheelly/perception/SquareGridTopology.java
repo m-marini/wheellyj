@@ -31,6 +31,7 @@ package org.mmarini.wheelly.perception;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntConsumer;
 import java.util.stream.IntStream;
 
 import static java.lang.Math.floor;
@@ -83,6 +84,62 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
     }
 
     /**
+     * Traverses a straight-line path between two continuous spatial points using Bresenham's
+     * line algorithm, passing the 1D row-major linear index of each visited cell to the given
+     * consumer.
+     *
+     * @param from     the starting spatial coordinates
+     * @param to       the ending spatial coordinates
+     * @param consumer the action to perform on the linear index of each traversed cell
+     */
+    public void bresenham(Point2D.Float from, Point2D.Float to, IntConsumer consumer) {
+        bresenham(row(from), col(from), row(to), col(to), consumer);
+    }
+    /**
+     * Traverses a straight-line path between two grid cells using Bresenham's line algorithm,
+     * passing the 1D row-major linear index of each visited cell within the grid bounds to the
+     * given consumer.
+     * <p>
+     * Both endpoints are inclusive. Any cells along the line that lie outside the grid bounds
+     * are safely skipped.
+     * </p>
+     *
+     * @param r0       the zero-based row index of the starting cell
+     * @param c0       the zero-based column index of the starting cell
+     * @param r1       the zero-based row index of the ending cell
+     * @param c1       the zero-based column index of the ending cell
+     * @param consumer the action to perform on the linear index of each in-bounds traversed cell
+     */
+    public void bresenham(int r0, int c0, int r1, int c1, IntConsumer consumer) {
+        int dr = Math.abs(r1 - r0);
+        int dc = Math.abs(c1 - c0);
+        int sr = r0 < r1 ? 1 : -1;
+        int sc = c0 < c1 ? 1 : -1;
+        int err = dc - dr;
+
+        int r = r0;
+        int c = c0;
+        while (r != r1 || c != c1) {
+            if (contains(r, c)) {
+                consumer.accept(r * dimension + c);
+            }
+
+            int e2 = 2 * err;
+            if (e2 > -dr) {
+                err -= dr;
+                c += sc;
+            }
+            if (e2 < dc) {
+                err += dc;
+                r += sr;
+            }
+        }
+        if (contains(r, c)) {
+            consumer.accept(r * dimension + c);
+        }
+    }
+
+    /**
      * Returns the spatial coordinates of the geometric centre of the grid.
      *
      * @return a {@link Point2D} representing the centre of the grid
@@ -107,13 +164,27 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
      */
     private <T> void checkCell(int[] nearest, double[] minDistanceSq, T map, int row, int col, Point2D.Float center, CellFilter<T> filter) {
         int idx = encodeIndex(row, col);
-        if (filter.apply(map, idx)) {
+        if (filter.test(map, idx)) {
             double d = location(row, col).distanceSq(center);
             if (d < minDistanceSq[0]) {
                 minDistanceSq[0] = d;
                 nearest[0] = idx;
             }
         }
+    }
+
+    /**
+     * Converts continuous spatial coordinates into their corresponding zero-based column index.
+     * <p>
+     * Note that the returned index is unbounded and may be negative or greater than or equal to
+     * {@code dimension} if the point lies outside the grid.
+     * </p>
+     *
+     * @param point the continuous spatial coordinates
+     * @return the zero-based column index containing {@code point.x}
+     */
+    public int col(Point2D.Float point) {
+        return col(point.x);
     }
 
     /**
@@ -154,7 +225,7 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
         int counter = 0;
         int n = numCells();
         for (int i = 0; i < n; i++) {
-            if (filter.apply(map, i)) {
+            if (filter.test(map, i)) {
                 counter++;
             }
         }
@@ -209,7 +280,7 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
      */
     public <T> IntStream findIndices(T map, CellFilter<T> filter) {
         return IntStream.range(0, numCells())
-                .filter(i -> filter.apply(map, i));
+                .filter(i -> filter.test(map, i));
     }
 
     /**
@@ -326,7 +397,7 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
             float dySq = dy * dy;
             for (int col = 0; col < dimension; col++) {
                 int i = encodeIndex(row, col);
-                if (filter.apply(map, i)) {
+                if (filter.test(map, i)) {
                     float dx = x0 + col * resolution - ref.x;
                     candidates.add(new Candidate(i, dySq + dx * dx));
                 }
@@ -339,16 +410,28 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
         }
         return result;
     }
+
     /**
      * Converts continuous spatial coordinates into their corresponding 1D row-major linear cell index.
      *
      * @param ox the continuous spatial x-coordinate
      * @param oy the continuous spatial y-coordinate
      * @return the linear index in the range {@code [0, numCells() - 1]},
-     *         or {@code -1} if the coordinates lie outside the grid bounds
+     * or {@code -1} if the coordinates lie outside the grid bounds
      */
     public int indexOf(float ox, float oy) {
         return encodeIndex(row(oy), col(ox));
+    }
+
+    /**
+     * Converts continuous spatial coordinates into their corresponding 1D row-major linear cell index.
+     *
+     * @param location the continuous spatial coordinates
+     * @return the linear index in the range {@code [0, numCells() - 1]},
+     * or {@code -1} if the coordinates lie outside the grid bounds
+     */
+    public int indexOf(Point2D.Float location) {
+        return indexOf(location.x, location.y);
     }
 
     /**
@@ -384,6 +467,20 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
      */
     public int numCells() {
         return dimension * dimension;
+    }
+
+    /**
+     * Converts continuous spatial coordinates into their corresponding zero-based row index.
+     * <p>
+     * Note that the returned index is unbounded and may be negative or greater than or equal to
+     * {@code dimension} if the point lies outside the grid.
+     * </p>
+     *
+     * @param point the continuous spatial coordinates
+     * @return the zero-based row index containing {@code point.y}
+     */
+    public int row(Point2D.Float point) {
+        return row(point.y);
     }
 
     /**

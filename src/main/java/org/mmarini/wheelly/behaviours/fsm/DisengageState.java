@@ -92,8 +92,8 @@ public class DisengageState extends AbstractCompletableState<MotionStatus> {
     private MotionStatus computeCommandToSafetyTarget(RobotStatus robotStatus, boolean forward) {
         double distance = safetyDistance + robotStatus.robotSpec().targetRange();
         return forward
-                ? MotionStatus.forward(robotStatus.direction().at(robotStatus.location(), distance))
-                : MotionStatus.backward(robotStatus.direction().opposite().at(robotStatus.location(), distance));
+                ? MotionStatus.forward(robotStatus.direction().atDouble(robotStatus.location(), distance))
+                : MotionStatus.backward(robotStatus.direction().opposite().atDouble(robotStatus.location(), distance));
     }
 
     /**

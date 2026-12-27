@@ -239,7 +239,7 @@ public interface Geometry {
     static void forEachArcPoints(Point2D centre, double radius, Angle centreAngle, double size, double arcSize,
                                  Consumer<Point2D> consumer) {
         forEachArcAngles(centreAngle.toRad(), size, arcSize / radius, a ->
-                consumer.accept(a.at(centre, radius)));
+                consumer.accept(a.atDouble(centre, radius)));
     }
 
     /**
@@ -258,12 +258,23 @@ public interface Geometry {
      * @param size        the total angular width of the sector, in radians
      * @param step        the target linear distance between consecutive sampled points (both radially and along each arc)
      * @param consumer    the operation to be performed on each sampled {@link Point2D}
-     */   static void forEachSectorPoints(Point2D centre, double radius, Angle centreAngle, double size, double step,
+     */
+    static void forEachSectorPoints(Point2D centre, double radius, Angle centreAngle, double size, double step,
                                     Consumer<Point2D> consumer) {
         consumer.accept(centre);
         int n = (int) ceil(radius / step);
         for (int i = 1; i <= n; i++) {
             double r = min(i * step, radius);
+            forEachArcAngles(centreAngle.toRad(), size, step / r, a ->
+                    consumer.accept(a.atDouble(centre, r)));
+        }
+    }
+    static void forEachSectorPoints(Point2D.Float centre, float radius, Angle centreAngle, float size, float step,
+                                    Consumer<Point2D.Float> consumer) {
+        consumer.accept(centre);
+        int n = (int) ceil(radius / step);
+        for (int i = 1; i <= n; i++) {
+            float r = min(i * step, radius);
             forEachArcAngles(centreAngle.toRad(), size, step / r, a ->
                     consumer.accept(a.at(centre, r)));
         }

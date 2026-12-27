@@ -116,7 +116,7 @@ public class AvoidingState extends TimeOutState {
      */
     private Point2D computeContactSafePoint(ProcessorContextApi ctx) {
         return (forwardEscape ? contactDirection : contactDirection.opposite())
-                .at(contactPoint, safeDistance
+                .atDouble(contactPoint, safeDistance
                         + ctx.worldModel().robotStatus().robotSpec().targetRange());
     }
 

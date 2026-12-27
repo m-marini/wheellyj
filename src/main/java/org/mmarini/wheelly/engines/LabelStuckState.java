@@ -182,7 +182,7 @@ public class LabelStuckState extends TimeOutState {
         double optimalDistance = (minDistance + maxDistance) / 2
                 + status.robotSpec().frontLidarDistance()
                 + status.robotSpec().headLocation().distance(new Point2D.Double());
-        Point2D robotOptimalLocation = robotMarkerDir.opposite().at(marker, optimalDistance);
+        Point2D robotOptimalLocation = robotMarkerDir.opposite().atDouble(marker, optimalDistance);
 
         // Check for label too close
         if (robotMarkerDistance < minDistance) {

@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.Matchers.pointCloseTo;
 import static org.mmarini.wheelly.utils.Utils.MM;
 
-class OccupancyMap1Test {
+class OccupancyMapTest {
     private static final SquareGridTopology TOPOLOGY = SquareGridTopology.fromCenter(0, 0, 3, 0.2f);
 
     @Test

@@ -191,7 +191,7 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
         }
         double d = (dist + radius);
         Point2D location = frontLidarLocation();
-        return Optional.of(headAbsDirection().at(location, d));
+        return Optional.of(headAbsDirection().atDouble(location, d));
     }
 
     /**
@@ -323,7 +323,7 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
         }
         double d = (dist + radius);
         Point2D location = rearLidarLocation();
-        return Optional.of(headAbsDirection().opposite().at(location, d));
+        return Optional.of(headAbsDirection().opposite().atDouble(location, d));
     }
 
     /**

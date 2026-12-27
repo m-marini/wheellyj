@@ -509,20 +509,20 @@ class GeometryTest {
         forEachSectorPoints(centre, radius, direction, angleSize, step, angles::add);
         assertThat(angles, contains(
                 pointCloseTo(centre, MM),
-                pointCloseTo(fromDeg(dirDeg - 90).at(centre, 1), MM),
-                pointCloseTo(fromDeg(dirDeg - 57.3).at(centre, 1), MM),
-                pointCloseTo(fromDeg(dirDeg).at(centre, 1), MM),
-                pointCloseTo(fromDeg(dirDeg + 57.3).at(centre, 1), MM),
-                pointCloseTo(fromDeg(dirDeg + 90).at(centre, 1), MM),
-                pointCloseTo(fromDeg(dirDeg - 90).at(centre, 2), MM),
-                pointCloseTo(fromDeg(dirDeg - 85.94).at(centre, 2), MM),
-                pointCloseTo(fromDeg(dirDeg - 57.3).at(centre, 2), MM),
-                pointCloseTo(fromDeg(dirDeg - 28.65).at(centre, 2), MM),
-                pointCloseTo(fromDeg(dirDeg).at(centre, 2), MM),
-                pointCloseTo(fromDeg(dirDeg + 28.65).at(centre, 2), MM),
-                pointCloseTo(fromDeg(dirDeg + 57.3).at(centre, 2), MM),
-                pointCloseTo(fromDeg(dirDeg + 85.94).at(centre, 2), MM),
-                pointCloseTo(fromDeg(dirDeg + 90).at(centre, 2), MM)
+                pointCloseTo(fromDeg(dirDeg - 90).atDouble(centre, 1), MM),
+                pointCloseTo(fromDeg(dirDeg - 57.3).atDouble(centre, 1), MM),
+                pointCloseTo(fromDeg(dirDeg).atDouble(centre, 1), MM),
+                pointCloseTo(fromDeg(dirDeg + 57.3).atDouble(centre, 1), MM),
+                pointCloseTo(fromDeg(dirDeg + 90).atDouble(centre, 1), MM),
+                pointCloseTo(fromDeg(dirDeg - 90).atDouble(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg - 85.94).atDouble(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg - 57.3).atDouble(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg - 28.65).atDouble(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg).atDouble(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg + 28.65).atDouble(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg + 57.3).atDouble(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg + 85.94).atDouble(centre, 2), MM),
+                pointCloseTo(fromDeg(dirDeg + 90).atDouble(centre, 2), MM)
         ));
     }
 

@@ -95,8 +95,8 @@ class DisengageStateTest {
                 .robotStatus()
                 .robotSpec()
                 .targetRange();
-        Point2D target1 = robotDir.at(robotLocation, targetRange + SAFETY_DISTANCE);
-        Point2D target2 = robotDir.at(robotLocation, targetRange + SAFETY_DISTANCE + MOVE_DISTANCE);
+        Point2D target1 = robotDir.atDouble(robotLocation, targetRange + SAFETY_DISTANCE);
+        Point2D target2 = robotDir.atDouble(robotLocation, targetRange + SAFETY_DISTANCE + MOVE_DISTANCE);
         MockFSMContext[] ctx = MockFSMContext.builder()
                 // rear contact
                 .add(builder)
@@ -169,8 +169,8 @@ class DisengageStateTest {
                 .robotStatus()
                 .robotSpec()
                 .targetRange();
-        Point2D target1 = robotDir.opposite().at(robotLocation, targetRange + SAFETY_DISTANCE);
-        Point2D target2 = robotDir.opposite().at(robotLocation, targetRange + SAFETY_DISTANCE + MOVE_DISTANCE);
+        Point2D target1 = robotDir.opposite().atDouble(robotLocation, targetRange + SAFETY_DISTANCE);
+        Point2D target2 = robotDir.opposite().atDouble(robotLocation, targetRange + SAFETY_DISTANCE + MOVE_DISTANCE);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init
                 .add(builder)
@@ -258,8 +258,8 @@ class DisengageStateTest {
                 .robotStatus()
                 .robotSpec()
                 .targetRange();
-        Point2D target1 = robotDir.at(robotLocation, targetRange + SAFETY_DISTANCE);
-        Point2D target2 = robotDir.at(robotLocation, targetRange + SAFETY_DISTANCE + MOVE_DISTANCE);
+        Point2D target1 = robotDir.atDouble(robotLocation, targetRange + SAFETY_DISTANCE);
+        Point2D target2 = robotDir.atDouble(robotLocation, targetRange + SAFETY_DISTANCE + MOVE_DISTANCE);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init
                 .add(builder)

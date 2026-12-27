@@ -271,7 +271,7 @@ class HeadMacroActionsStateTest {
         // And head location
         Point2D headLoc = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
         // And unknown location
-        Point2D target = TOPOLOGY.outerSnap(markerDir.at(headLoc, obstacleDistance));
+        Point2D target = TOPOLOGY.outerSnap(markerDir.atDouble(headLoc, obstacleDistance));
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .mapRadar(cell ->
@@ -347,7 +347,7 @@ class HeadMacroActionsStateTest {
         // And head location
         Point2D headLoc = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
         // And marker location
-        Point2D markerLocation = markerAbsDir.at(headLoc, markerDistance);
+        Point2D markerLocation = markerAbsDir.atDouble(headLoc, markerDistance);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .addMarker(MARKER0, markerLocation);
@@ -603,7 +603,7 @@ class HeadMacroActionsStateTest {
         // And head location
         Point2D headLoc = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
         // And marker location
-        Point2D target = TOPOLOGY.outerSnap(markerDir.at(headLoc, obstacleDistance));
+        Point2D target = TOPOLOGY.outerSnap(markerDir.atDouble(headLoc, obstacleDistance));
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .addEchoCell(target);
@@ -664,7 +664,7 @@ class HeadMacroActionsStateTest {
         // And head location
         Point2D headLoc = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
         // And unknown location
-        Point2D target = TOPOLOGY.outerSnap(markerDir.at(headLoc, obstacleDistance));
+        Point2D target = TOPOLOGY.outerSnap(markerDir.atDouble(headLoc, obstacleDistance));
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .mapRadar(cell ->
@@ -740,7 +740,7 @@ class HeadMacroActionsStateTest {
         // And head location
         Point2D headLoc = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
         // And marker location
-        Point2D markerLocation = markerAbsDir.at(headLoc, markerDistance);
+        Point2D markerLocation = markerAbsDir.atDouble(headLoc, markerDistance);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .addMarker(MARKER0, markerLocation);
@@ -985,7 +985,7 @@ class HeadMacroActionsStateTest {
         // And head location
         Point2D headLoc = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
         // And marker location
-        Point2D target = TOPOLOGY.outerSnap(markerDir.at(headLoc, obstacleDistance));
+        Point2D target = TOPOLOGY.outerSnap(markerDir.atDouble(headLoc, obstacleDistance));
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .addEchoCell(target);

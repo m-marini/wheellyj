@@ -144,13 +144,19 @@ public record Angle(double sin, double cos) {
         return add(fromDeg(other));
     }
 
+    public Point2D.Float at(Point2D.Float centre, float distance) {
+        return new Point2D.Float(
+                centre.x + distance * (float) sin,
+                centre.y + distance * (float) cos);
+    }
+
     /**
      * Returns the point at the given distance from centre to the direction
      *
      * @param centre   the centre
      * @param distance the distance
      */
-    public Point2D at(Point2D centre, double distance) {
+    public Point2D atDouble(Point2D centre, double distance) {
         return new Point2D.Double(
                 centre.getX() + distance * sin,
                 centre.getY() + distance * cos);

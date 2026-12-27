@@ -134,7 +134,7 @@ public record PointRadarModeller(GridTopology topology,
             }
             return newMap;
         } else {
-            Point2D echoPing = signal.direction().at(signal.location(), robotSpec.maxRadarDistance());
+            Point2D echoPing = signal.direction().atDouble(signal.location(), robotSpec.maxRadarDistance());
             long t0 = signal.timestamp();
             IntStream cells = AreaExpression.segment(topology, signal.location(), echoPing);
             int sensor = topology.indexOf(signal.location());

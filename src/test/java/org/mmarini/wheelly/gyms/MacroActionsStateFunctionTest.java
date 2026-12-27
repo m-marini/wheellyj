@@ -287,7 +287,7 @@ class MacroActionsStateFunctionTest {
 
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));
-        Point2D mapCellLocation = cellDirRobotRelative.at(new Point2D.Double(), cellLocation.distance(robotLocation));
+        Point2D mapCellLocation = cellDirRobotRelative.atDouble(new Point2D.Double(), cellLocation.distance(robotLocation));
         OccupancyMap gridMap = model.egocentricMap();
         GridTopology topology = gridMap.topology();
         int idx = topology.indexOf(mapCellLocation);
@@ -354,7 +354,7 @@ class MacroActionsStateFunctionTest {
 
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));
-        Point2D mapCellLocation = cellDirRobotRelative.at(new Point2D.Double(), cellLocation.distance(robotLocation));
+        Point2D mapCellLocation = cellDirRobotRelative.atDouble(new Point2D.Double(), cellLocation.distance(robotLocation));
         OccupancyMap gridMap = model.egocentricMap();
         GridTopology topology = gridMap.topology();
         int idx = topology.indexOf(mapCellLocation);
@@ -421,7 +421,7 @@ class MacroActionsStateFunctionTest {
 
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));
-        Point2D mapCellLocation = cellDirRobotRelative.at(new Point2D.Double(), cellLocation.distance(robotLocation));
+        Point2D mapCellLocation = cellDirRobotRelative.atDouble(new Point2D.Double(), cellLocation.distance(robotLocation));
         OccupancyMap gridMap = model.occupancyMap();
         GridTopology topology = gridMap.topology();
         int idx = topology.indexOf(mapCellLocation);
@@ -489,7 +489,7 @@ class MacroActionsStateFunctionTest {
 
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));
-        Point2D mapCellLocation = cellDirRobotRelative.at(new Point2D.Double(), cellLocation.distance(robotLocation));
+        Point2D mapCellLocation = cellDirRobotRelative.atDouble(new Point2D.Double(), cellLocation.distance(robotLocation));
         OccupancyMap gridMap = model.occupancyMap();
         GridTopology topology = gridMap.topology();
         int idx = topology.indexOf(mapCellLocation);

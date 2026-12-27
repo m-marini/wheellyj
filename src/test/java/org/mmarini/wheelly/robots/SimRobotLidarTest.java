@@ -121,7 +121,7 @@ public class SimRobotLidarTest {
         Point2D lidar = robot.frontLidarLocation();
         Angle headDir = robot.headAbsDirection();
         Angle obsDir = headDir.add(Angle.fromDeg(obsDirDeg));
-        Point2D obsLoc = obsDir.at(lidar, obsDistance + DEFAULT_OBSTACLE_RADIUS);
+        Point2D obsLoc = obsDir.atDouble(lidar, obsDistance + DEFAULT_OBSTACLE_RADIUS);
         Obstacle obstacle = new Obstacle(obsLoc, DEFAULT_OBSTACLE_RADIUS, null);
         robot.obstacleMap(List.of(obstacle));
     }
@@ -136,7 +136,7 @@ public class SimRobotLidarTest {
         Point2D lidar = robot.rearLidarLocation();
         Angle headDir = robot.headAbsDirection();
         Angle obsDir = headDir.opposite().add(Angle.fromDeg(obsDirDeg));
-        Point2D obsLoc = obsDir.at(lidar, obsDistance + DEFAULT_OBSTACLE_RADIUS);
+        Point2D obsLoc = obsDir.atDouble(lidar, obsDistance + DEFAULT_OBSTACLE_RADIUS);
         Obstacle obstacle = new Obstacle(obsLoc, DEFAULT_OBSTACLE_RADIUS, null);
         robot.obstacleMap(List.of(obstacle));
     }

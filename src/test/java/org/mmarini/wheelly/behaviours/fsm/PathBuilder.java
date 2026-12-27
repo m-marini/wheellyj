@@ -60,7 +60,7 @@ public class PathBuilder {
     }
 
     public PathBuilder move(double distance) {
-        location = direction.at(location, distance);
+        location = direction.atDouble(location, distance);
         return this;
     }
 

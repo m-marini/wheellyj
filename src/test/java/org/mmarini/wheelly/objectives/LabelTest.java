@@ -52,7 +52,7 @@ import static org.mmarini.wheelly.perception.MarkerLocatorTest.MARKER0;
 class LabelTest {
 
     static BehaviourState createState(int robotDeg, int headDeg, double leftPps, double rightPps, int obstacleDir, double distance) {
-        Point2D marker = Angle.fromDeg(obstacleDir).at(new Point2D.Double(0, 0), distance);
+        Point2D marker = Angle.fromDeg(obstacleDir).atDouble(new Point2D.Double(0, 0), distance);
         return new MacroActionsState(new WorldModelBuilder<>()
                 .robotDir(robotDeg)
                 .headAngle(headDeg)

@@ -442,9 +442,9 @@ class AreaExpressionTest {
                 dir, Angle.fromDeg(DEFAULT_LIDAR_FOV_DEG),
                 DEFAULT_OBSTACLE_RADIUS, ROBOT_RADIUS, MAX_RADAR_DISTANCE);
         // sized center
-        Point2D p0 = dir.opposite().at(centre, CENTRES_DISTANCE);
+        Point2D p0 = dir.opposite().atDouble(centre, CENTRES_DISTANCE);
         // target point
-        Point2D p = dir.add(Angle.fromDeg(ptDir)).at(p0, ptDist + CENTRES_DISTANCE);
+        Point2D p = dir.add(Angle.fromDeg(ptDir)).atDouble(p0, ptDist + CENTRES_DISTANCE);
         assertTrue(exp.createParser().test(p));
     }
 
@@ -462,9 +462,9 @@ class AreaExpressionTest {
                 DEFAULT_OBSTACLE_RADIUS,
                 DEFAULT_OBSTACLE_RADIUS, MAX_RADAR_DISTANCE);
         // sized center
-        Point2D p0 = dir.opposite().at(centre, CENTRES_DISTANCE);
+        Point2D p0 = dir.opposite().atDouble(centre, CENTRES_DISTANCE);
         // target point
-        Point2D p = dir.add(Angle.fromDeg(ptDir)).at(p0, ptDist + CENTRES_DISTANCE);
+        Point2D p = dir.add(Angle.fromDeg(ptDir)).atDouble(p0, ptDist + CENTRES_DISTANCE);
 
         assertFalse(exp.createParser().test(p));
     }

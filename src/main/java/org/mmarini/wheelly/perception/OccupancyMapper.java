@@ -195,12 +195,12 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
                                      Point2D rearLocation, double rearDistance, boolean rearSignal) {
         float[] oddCells = Arrays.copyOf(map.lidarLogOdds(), map.lidarLogOdds().length);
 
-        Point2D frontTo = dir.at(frontLocation, frontDistance);
+        Point2D frontTo = dir.atDouble(frontLocation, frontDistance);
         int frontTarget = map.topology().indexOf(frontTo);
 
         boolean[] visited = new boolean[map.topology().numCells()];
 
-        Point2D rearTo = dir.opposite().at(rearLocation, rearDistance);
+        Point2D rearTo = dir.opposite().atDouble(rearLocation, rearDistance);
         int rearTarget = map.topology().indexOf(rearTo);
         IntConsumer consumer = i -> {
             if (!visited[i]) {

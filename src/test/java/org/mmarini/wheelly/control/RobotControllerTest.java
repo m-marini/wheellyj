@@ -102,7 +102,7 @@ class RobotControllerTest {
 
         // Given a mock robot
         // and a controller
-        Point2D target = Angle.fromDeg(targetDeg).at(new Point2D.Double(), targetDistance);
+        Point2D target = Angle.fromDeg(targetDeg).atDouble(new Point2D.Double(), targetDistance);
 
         PublishProcessor<RobotStatus> events = PublishProcessor.create();
         controller.addOnRobotStatus(events::onNext);
@@ -170,7 +170,7 @@ class RobotControllerTest {
 
         // Given a mock robot
         // and a controller
-        Point2D target = Angle.fromDeg(targetDeg).at(new Point2D.Double(), targetDistance);
+        Point2D target = Angle.fromDeg(targetDeg).atDouble(new Point2D.Double(), targetDistance);
         PublishProcessor<RobotStatus> events = PublishProcessor.create();
         controller.addOnRobotStatus(events::onNext);
         // When start the controller
