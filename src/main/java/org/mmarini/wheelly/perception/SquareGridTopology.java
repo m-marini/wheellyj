@@ -142,9 +142,18 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
         return row >= 0 && col >= 0 && row < dimension && col < dimension;
     }
 
+    /**
+     * Counts the total number of cells in the grid that satisfy the given {@link CellFilter}.
+     *
+     * @param map    the grid data structure passed to the filter
+     * @param filter the predicate used to test each cell
+     * @param <T>    the type of the underlying map data
+     * @return the number of matching cells in the range {@code [0, numCells()]}
+     */
     public <T> int countCells(T map, CellFilter<T> filter) {
         int counter = 0;
-        for (int i = 0; i < numCells(); i++) {
+        int n = numCells();
+        for (int i = 0; i < n; i++) {
             if (filter.apply(map, i)) {
                 counter++;
             }
@@ -202,6 +211,7 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
         return IntStream.range(0, numCells())
                 .filter(i -> filter.apply(map, i));
     }
+
     /**
      * Finds the spatial centre coordinates of the closest cell in the grid to the specified
      * target point that satisfies the given {@link CellFilter}.
@@ -211,7 +221,7 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
      * @param filter the predicate used to test whether a cell is a valid candidate
      * @param <T>    the type of the underlying map data
      * @return a {@link Point2D.Float} representing the spatial centre of the nearest matching cell,
-     *         or {@code null} if no cell in the grid satisfies the filter
+     * or {@code null} if no cell in the grid satisfies the filter
      * @throws IllegalArgumentException if {@code centre} lies outside the grid bounds
      */
     public <T> Point2D.Float findNearestCell(Point2D.Float centre, T map, CellFilter<T> filter) {
@@ -329,7 +339,14 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
         }
         return result;
     }
-
+    /**
+     * Converts continuous spatial coordinates into their corresponding 1D row-major linear cell index.
+     *
+     * @param ox the continuous spatial x-coordinate
+     * @param oy the continuous spatial y-coordinate
+     * @return the linear index in the range {@code [0, numCells() - 1]},
+     *         or {@code -1} if the coordinates lie outside the grid bounds
+     */
     public int indexOf(float ox, float oy) {
         return encodeIndex(row(oy), col(ox));
     }

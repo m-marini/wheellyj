@@ -91,6 +91,13 @@ public record OccupancyMap1(SquareGridTopology topology, float[] lidarLogOdds,
         return topology.countCells(this, filter);
     }
 
+    /**
+     * Creates a 1D row-major boolean array representing the occupancy state of every cell
+     * in the map.
+     *
+     * @return a boolean array of length {@code topology.numCells()} where {@code true}
+     * indicates an occupied cell and {@code false} indicates an unoccupied cell
+     */
     public boolean[] createOccupiedGrid() {
         int n = topology.numCells();
         boolean[] result = new boolean[n];
@@ -114,8 +121,18 @@ public record OccupancyMap1(SquareGridTopology topology, float[] lidarLogOdds,
                 .toList();
     }
 
-    public Point2D.Float findNearestCell(Point2D.Float center, CellFilter<OccupancyMap1> filter) {
-        return topology.findNearestCell(center, this, filter);
+    /**
+     * Finds the spatial centre coordinates of the closest cell in this occupancy map
+     * to the specified target point that satisfies the given {@link CellFilter}.
+     *
+     * @param centre the target spatial coordinates (must lie within the map bounds)
+     * @param filter the predicate used to test whether a cell is a valid candidate
+     * @return a {@link Point2D.Float} representing the spatial centre of the nearest matching cell,
+     * or {@code null} if no cell in the map satisfies the filter
+     * @throws IllegalArgumentException if {@code centre} lies outside the map bounds
+     */
+    public Point2D.Float findNearestCell(Point2D.Float centre, CellFilter<OccupancyMap1> filter) {
+        return topology.findNearestCell(centre, this, filter);
     }
 
     /**

@@ -200,7 +200,7 @@ class CollisionMapTest {
         float[] f = {0f, 10f, 0f};
         float[] expected = {0f, 1f, 0f};
 
-        float[] result = CollisionMap.edt1D(f, f.length);
+        float[] result = CollisionMap.edt1D(f);
 
         assertArrayEquals(expected, result, 1e-5f);
     }
