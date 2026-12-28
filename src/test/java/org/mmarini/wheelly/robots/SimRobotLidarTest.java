@@ -190,11 +190,11 @@ public class SimRobotLidarTest {
             "dataLidarFarObstacle"
     })
     void testFrontLidarOuterObstacle(double xRobot, double yRobot, int robotDir, int headDir, int obsDir,
-                                     float obsDistance) {
+                                     double obsDistance) {
         // Given a robot location and direction and sensor direction
         // And front obstacle distance and direction
         createRobot(xRobot, yRobot, robotDir, headDir);
-        createFrontObstacle(obsDir, obsDistance);
+        createFrontObstacle(obsDir, (float) obsDistance);
 
         // When connect and wait lidar message
         robot.syncConnect();
@@ -239,11 +239,11 @@ public class SimRobotLidarTest {
             "dataLidarFarObstacle"
     })
     void testRearLidarOuterObstacle(double xRobot, double yRobot, int robotDir, int headDir, int obsDir,
-                                    float obsDistance) {
+                                    double obsDistance) {
         // Given a robot location and direction and sensor direction
         // And front obstacle distance and direction
         createRobot(xRobot, yRobot, robotDir, headDir);
-        createRearObstacle(obsDir, obsDistance);
+        createRearObstacle(obsDir, (float) obsDistance);
 
         // When connect and wait for simulated 500 ms
         robot.syncConnect();
