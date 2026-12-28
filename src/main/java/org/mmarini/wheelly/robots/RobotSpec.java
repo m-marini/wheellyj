@@ -30,7 +30,6 @@ package org.mmarini.wheelly.robots;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import org.mmarini.wheelly.utils.Angle;
-import org.mmarini.wheelly.utils.AreaExpression;
 import org.mmarini.yaml.Locator;
 
 import java.awt.geom.AffineTransform;
@@ -189,7 +188,7 @@ public record RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactR
     /**
      * Returns the robot specification from JSON configuration
      *
-     * @param root    the json document
+     * @param root    the JSON document
      * @param locator the locator
      */
     public static RobotSpec fromJson(JsonNode root, Locator locator) {
@@ -386,19 +385,6 @@ public record RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactR
      */
     public Point2D headLocation(Point2D robotLocation, Angle robotDir) {
         return applyHeadView(new AffineTransform(), robotLocation, robotDir).transform(new Point2D.Double(), null);
-    }
-
-    /**
-     * Returns the proxy sensor area
-     *
-     * @param location  the proxy sensor location
-     * @param direction the proxy sensor direction
-     */
-    public AreaExpression proxySensorArea(Point2D location, Angle direction) {
-        return AreaExpression.radialSensorArea(
-                location, direction, lidarFOV,
-                RobotSpec.ROBOT_RADIUS, maxRadarDistance
-        );
     }
 
     /**

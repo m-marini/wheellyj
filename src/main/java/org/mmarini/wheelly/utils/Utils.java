@@ -45,7 +45,7 @@ import static java.lang.Math.round;
  */
 public interface Utils {
     Logger logger = LoggerFactory.getLogger(Utils.class);
-    double MM = 1e-3;
+    float MM = 1e-3f;
 
     static void close(Map<String, ? extends AutoCloseable>... maps) throws Exception {
         for (Map<?, ? extends AutoCloseable> map : maps) {
