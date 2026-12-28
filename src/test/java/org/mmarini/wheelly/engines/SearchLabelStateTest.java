@@ -47,7 +47,7 @@ import static org.mmarini.wheelly.utils.Utils.MM;
 
 class SearchLabelStateTest {
 
-    public static final float TARGET_DISTANCE = 0.4f;
+    public static final float TARGET_DISTANCE = 0.8f;
 
     private SearchLabelState state;
 

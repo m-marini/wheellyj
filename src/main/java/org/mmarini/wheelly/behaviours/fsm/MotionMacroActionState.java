@@ -45,7 +45,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.stream.Stream;
 
 import static java.util.Objects.requireNonNull;
 import static org.mmarini.Utils.toPoint2DFloat;
@@ -369,15 +368,17 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
         if (markers.isEmpty()) {
             return null;
         }
-        Stream<Point2D.Float> markerStream = markers.values().stream()
+        OccupancyMap map = worldModel.occupancyMap();
+        CollisionMap collisionMap = worldModel.collisionMap();
+        Point2D.Float[] targets = markers.values().stream()
                 .map(FiducialMarker::location)
-                .map(Utils::toPoint2DFloat);
+                .map(Utils::toPoint2DFloat)
+                .toArray(Point2D.Float[]::new);
         Point2D.Float location = toPoint2DFloat(worldModel.robotStatus().location());
         RRTPathFinder.Config rrtConfig = new RRTPathFinder.Config(config.growthDistance(), config.nearestTargetProb(),
                 config.freeProb(), location);
-        CollisionMap collisionMap = worldModel.collisionMap();
-        return RRTPathFinder.createMarkerTargets(rrtConfig, worldModel.radarMap(),
-                collisionMap, config.markerStopDistance(), config.safeDistance(), random, markerStream);
+        return RRTPathFinder.nearTargets(rrtConfig, map,
+                collisionMap, config.markerStopDistance(), config.safeDistance(), random, targets);
     }
 
     /**
@@ -405,8 +406,9 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
         RRTPathFinder.Config rrtConfig = new RRTPathFinder.Config(config.growthDistance(), config.nearestTargetProb(),
                 config.freeProb(), robotLocation);
         CollisionMap collisionMap = worldModel.collisionMap();
-        return RRTPathFinder.createMarkerTargets(rrtConfig, worldModel.radarMap(),
-                collisionMap, config.markerStopDistance(), config.safeDistance(), random, obstacles.stream());
+        return RRTPathFinder.nearTargets(rrtConfig, map,
+                collisionMap, config.markerStopDistance(), config.safeDistance(), random,
+                obstacles.toArray(Point2D.Float[]::new));
     }
 
     /**

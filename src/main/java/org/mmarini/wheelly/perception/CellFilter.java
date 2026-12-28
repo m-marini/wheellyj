@@ -56,12 +56,45 @@ public interface CellFilter<T> {
                 && contacts <= LOG_ODD_THRESHOLD;
     };
 
+    /**
+     * Creates a {@link CellFilter} that matches cells in a {@link CollisionMap}
+     * that are blocked within the specified safety distance.
+     *
+     * @param safetyDistance the minimum clearance radius checked around each cell
+     * @return a {@link CellFilter} returning {@code true} for cells blocked within the safety distance
+     */
+    static CellFilter<CollisionMap> blocked(float safetyDistance) {
+        return (map, i) ->
+                map.isCellBlocked(i, safetyDistance);
+    }
+
     static <T extends WithTopology> CellFilter<T> near(Point2D.Float centre, float distance) {
         double distanceSq = distance * distance;
         return (map, i) -> {
             Point2D.Float p = map.topology().location(i);
-            return p.distanceSq(centre) < distanceSq;
+            double d = p.distanceSq(centre);
+            return d < distanceSq;
         };
+    }
+
+    /**
+     * Creates a composite {@link CellFilter} that matches cells located within the specified
+     * maximum distance from at least one of the given reference points.
+     *
+     * @param maxDistance the maximum distance threshold from a reference point
+     * @param points      zero or more reference {@link Point2D.Float} coordinates
+     * @return a {@link CellFilter} matching cells within {@code maxDistance} of any point,
+     * or {@code null} if {@code points} is null or empty
+     */
+    static CellFilter<WithTopology> near(float maxDistance, Point2D.Float... points) {
+        if (points == null || points.length == 0) {
+            return null;
+        }
+        CellFilter<WithTopology> result = near(points[0], maxDistance);
+        for (int i = 1; i < points.length; i++) {
+            result = result.or(near(points[i], maxDistance));
+        }
+        return result;
     }
 
     /**
@@ -82,6 +115,20 @@ public interface CellFilter<T> {
      */
     static CellFilter<OccupancyMap> unknownCell() {
         return UNKNOWN_CELL_FILTER;
+    }
+
+    /**
+     * Creates a {@link CellFilter} that matches cells located within a distance range
+     * defined by {@code minDistance} and {@code maxDistance} from the reference point.
+     *
+     * @param ref         the reference {@link Point2D.Float} coordinates
+     * @param minDistance the minimum distance threshold from the reference point
+     * @param maxDistance the maximum distance threshold from the reference point
+     * @return a {@link CellFilter} matching cells within the specified distance range
+     */
+    static CellFilter<WithTopology> withinRange(Point2D.Float ref, float minDistance, float maxDistance) {
+        return near(ref, maxDistance)
+                .and(near(ref, minDistance).not());
     }
 
     /**

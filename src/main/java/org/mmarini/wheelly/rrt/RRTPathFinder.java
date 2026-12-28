@@ -34,13 +34,13 @@ import org.mmarini.wheelly.utils.AreaExpression;
 
 import java.awt.geom.Point2D;
 import java.util.*;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static java.lang.Math.sqrt;
 import static java.util.Objects.requireNonNull;
 import static org.mmarini.Utils.toPoint2DFloat;
+import static org.mmarini.wheelly.perception.CellFilter.near;
 import static org.mmarini.wheelly.swing.BaseShape.ROBOT_RADIUS;
 
 /**
@@ -136,75 +136,12 @@ public class RRTPathFinder {
         return create(config, map, collisionMap, safetyDistance, targets, random);
     }
 
-    /**
-     * Creates a pathfinder targeted towards a series of specific markers
-     * provided as a stream of geometric coordinates.
-     *
-     * @param config1        the configuration parameters for the RRT algorithm
-     * @param map            the current radar map
-     * @param collisionMap
-     * @param distance       the maximum tolerated distance from the marker to consider it a valid target, in metres
-     * @param safetyDistance the minimum safety distance from obstacles, measured in metres
-     * @param random         the random number generator
-     * @param markers        a {@link Stream} of geometric points acting as target markers
-     * @return a newly configured {@link RRTPathFinder} instance
-     */
-    public static RRTPathFinder createMarkerTargets(Config config1, RadarMap map,
-                                                    CollisionMap collisionMap, float distance, float safetyDistance,
-                                                    Random random, Stream<Point2D.Float> markers) {
-        AreaExpression noTargetArea = AreaExpression.not(AreaExpression.circle(config1.initial(), ROBOT_RADIUS));
-        AreaExpression targetArea = AreaExpression.or(markers.map(target ->
-                AreaExpression.circle(target, distance)));
-        AreaExpression realTargetArea = AreaExpression.and(targetArea, noTargetArea);
-        Set<Point2D.Float> targetLocations = map.topology()
-                .indicesByArea(realTargetArea)
-                .filter(map.cellIs(Predicate.not(MapCell::hindered)))
-                .mapToObj(map::cell)
-                .map(MapCell::location)
-                .map(Utils::toPoint2DFloat)
-                .collect(Collectors.toSet());
-        return create(config1, map, collisionMap, safetyDistance, targetLocations, random);
-    }
-
-    /**
-     * Creates a pathfinder that selects the contours of completely unknown cells
-     * within the radar map as targets.
-     *
-     * @param config         the configuration parameters for the RRT algorithm
-     * @param map            the current radar map
-     * @param collisionMap
-     * @param safetyDistance the minimum safety distance from obstacles, measured in metres
-     * @param random         the random number generator
-     * @return a newly configured {@link RRTPathFinder} instance
-     */
-    public static RRTPathFinder createUnknownTargets(Config config, RadarMap map, CollisionMap collisionMap,
-                                                     float safetyDistance, Random random) {
-        // Find the unknown cell indices with distance from location greater than the robot radius
-        // These are all the target cells
-        AreaExpression area = AreaExpression.not(AreaExpression.circle(config.initial(), ROBOT_RADIUS));
-        Set<Integer> targetIndices = map.topology().indicesByArea(area)
-                .filter(map.cellIs(MapCell::unknown))
-                .boxed()
-                .collect(Collectors.toSet());
-        // Find the contour of the found cell indices
-        Set<Point2D.Float> targetLocations = map.topology()
-                .contour(targetIndices)
-                .filter(map.cellIs(MapCell::unknown))
-                // And convert to location
-                .mapToObj(map::cell)
-                .map(MapCell::location)
-                .map(Utils::toPoint2DFloat)
-                .collect(Collectors.toSet());
-        // Create the pathfinder to any of the resulting target locations
-        return create(config, map, collisionMap, safetyDistance, targetLocations, random);
-    }
-
     public static RRTPathFinder createUnknownTargets(Config config, OccupancyMap map, CollisionMap checker, float safetyDistance,
                                                      Random random) {
         Point2D.Float initial = toPoint2DFloat(config.initial());
         CellFilter<OccupancyMap> f = CellFilter.unknownCell()
                 .and(
-                        CellFilter.near(initial, ROBOT_RADIUS + map.topology().resolution())
+                        near(initial, ROBOT_RADIUS + map.topology().resolution())
                                 .not());
         List<Point2D.Float> targetLocations = map.findSortedCells(f, initial);
         // Create the pathfinder to any of the resulting target locations
@@ -230,6 +167,39 @@ public class RRTPathFinder {
         return length;
     }
 
+    /**
+     * Creates an {@link RRTPathFinder} configured with target cells located within a
+     * maximum distance from the given reference points.
+     * <p>
+     * Valid target cells are selected by finding unblocked cells (considering {@code safetyDistance})
+     * that lie outside the robot's initial footprint ({@code ROBOT_RADIUS}) and within {@code distance}
+     * from at least one of the {@code targetPoints}, sorted relative to the initial position.
+     *
+     * @param config1        the pathfinding {@link Config} containing the initial robot pose
+     * @param map            the {@link OccupancyMap} of the environment
+     * @param collisionMap   the {@link CollisionMap} used to check cell clearance and query cells
+     * @param distance       the maximum allowed distance from any of the {@code targetPoints}
+     * @param safetyDistance the minimum clearance radius required around valid target cells
+     * @param random         the {@link Random} generator used by the RRT algorithm
+     * @param targetPoints   zero or more reference {@link Point2D.Float} markers around which targets are searched
+     * @return a configured {@link RRTPathFinder} instance targeting the valid sorted cells,
+     * or {@code null} if {@code targetPoints} is null or empty
+     */
+    public static RRTPathFinder nearTargets(Config config1, OccupancyMap map,
+                                            CollisionMap collisionMap, float distance, float safetyDistance,
+                                            Random random, Point2D.Float... targetPoints) {
+        if (targetPoints == null || targetPoints.length == 0) {
+            return null;
+        }
+        CellFilter<WithTopology> markerFilter = near(distance, targetPoints);
+        CellFilter<CollisionMap> filter = CellFilter.blocked(safetyDistance).not()
+                .and(near(config1.initial(), ROBOT_RADIUS).not()
+                        .and(markerFilter));
+
+        List<Point2D.Float> targets = collisionMap.findSortedCells(config1.initial(), filter);
+        return create(config1, map, collisionMap, safetyDistance, targets, random);
+    }
+
     private final Config config;
     private final Collection<Point2D.Float> targets;
     private final Random random;
@@ -239,14 +209,19 @@ public class RRTPathFinder {
     private RRT<Point2D.Float> rrt;
 
     /**
-     * Initialises a new pathfinder instance with the specified configuration,
-     * radar map, and generated target data.
+     * Constructs a new {@link RRTPathFinder} instance with the specified configuration,
+     * collision map, target locations, and sampling space.
+     * <p>
+     * The internal safety distance is derived from {@code ROBOT_RADIUS} plus half the
+     * diagonal of a grid cell ({@code resolution / SQRT_2}) to ensure collision-free
+     * sampling across discrete cell boundaries.
      *
-     * @param config           the configuration parameters for the RRT algorithm
-     * @param collisionChecker
-     * @param targets          the set of filtered target locations within the map
-     * @param freeLocations    the list of accessible locations free from immediate obstacles
-     * @param random           the random number generator for spatial exploration
+     * @param config           the pathfinding {@link Config} containing start parameters and constraints
+     * @param collisionChecker the {@link CollisionMap} used for collision detection and topology resolution
+     * @param targets          the {@link Collection} of goal {@link Point2D.Float} coordinates
+     * @param freeLocations    the {@link List} of unblocked {@link Point2D.Float} coordinates available for sampling
+     * @param random           the {@link Random} generator used for stochastic tree expansion
+     * @throws NullPointerException if any of the provided arguments is {@code null}
      */
     protected RRTPathFinder(Config config, CollisionMap collisionChecker,
                             Collection<Point2D.Float> targets, List<Point2D.Float> freeLocations,
@@ -393,7 +368,7 @@ public class RRTPathFinder {
      * @return {@code true} if the location is present within the set of targets,
      * {@code false} otherwise
      */
-    protected boolean isGoal(Point2D location) {
+    protected boolean isGoal(Point2D.Float location) {
         return targets.contains(location);
     }
 

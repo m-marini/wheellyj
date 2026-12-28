@@ -33,7 +33,7 @@ import org.mmarini.Utils;
 import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.perception.CollisionMap;
 import org.mmarini.wheelly.perception.FiducialMarker;
-import org.mmarini.wheelly.perception.RadarMap;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.rrt.RRTPathFinder;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
@@ -42,7 +42,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.awt.geom.Point2D;
-import java.util.Arrays;
 import java.util.Random;
 import java.util.function.Function;
 
@@ -120,7 +119,7 @@ public class SearchLabelState extends AbstractSearchAndMoveState {
                 : new Random(seed);
         Function<ProcessorContextApi, RRTPathFinder> pathFinderSupplier = context -> {
             WorldModel worldModel = context.worldModel();
-            RadarMap map = worldModel.radarMap();
+            OccupancyMap map = worldModel.occupancyMap();
             RobotStatus status = worldModel.robotStatus();
             Point2D.Float robotLocation = toPoint2DFloat(status.location());
             Point2D.Float[] markers = worldModel.markers().values().stream()
@@ -131,8 +130,8 @@ public class SearchLabelState extends AbstractSearchAndMoveState {
             CollisionMap checker = worldModel.collisionMap();
             return markers.length == 0
                     ? null
-                    : RRTPathFinder.createMarkerTargets(config1, map, checker, distance, safetyDistance + CM, random,
-                    Arrays.stream(markers));
+                    : RRTPathFinder.nearTargets(config1, map, checker, distance, safetyDistance + CM, random,
+                    markers);
         };
         return new SearchLabelState(id, onInit, onEntry, onExit, timeout, maxIterations, minGoals, maxSearchTime, pathFinderSupplier);
     }

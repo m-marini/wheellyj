@@ -1,6 +1,7 @@
 package org.mmarini.wheelly.perception;
 
 import java.awt.geom.Point2D;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -21,7 +22,7 @@ import static java.util.Objects.requireNonNull;
  *                    to the nearest occupied cell
  */
 public record CollisionMap(SquareGridTopology topology,
-                           float[] distanceMap) {
+                           float[] distanceMap) implements WithTopology {
     /**
      * Computes the 2D Euclidean Distance Transform (EDT) in metric units from a binary occupancy grid.
      *
@@ -181,6 +182,23 @@ public record CollisionMap(SquareGridTopology topology,
     }
 
     /**
+     * Finds all cells matching the given filter and returns their coordinates
+     * sorted relative to the reference position.
+     *
+     * @param ref    the reference coordinates used to sort the resulting cell locations
+     * @param filter the {@link CellFilter} used to determine which cells in this {@link CollisionMap} to include
+     * @return a sorted {@link List} of {@link Point2D.Float} coordinates for the matching cells
+     */
+    public List<Point2D.Float> findSortedCells(Point2D.Float ref, CellFilter<CollisionMap> filter) {
+        int[] indices = topology.findSortedIndices(this, filter, ref);
+        List<Point2D.Float> result = new ArrayList<>(indices.length);
+        for (int index : indices) {
+            result.add(topology.location(index));
+        }
+        return result;
+    }
+
+    /**
      * Checks whether a specific grid cell is considered blocked given a safety margin.
      * <p>
      * Coordinates falling outside the grid boundaries are treated as collisions.
@@ -208,7 +226,7 @@ public record CollisionMap(SquareGridTopology topology,
      * @return {@code true} if the index is out of bounds or within {@code margin} of an obstacle;
      * {@code false} otherwise
      */
-    private boolean isCellBlocked(int i, float margin) {
+    public boolean isCellBlocked(int i, float margin) {
         // Treat out-of-bounds as a collision
         return i < 0 || i >= distanceMap.length || distanceMap[i] <= margin;
     }
