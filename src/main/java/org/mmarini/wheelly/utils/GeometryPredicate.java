@@ -57,4 +57,55 @@ public interface GeometryPredicate extends Predicate<Point2D.Float> {
             return sq <= rSq;
         };
     }
+
+    /**
+     * Creates a {@link GeometryPredicate} defining a closed half-plane bounded by the line
+     * {@code ax + by + c = 0}.
+     * <p>
+     * The predicate evaluates to {@code true} for any point {@code (x, y)} satisfying
+     * {@code a * x + b * y + c >= 0}.
+     *
+     * @param a the x-coefficient of the boundary line equation
+     * @param b the y-coefficient of the boundary line equation
+     * @param c the constant term of the boundary line equation
+     * @return a {@link GeometryPredicate} returning {@code true} for points lying within the closed half-plane
+     */
+    static GeometryPredicate halfPlane(float a, float b, float c) {
+        return p ->
+                a * p.x + b * p.y + c >= 0;
+    }
+
+    /**
+     * Creates a {@link GeometryPredicate} defining a closed half-plane passing through
+     * a given point with an outward normal oriented at the specified clockwise angle from the positive y-axis.
+     * <p>
+     * The predicate evaluates to {@code true} for points lying on the boundary line or
+     * in the half-plane towards which {@code normalAngle} points.
+     *
+     * @param point       a {@link Point2D.Float} lying on the boundary line
+     * @param normalAngle the clockwise {@link Angle} from the positive y-axis pointing into the accepted half-plane
+     * @return a {@link GeometryPredicate} representing the defined closed half-plane
+     */
+    static GeometryPredicate halfPlane(Point2D.Float point, Angle normalAngle) {
+        return halfPlane(point.x, point.y, normalAngle);
+    }
+
+    /**
+     * Creates a {@link GeometryPredicate} defining a closed half-plane passing through
+     * the specified coordinates with an outward normal oriented at the given clockwise angle from the positive y-axis.
+     * <p>
+     * The predicate evaluates to {@code true} for points lying on the boundary line or
+     * in the half-plane towards which {@code normalAngle} points.
+     *
+     * @param x           the x-coordinate of a point lying on the boundary line
+     * @param y           the y-coordinate of a point lying on the boundary line
+     * @param normalAngle the clockwise {@link Angle} from the positive y-axis pointing into the accepted half-plane
+     * @return a {@link GeometryPredicate} representing the defined closed half-plane
+     */
+    static GeometryPredicate halfPlane(float x, float y, Angle normalAngle) {
+        float a = (float) normalAngle.sin();
+        float b = (float) normalAngle.cos();
+        float c = -(a * x + b * y);
+        return halfPlane(a, b, c);
+    }
 }
