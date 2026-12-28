@@ -117,6 +117,15 @@ public interface Utils {
         return distance * MM;
     }
 
+    /**
+     * Returns the distance in meters from millimeters
+     *
+     * @param distance the distance (mm)
+     */
+    static float mm2m(float distance) {
+        return distance * MM;
+    }
+
     static Vec2 vec2(float[] x) {
         return vec2(x[0], x[1]);
     }

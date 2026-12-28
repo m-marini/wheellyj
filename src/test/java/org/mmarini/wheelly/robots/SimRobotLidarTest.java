@@ -44,6 +44,7 @@ import java.util.stream.Stream;
 import static java.lang.Math.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mmarini.Utils.toFloat;
 import static org.mmarini.wheelly.TestFunctions.waitForMessages;
 import static org.mmarini.wheelly.robots.Obstacle.DEFAULT_OBSTACLE_RADIUS;
 import static org.mmarini.wheelly.robots.RobotSpec.*;
@@ -117,11 +118,11 @@ public class SimRobotLidarTest {
      * @param obsDirDeg   the direction (DEG)
      * @param obsDistance the distance (m)
      */
-    void createFrontObstacle(int obsDirDeg, double obsDistance) {
-        Point2D lidar = robot.frontLidarLocation();
+    void createFrontObstacle(int obsDirDeg, float obsDistance) {
+        Point2D.Float lidar = toFloat(robot.frontLidarLocation());
         Angle headDir = robot.headAbsDirection();
         Angle obsDir = headDir.add(Angle.fromDeg(obsDirDeg));
-        Point2D obsLoc = obsDir.atDouble(lidar, obsDistance + DEFAULT_OBSTACLE_RADIUS);
+        Point2D.Float obsLoc = obsDir.at(lidar, obsDistance + DEFAULT_OBSTACLE_RADIUS);
         Obstacle obstacle = new Obstacle(obsLoc, DEFAULT_OBSTACLE_RADIUS, null);
         robot.obstacleMap(List.of(obstacle));
     }
@@ -132,11 +133,11 @@ public class SimRobotLidarTest {
      * @param obsDirDeg   the direction (DEG)
      * @param obsDistance the distance (m)
      */
-    void createRearObstacle(int obsDirDeg, double obsDistance) {
-        Point2D lidar = robot.rearLidarLocation();
+    void createRearObstacle(int obsDirDeg, float obsDistance) {
+        Point2D.Float lidar = toFloat(robot.rearLidarLocation());
         Angle headDir = robot.headAbsDirection();
         Angle obsDir = headDir.opposite().add(Angle.fromDeg(obsDirDeg));
-        Point2D obsLoc = obsDir.atDouble(lidar, obsDistance + DEFAULT_OBSTACLE_RADIUS);
+        Point2D.Float obsLoc = obsDir.at(lidar, obsDistance + DEFAULT_OBSTACLE_RADIUS);
         Obstacle obstacle = new Obstacle(obsLoc, DEFAULT_OBSTACLE_RADIUS, null);
         robot.obstacleMap(List.of(obstacle));
     }
@@ -167,7 +168,7 @@ public class SimRobotLidarTest {
         // Given a robot location and direction and sensor direction
         // And front obstacle distance and direction
         createRobot(xRobot, yRobot, robotDir, headDir);
-        createFrontObstacle(obsDir, mm2m(obsDistance));
+        createFrontObstacle(obsDir, (float) mm2m(obsDistance));
 
         // When connect and wait lidar message
         robot.syncConnect();
@@ -189,7 +190,7 @@ public class SimRobotLidarTest {
             "dataLidarFarObstacle"
     })
     void testFrontLidarOuterObstacle(double xRobot, double yRobot, int robotDir, int headDir, int obsDir,
-                                     double obsDistance) {
+                                     float obsDistance) {
         // Given a robot location and direction and sensor direction
         // And front obstacle distance and direction
         createRobot(xRobot, yRobot, robotDir, headDir);
@@ -215,7 +216,7 @@ public class SimRobotLidarTest {
         // Given a robot location and direction and sensor direction
         // And front obstacle distance and direction
         createRobot(xRobot, yRobot, robotDir, headDir);
-        createRearObstacle(obsDir, mm2m(obsDistance));
+        createRearObstacle(obsDir, (float) mm2m(obsDistance));
 
         // When connect
         robot.syncConnect();
@@ -238,7 +239,7 @@ public class SimRobotLidarTest {
             "dataLidarFarObstacle"
     })
     void testRearLidarOuterObstacle(double xRobot, double yRobot, int robotDir, int headDir, int obsDir,
-                                    double obsDistance) {
+                                    float obsDistance) {
         // Given a robot location and direction and sensor direction
         // And front obstacle distance and direction
         createRobot(xRobot, yRobot, robotDir, headDir);

@@ -58,7 +58,7 @@ class MapBuilderTest {
             $schema:""" + " " + MapBuilder.SCHEMA_NAME + "\n" +
             "class: " + MapBuilder.class.getName() + "\n" + """
             size: 41
-            gridSize: 0.2
+            resolution: 0.2
             """;
     static final String YAML_SINGLES = YAML_HEADER + """
             shapes:
@@ -175,12 +175,12 @@ class MapBuilderTest {
 
         Obstacle obs = map.getFirst();
         assertThat(obs.centre(), pointCloseTo(0, 0, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat((double)obs.radius(), closeTo(RADIUS, MM));
         assertEquals("A", obs.label());
 
         obs = map.get(1);
         assertThat(obs.centre(), pointCloseTo(1, 1, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat((double)obs.radius(), closeTo(RADIUS, MM));
         assertEquals("B", obs.label());
     }
 
@@ -192,15 +192,15 @@ class MapBuilderTest {
 
         Obstacle obs = map.getFirst();
         assertThat(obs.centre(), pointCloseTo(1, 1, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat((double)obs.radius(), closeTo(RADIUS, MM));
 
         obs = map.get(1);
         assertThat(obs.centre(), pointCloseTo(1.4, 1, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat((double)obs.radius(), closeTo(RADIUS, MM));
 
         obs = map.get(2);
         assertThat(obs.centre(), pointCloseTo(1.2, 1.2, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat((double)obs.radius(), closeTo(RADIUS, MM));
     }
 
     @Test
@@ -211,19 +211,19 @@ class MapBuilderTest {
 
         Obstacle obs = map.getFirst();
         assertThat(obs.centre(), pointCloseTo(1, 1, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat((double)obs.radius(), closeTo(RADIUS, MM));
 
         obs = map.get(1);
         assertThat(obs.centre(), pointCloseTo(1.2, 1, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat((double)obs.radius(), closeTo(RADIUS, MM));
 
         obs = map.get(2);
         assertThat(obs.centre(), pointCloseTo(1, 1.2, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat((double)obs.radius(), closeTo(RADIUS, MM));
 
         obs = map.get(3);
         assertThat(obs.centre(), pointCloseTo(1.2, 1.2, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat((double)obs.radius(), closeTo(RADIUS, MM));
     }
 
     @Test
@@ -234,11 +234,11 @@ class MapBuilderTest {
 
         Obstacle obs = map.getFirst();
         assertThat(obs.centre(), pointCloseTo(-1, -1, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat((double)obs.radius(), closeTo(RADIUS, MM));
 
         obs = map.get(1);
         assertThat(obs.centre(), pointCloseTo(1, 1, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat((double)obs.radius(), closeTo(RADIUS, MM));
     }
 
     @Test
@@ -249,12 +249,12 @@ class MapBuilderTest {
 
         Obstacle obs = map.getFirst();
         assertThat(obs.centre(), pointCloseTo(-1, -1, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat((double)obs.radius(), closeTo(RADIUS, MM));
         assertEquals("A", obs.label());
 
         obs = map.get(1);
         assertThat(obs.centre(), pointCloseTo(1, 1, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat((double)obs.radius(), closeTo(RADIUS, MM));
         assertEquals("A", obs.label());
     }
 

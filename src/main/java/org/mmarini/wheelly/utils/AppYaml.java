@@ -80,6 +80,21 @@ public interface AppYaml {
     }
 
     /**
+     * Returns the float arrays from JSON document
+     *
+     * @param root    the JSON root
+     * @param locator the array locator
+     */
+    static float[] loadFloatArray(JsonNode root, Locator locator) {
+        double[] values = loadDoubleArray(root, locator);
+        float[] result = new float[values.length];
+        for (int i = 0; i < values.length; i++) {
+            result[i] = (float) values[i];
+        }
+        return result;
+    }
+
+    /**
      * Returns the int arrays from JSON document
      *
      * @param root    the JSON root

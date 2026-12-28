@@ -32,6 +32,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import org.jetbrains.annotations.NotNull;
 import org.mmarini.MapStream;
 import org.mmarini.Tuple2;
+import org.mmarini.Utils;
 import org.mmarini.wheelly.utils.AreaExpression;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
 import org.mmarini.yaml.Locator;
@@ -226,9 +227,10 @@ public record MapBuilder(int size, double gridSize, AreaExpression exp, Map<Stri
             return List.of();
         }
         AreaExpression.Parser parser = exp.createParser();
-        double radius = gridSize / 2;
+        float radius = (float) (gridSize / 2);
         return allCentreStream()
                 .filter(parser::test)
+                .map(Utils::toFloat)
                 .map(center -> {
                     String label = MapStream.of(labelAreas)
                             .tuples()
