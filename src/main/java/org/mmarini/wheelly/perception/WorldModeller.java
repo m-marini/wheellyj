@@ -48,7 +48,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 import static java.util.Objects.requireNonNull;
-import static org.mmarini.Utils.toPoint2DFloat;
+import static org.mmarini.Utils.toFloat;
 
 /**
  * Models the world by interpreting the event flow,
@@ -76,11 +76,10 @@ public class WorldModeller implements Perceptor {
      */
     public static WorldModeller create(JsonNode root, Locator locator) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
-        RadarModeller radarModeller = PointRadarModeller.create(root, locator);
         MarkerLocator markerModeller = MarkerLocator.create(root, locator);
         int gridSize = locator.path("robotMapSize").getNode(root).asInt();
         OccupancyMapper mapper = OccupancyMapper.DEFAULT_OCCUPANCY_MAPPER;
-        return new WorldModeller(radarModeller, markerModeller, mapper, null, gridSize);
+        return new WorldModeller(markerModeller, mapper, null, gridSize);
     }
 
     /**
@@ -93,7 +92,6 @@ public class WorldModeller implements Perceptor {
         return Utils.createObject(file);
     }
 
-    private final RadarModeller radarModeller;
     private final MarkerLocator markerLocator;
     private final OccupancyMapper mapper;
     private final SquareGridTopology egocentricTopology;
@@ -106,19 +104,19 @@ public class WorldModeller implements Perceptor {
     /**
      * Creates the world modeller
      *
-     * @param radarModeller the radar modeller
      * @param markerLocator the marker locator
      * @param mapper        the occupancy mapper
      * @param onDecision    the inference callback list
      * @param robotMapSize  the robot relative map size
      */
-    protected WorldModeller(RadarModeller radarModeller, MarkerLocator markerLocator, OccupancyMapper mapper,
+    protected WorldModeller(MarkerLocator markerLocator, OccupancyMapper mapper,
                             Consumer<Tuple2<WorldModel, RobotCommand>> onDecision, int robotMapSize) {
-        this.radarModeller = requireNonNull(radarModeller);
         this.mapper = requireNonNull(mapper);
         this.onDecision = onDecision;
         this.worldSpec = new WorldModelSpec(null, robotMapSize);
-        this.egocentricTopology = SquareGridTopology.fromCentre(0, 0, robotMapSize, (float) radarModeller.topology().cellSize());
+        // TODO configures topology
+        SquareGridTopology occupancyTopology = SquareGridTopology.fromCentre(0, 0, robotMapSize, 0.2f);
+        this.egocentricTopology = SquareGridTopology.fromCentre(0, 0, robotMapSize, occupancyTopology.resolution());
         this.markerLocator = requireNonNull(markerLocator);
     }
 
@@ -127,8 +125,7 @@ public class WorldModeller implements Perceptor {
         WorldModel model = currentModel;
         if (model != null) {
             OccupancyMap clearMap = OccupancyMap.create(model.occupancyMap().topology());
-            model = model.setRadarMap(model.radarMap().clean())
-                    .occupancyMap(clearMap)
+            model = model.occupancyMap(clearMap)
                     .markers(Map.of());
             currentModel = model;
         }
@@ -206,10 +203,9 @@ public class WorldModeller implements Perceptor {
     public void onLatch(RobotStatus robotStatus) {
         WorldModel model = currentModel;
         if (model == null) {
-            RadarMap radarMap = radarModeller.empty();
-            OccupancyMap map = OccupancyMap.create(radarMap.topology().toSquareGridTopology());
+            OccupancyMap map = OccupancyMap.create(model.occupancyMap().topology());
             Map<Integer, FiducialMarker> markers = Map.of();
-            model = new WorldModel(worldSpec, robotStatus, map, null, null, radarMap, markers, null);
+            model = new WorldModel(worldSpec, robotStatus, map, null, null, markers, null);
         }
         model = this.updateStatus(model, robotStatus);
         currentModel = model;
@@ -237,7 +233,7 @@ public class WorldModeller implements Perceptor {
         // Create the robot-relative radar map
         OccupancyMap map = model.occupancyMap();
         OccupancyMap egoMap = mapper.egocentricMap(map,
-                toPoint2DFloat(robotStatus.location()), robotStatus.direction(),
+                toFloat(robotStatus.location()), robotStatus.direction(),
                 egocentricTopology);
         CollisionMap collisionMap = CollisionMap.create(map);
         return model.egocentricMap(egoMap).collisionMap(collisionMap);
@@ -251,10 +247,8 @@ public class WorldModeller implements Perceptor {
      * @param status the current robot status
      */
     public WorldModel updateStatus(WorldModel model, RobotStatus status) {
-        RadarMap newRadarMap = radarModeller.update(model.radarMap(), status);
         OccupancyMap map = updatedOccupancyMap(model.occupancyMap(), status);
         model = model.robotStatus(status)
-                .setRadarMap(newRadarMap)
                 .occupancyMap(map);
         CorrelatedCameraEvent camera = status.cameraEvent();
         CorrelatedCameraEvent prevCamera = model.prevCameraEvent();
@@ -288,10 +282,10 @@ public class WorldModeller implements Perceptor {
         boolean rearSignal = rearDistance > 0 && rearDistance < status.robotSpec().maxRadarDistance();
 
         OccupancyMap updatedMap = mapper.updateLidars(map, status.headAbsDirection(),
-                toPoint2DFloat(status.frontLidarLocation()), frontDistance, frontSignal,
-                toPoint2DFloat(status.rearLidarLocation()), rearDistance, rearSignal);
+                toFloat(status.frontLidarLocation()), frontDistance, frontSignal,
+                toFloat(status.rearLidarLocation()), rearDistance, rearSignal);
         float contactDistance = (float) status.robotSpec().contactRadius();
-        updatedMap = mapper.updateContacts(updatedMap, toPoint2DFloat(status.location()), status.direction(), contactDistance,
+        updatedMap = mapper.updateContacts(updatedMap, toFloat(status.location()), status.direction(), contactDistance,
                 status.canMoveForward(), status.canMoveBackward());
         return updatedMap;
     }

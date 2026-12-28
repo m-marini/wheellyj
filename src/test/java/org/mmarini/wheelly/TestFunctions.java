@@ -58,7 +58,7 @@ import java.util.stream.Stream;
 import static java.lang.String.format;
 import static java.util.Objects.requireNonNull;
 import static org.mmarini.Utils.zipWithIndex;
-import static org.mmarini.wheelly.perception.RadarMapBuilder.parseMap;
+import static org.mmarini.wheelly.rrt.OccupancyMapBuilder.parseMap;
 import static org.mmarini.yaml.Utils.fromResource;
 
 public interface TestFunctions {

@@ -72,13 +72,10 @@
     <logger name="org.mmarini.wheelly.engines.ExploringPointState" level="INFO"/>
     <logger name="org.mmarini.wheelly.engines.SearchLabelState" level="INFO"/>
     <logger name="org.mmarini.wheelly.engines.SearchUnknownState" level="INFO"/>
-    <logger name="org.mmarini.wheelly.engines.SearchRefreshState" level="INFO"/>
 
     <logger name="org.mmarini.wheelly.gyms.MacroActionsAdapter" level="INFO"/>
 
     <logger name="org.mmarini.wheelly.mqtt.MqttRobot" level="INFO"/>
-
-    <logger name="org.mmarini.wheelly.perception.RadarMap" level="INFO"/>
 
     <logger name="org.mmarini.wheelly.robots.SimRobot" level="INFO"/>
     <logger name="org.mmarini.wheelly.rrt.AStar" level="INFO"/>

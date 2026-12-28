@@ -35,7 +35,10 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mmarini.RandomArgumentsGenerator;
 import org.mmarini.wheelly.behaviours.*;
-import org.mmarini.wheelly.perception.*;
+import org.mmarini.wheelly.perception.OccupancyMap;
+import org.mmarini.wheelly.perception.SquareGridTopology;
+import org.mmarini.wheelly.perception.WorldModel;
+import org.mmarini.wheelly.perception.WorldModelBuilder;
 import org.mmarini.wheelly.robots.HeadStatusId;
 import org.mmarini.wheelly.robots.MotionStatusId;
 import org.mmarini.wheelly.utils.Angle;
@@ -51,9 +54,9 @@ import java.util.stream.Stream;
 
 import static java.lang.Math.*;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.greaterThanOrEqualTo;
-import static org.hamcrest.Matchers.hasKey;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mmarini.wheelly.TestFunctions.matrixCloseTo;
 import static org.mmarini.wheelly.behaviours.HeadActionId.LOOK_STRAIGHT_ACTION;
 import static org.mmarini.wheelly.behaviours.MoveActionId.HALT_ACTION;
@@ -272,8 +275,9 @@ class MacroActionsStateFunctionTest {
         BehaviourState state = new MacroActionsState(model, HALT_ACTION, true, true, LOOK_STRAIGHT_ACTION,
                 true, true,
                 () -> 0);
+        OccupancyMap occupancyMap = model.occupancyMap();
 
-        assertTrue(model.radarMap().cell(cellLocation).orElseThrow().hasContact());
+        assertThat(occupancyMap.contactsLogOdd(cellLocation), greaterThan(OccupancyMap.LOG_ODD_THRESHOLD));
 
         // When ...
         Map<String, INDArray> signals = stateFunc.signals(state, state);
@@ -328,10 +332,10 @@ class MacroActionsStateFunctionTest {
 
     @ParameterizedTest(name = "[{index}] robot@{1},{2} R{0} cell@{3},{4}")
     @MethodSource("dataMap")
-    void testMapEchoCell(int directionDeg, double xRobot, double yRobot, double xCell, double yCell) {
+    void testMapEchoCell(int directionDeg, float xRobot, float yRobot, float xCell, float yCell) {
         // Given
-        Point2D robotLocation = new Point2D.Double(xRobot, yRobot);
-        Point2D cellLocation = new Point2D.Double(xCell, yCell);
+        Point2D.Float robotLocation = new Point2D.Float(xRobot, yRobot);
+        Point2D.Float cellLocation = new Point2D.Float(xCell, yCell);
         WorldModel model = builder.robotLocation(robotLocation)
                 .robotDir(directionDeg)
                 .addEchoCell(cellLocation)
@@ -340,7 +344,8 @@ class MacroActionsStateFunctionTest {
                 true, true,
                 () -> 0);
 
-        assertTrue(model.radarMap().cell(cellLocation).orElseThrow().echogenic());
+        OccupancyMap map = model.occupancyMap();
+        assertThat(map.lidarLogOdd(cellLocation), greaterThanOrEqualTo(OccupancyMap.LOG_ODD_THRESHOLD));
 
         // When ...
         Map<String, INDArray> signals = stateFunc.signals(state, state);
@@ -395,10 +400,10 @@ class MacroActionsStateFunctionTest {
 
     @ParameterizedTest(name = "[{index}] robot@{1},{2} R{0} cell@{3},{4}")
     @MethodSource("dataMap")
-    void testMapEmptyCell(int directionDeg, double xRobot, double yRobot, double xCell, double yCell) {
+    void testMapEmptyCell(int directionDeg, float xRobot, float yRobot, float xCell, float yCell) {
         // Given
-        Point2D robotLocation = new Point2D.Double(xRobot, yRobot);
-        Point2D cellLocation = new Point2D.Double(xCell, yCell);
+        Point2D.Float robotLocation = new Point2D.Float(xRobot, yRobot);
+        Point2D.Float cellLocation = new Point2D.Float(xCell, yCell);
         WorldModel model = builder.robotLocation(robotLocation)
                 .robotDir(directionDeg)
                 .addEmptyCell(cellLocation)
@@ -407,7 +412,7 @@ class MacroActionsStateFunctionTest {
                 true, true,
                 () -> 0);
 
-        assertTrue(model.radarMap().cell(cellLocation).orElseThrow().empty());
+        assertThat(model.occupancyMap().lidarLogOdd(cellLocation), lessThan(-OccupancyMap.LOG_ODD_THRESHOLD));
 
         // When ...
         Map<String, INDArray> signals = stateFunc.signals(state, state);
@@ -462,10 +467,10 @@ class MacroActionsStateFunctionTest {
 
     @ParameterizedTest(name = "[{index}] robot@{1},{2} R{0} cell@{3},{4}")
     @MethodSource("dataMap")
-    void testMapLabelCell(int directionDeg, double xRobot, double yRobot, double xCell, double yCell) {
+    void testMapLabelCell(int directionDeg, float xRobot, float yRobot, float xCell, float yCell) {
         // Given
-        Point2D robotLocation = new Point2D.Double(xRobot, yRobot);
-        Point2D cellLocation = new Point2D.Double(xCell, yCell);
+        Point2D.Float robotLocation = new Point2D.Float(xRobot, yRobot);
+        Point2D.Float cellLocation = new Point2D.Float(xCell, yCell);
         WorldModel model = builder.robotLocation(robotLocation)
                 .robotDir(directionDeg)
                 .addMarker(MARKER0, cellLocation)
@@ -475,7 +480,7 @@ class MacroActionsStateFunctionTest {
                 () -> 0);
         //        WorldModel model = createModeller().updateForInference(createModelLabelMap(directionDeg, robotLocation, cellLocation));
 
-        assertTrue(model.radarMap().cell(cellLocation).orElseThrow().echogenic());
+        assertThat(model.occupancyMap().lidarLogOdd(cellLocation), greaterThanOrEqualTo(OccupancyMap.LOG_ODD_THRESHOLD));
 
         // When ...
         Map<String, INDArray> signals = stateFunc.signals(state, state);

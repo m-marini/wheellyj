@@ -204,22 +204,6 @@ public class MapPanel extends LayeredCanvas {
     }
 
     /**
-     * Sets the radar map
-     *
-     * @param radarMap the radar map
-     */
-    public void radarMap(RadarMap radarMap) {
-        GridTopology topology = radarMap.topology();
-        double gridSize = topology.cellSize();
-        int worldSize = max(topology.width(), topology.height());
-        int size = round(scale() * worldSize * gridSize + MAP_INSETS);
-        setLayer(Layers.GRID.ordinal(), BaseShape.createGridShape(topology, GRID_SIZE));
-        setLayer(Layers.RADAR_MAP.ordinal(), BaseShape.createMapShape((float) gridSize, radarMap.cells()));
-        setPreferredSize(new Dimension(size, size));
-        invalidate();
-    }
-
-    /**
      * Sets the robot location
      *
      * @param location         the location

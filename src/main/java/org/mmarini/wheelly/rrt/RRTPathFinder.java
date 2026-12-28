@@ -28,18 +28,14 @@
 
 package org.mmarini.wheelly.rrt;
 
-import org.mmarini.Utils;
 import org.mmarini.wheelly.perception.*;
-import org.mmarini.wheelly.utils.AreaExpression;
 
 import java.awt.geom.Point2D;
 import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static java.lang.Math.sqrt;
 import static java.util.Objects.requireNonNull;
-import static org.mmarini.Utils.toPoint2DFloat;
+import static org.mmarini.Utils.toFloat;
 import static org.mmarini.wheelly.perception.CellFilter.near;
 import static org.mmarini.wheelly.swing.BaseShape.ROBOT_RADIUS;
 
@@ -50,31 +46,8 @@ import static org.mmarini.wheelly.swing.BaseShape.ROBOT_RADIUS;
 public class RRTPathFinder {
 
     public static final float SQRT_2 = (float) sqrt(2);
-
-    /**
-     * Creates an instance of the pathfinder.
-     *
-     * @param config         the configuration parameters for the RRT algorithm
-     * @param map            the current radar map used for obstacle analysis
-     * @param checker
-     * @param safetyDistance the minimum safety distance from obstacles, measured in metres
-     * @param targets        the set of geometric points representing the targets to reach
-     * @param random         the random number generator used for state space exploration
-     * @return a newly configured {@link RRTPathFinder} instance
-     * @throws NullPointerException if {@code map}, {@code random}, or {@code targets} is null
-     */
-    public static RRTPathFinder create(Config config, RadarMap map, CollisionMap checker, float safetyDistance, Set<Point2D.Float> targets,
-                                       Random random) {
-        requireNonNull(map);
-        requireNonNull(random);
-        List<Point2D.Float> freeLocations = map.safeSectors(safetyDistance)
-                .mapToObj(i -> toPoint2DFloat(map.cell(i).location()))
-                .toList();
-        targets = requireNonNull(targets).stream()
-                .filter(freeLocations::contains)
-                .collect(Collectors.toSet());
-        return new RRTPathFinder(config, checker, targets, freeLocations, random);
-    }
+    public static final float FREE_PROB = 0.9f;
+    public static final float NEAREST_TARGET_PROB = 0.05f;
 
     public static RRTPathFinder create(Config config, OccupancyMap map, CollisionMap collisionMap,
                                        float safetyDistance, Collection<Point2D.Float> targets,
@@ -86,59 +59,9 @@ public class RRTPathFinder {
         return new RRTPathFinder(config, collisionMap, targets, freeLocations, random);
     }
 
-    /**
-     * Creates a pathfinder targeted towards the least refreshed and obstacle-free
-     * sectors within a maximum allowed distance.
-     *
-     * @param config         the configuration parameters for the RRT algorithm
-     * @param map            the current radar map
-     * @param collisionMap
-     * @param safetyDistance the minimum safety distance from obstacles, measured in metres
-     * @param maxDistance    the maximum allowed distance to the target, measured in metres
-     * @param random         the random number generator
-     * @return a newly configured {@link RRTPathFinder} instance
-     */
-    public static RRTPathFinder createLeastEmptyTargets(Config config, RadarMap map,
-                                                        CollisionMap collisionMap, float safetyDistance,
-                                                        double maxDistance, Random random) {
-        GridTopology topology = map.topology();
-        // Avoid all sectors near hindered ones
-        Stream<AreaExpression> avoidAreas = Arrays.stream(map.cells())
-                .filter(MapCell::hindered)
-                .map(sector ->
-                        AreaExpression.circle(sector.location(), safetyDistance));
-        // Avoid all sectors near robot
-        AreaExpression allowedArea = AreaExpression.not(
-                AreaExpression.or(Stream.concat(
-                        avoidAreas,
-                        Stream.of(AreaExpression.circle(config.initial(), maxDistance)))));
-        List<MapCell> allowedLocations = topology
-                .indices()
-                .filter(map.cellIs(MapCell::empty)).filter(topology.inArea(allowedArea))
-                .mapToObj(map::cell)
-                .toList();
-        // Include in target area all allowed sectors in a range of max distance from the least refreshed
-        AreaExpression targetArea = allowedLocations.stream()
-                .min(Comparator.comparingLong(MapCell::echoTime))
-                .map(sector ->
-                        AreaExpression.and(
-                                AreaExpression.circle(sector.location(), maxDistance),
-                                allowedArea))
-                .orElse(null);
-        Set<Point2D.Float> targets = targetArea != null
-                ? map.topology().indicesByArea(targetArea)
-                .mapToObj(map::cell)
-                .map(MapCell::location)
-                .map(Utils::toPoint2DFloat)
-                .collect(Collectors.toSet())
-                : Set.of();
-
-        return create(config, map, collisionMap, safetyDistance, targets, random);
-    }
-
     public static RRTPathFinder createUnknownTargets(Config config, OccupancyMap map, CollisionMap checker, float safetyDistance,
                                                      Random random) {
-        Point2D.Float initial = toPoint2DFloat(config.initial());
+        Point2D.Float initial = toFloat(config.initial());
         CellFilter<OccupancyMap> f = CellFilter.unknownCell()
                 .and(
                         near(initial, ROBOT_RADIUS + map.topology().resolution())
@@ -287,7 +210,7 @@ public class RRTPathFinder {
      * @return the {@link Point2D} representing the starting coordinate of the path
      */
     public Point2D.Float initial() {
-        return toPoint2DFloat(config.initial());
+        return toFloat(config.initial());
     }
 
     /**
@@ -471,7 +394,7 @@ public class RRTPathFinder {
      * the shortest path found, or {@code null} if no goals have been reached
      */
     public List<Point2D.Float> path() {
-        Point2D.Float initial = toPoint2DFloat(config.initial());
+        Point2D.Float initial = toFloat(config.initial());
         return rrt.goals()
                 .stream()
                 .map(goal -> rrt.path(initial, goal))

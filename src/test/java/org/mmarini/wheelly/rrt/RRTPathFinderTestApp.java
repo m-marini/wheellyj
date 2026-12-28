@@ -50,8 +50,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 import static org.mmarini.wheelly.engines.AbstractSearchAndMoveState.DEFAULT_GROWTH_DISTANCE;
-import static org.mmarini.wheelly.engines.SearchRefreshState.FREE_PROB;
-import static org.mmarini.wheelly.engines.SearchRefreshState.NEAREST_TARGET_PROB;
+import static org.mmarini.wheelly.rrt.RRTPathFinder.FREE_PROB;
+import static org.mmarini.wheelly.rrt.RRTPathFinder.NEAREST_TARGET_PROB;
 import static org.mmarini.wheelly.swing.BaseShape.BORDER_STROKE;
 import static org.mmarini.wheelly.swing.BaseShape.createCircle;
 import static org.mmarini.wheelly.swing.MapPanel.Layers.TARGETS;

@@ -28,6 +28,8 @@
 
 package org.mmarini.wheelly.perception;
 
+import org.mmarini.wheelly.rrt.OccupancyMapBuilder;
+
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -76,11 +78,11 @@ public class MarkersBuilder {
         return markers;
     }
 
-    public MarkersBuilder markers(double gridSize, String mapText) {
+    public MarkersBuilder markers(float gridSize, String mapText) {
         return addMarkers(() ->
-                RadarMapBuilder.parseMap(gridSize, mapText)
+                OccupancyMapBuilder.parseMap(gridSize, mapText)
                         .filter(t ->
-                                RadarMapBuilder.isMarker(t.v2()))
+                                OccupancyMapBuilder.isMarker(t.v2()))
                         .map(t ->
                                 new FiducialMarker(t.v2().charAt(0) - '0', t.v1(), 1, time, cleanTime))
                         .toList());

@@ -251,7 +251,7 @@ public interface Utils {
         return stream(iterable.iterator()).collect(Collectors.toList());
     }
 
-    static Point2D.Float toPoint2DFloat(Point2D p) {
+    static Point2D.Float toFloat(Point2D p) {
         return (p instanceof Point2D.Float pf)
                 ? pf : new Point2D.Float((float) p.getX(), (float) p.getY());
     }

@@ -37,12 +37,12 @@ import org.mmarini.wheelly.behaviours.HeadActionId;
 import org.mmarini.wheelly.behaviours.MacroActionsState;
 import org.mmarini.wheelly.behaviours.MoveActionId;
 import org.mmarini.wheelly.gyms.RewardFunction;
+import org.mmarini.wheelly.perception.OccupancyMapper;
 import org.mmarini.wheelly.perception.WorldModelBuilder;
 import org.mmarini.yaml.Locator;
 import org.mmarini.yaml.Utils;
 
 import java.io.IOException;
-import java.util.stream.IntStream;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.closeTo;
@@ -55,7 +55,9 @@ class ExploreTest {
     static BehaviourState createState(int knownCount) {
         long timestamp = System.currentTimeMillis();
         return new MacroActionsState(new WorldModelBuilder<>()
-                .mapRadar(IntStream.range(0, knownCount), cell -> cell.addAnechoic(timestamp, DECAY))
+                .mapLidarCells((p, lidar, contact) ->
+                        OccupancyMapper.DEFAULT_CONTACT_LOG_MIN
+                )
                 .buildWorldModel(),
                 MoveActionId.HALT_ACTION,
                 true, true, HeadActionId.LOOK_STRAIGHT_ACTION,

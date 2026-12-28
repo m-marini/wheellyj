@@ -28,7 +28,7 @@
 
 package org.mmarini.wheelly.perception;
 
-import org.mmarini.Tuple2;
+import org.mmarini.NotImplementedException;
 import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.control.RobotStatusBuilder;
 import org.mmarini.wheelly.robots.HeadStatusId;
@@ -37,8 +37,6 @@ import org.mmarini.wheelly.utils.Angle;
 
 import java.awt.geom.Point2D;
 import java.util.Map;
-import java.util.function.UnaryOperator;
-import java.util.stream.IntStream;
 
 public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
     public static final int GRID_MAP_SIZE = 31;
@@ -47,13 +45,11 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
     public static final String ROBOT_ID = "^";
 
     private final OccupancyMapBuilder mapBuilder;
-    private final RadarMapBuilder radarMapBuilder;
     private final RobotStatusBuilder robotStatusBuilder;
     private final MarkersBuilder markersBuilder;
     private int gridMapSize;
 
     public WorldModelBuilder() {
-        this.radarMapBuilder = new RadarMapBuilder();
         this.robotStatusBuilder = new RobotStatusBuilder();
         this.markersBuilder = new MarkersBuilder();
         this.mapBuilder = new OccupancyMapBuilder();
@@ -61,23 +57,23 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
     }
 
     public T addContactsCell(Point2D location) {
-        radarMapBuilder.addContactsCell(location);
+        // TODO radarMapBuilder.addContactsCell(location);
         return self();
     }
 
     public T addEchoCell(Point2D location) {
-        radarMapBuilder.addEchoCell(location);
+        // TODO radarMapBuilder.addEchoCell(location);
         return self();
     }
 
     public T addEmptyCell(Point2D location) {
-        radarMapBuilder.addEmptyCell(location);
+        // TODO radarMapBuilder.addEmptyCell(location);
         return self();
     }
 
     public T addMarker(int id, Point2D location) {
         markersBuilder.addMarker(id, location);
-        radarMapBuilder.addEchoCell(location);
+        // TODO radarMapBuilder.addEchoCell(location);
         return self();
     }
 
@@ -106,14 +102,14 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
 
     public T addTime(long deltaTime) {
         robotStatusBuilder.addTime(deltaTime);
-        radarMapBuilder.addTime(deltaTime);
+        // TODO radarMapBuilder.addTime(deltaTime);
         markersBuilder.addTime(deltaTime);
         return self();
     }
 
     public T applyMap(String mapText) {
-        radarMapBuilder.radarMap(mapText);
-        markersBuilder.markers(radarMapBuilder.topology().cellSize(), mapText);
+        // TODO radarMapBuilder.radarMap(mapText);
+        // TODO markersBuilder.markers(radarMapBuilder.topology().cellSize(), mapText);
         robotLocation(mapText, ROBOT_ID);
         return self();
     }
@@ -130,15 +126,16 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
     public WorldModel buildWorldModel() {
         RobotStatus robotStatus = robotStatusBuilder.build();
         Map<Integer, FiducialMarker> markers = markersBuilder.build();
-        RadarMap radarMap = radarMapBuilder.build();
-        RadarModeller radarModeller = new RangeRadarModeller(radarMap.topology(), 1000, 1000, 1000, 1000, 1000);
+        // TODO RadarMap radarMap = radarMapBuilder.build();
+        // TODO RadarModeller radarModeller = new RangeRadarModeller(radarMap.topology(), 1000, 1000, 1000, 1000, 1000);
         MarkerLocator markerLocator = new MarkerLocator(1000, 1000, 1000, 1, MARKER_SIZE);
         WorldModelSpec worldSpec = new WorldModelSpec(robotStatus.robotSpec(), gridMapSize);
-        OccupancyMap map = OccupancyMap.create(radarMap.topology().toSquareGridTopology());
-        CollisionMap collisionMap = CollisionMap.create(map);
-        WorldModel model = new WorldModel(worldSpec, robotStatus, map, collisionMap, null, radarMap, markers, null);
-        return new WorldModeller(radarModeller, markerLocator, OccupancyMapper.DEFAULT_OCCUPANCY_MAPPER, null, gridMapSize)
-                .updateForInference(model);
+        // TODO OccupancyMap map = OccupancyMap.create(radarMap.topology().toSquareGridTopology());
+        // TODO CollisionMap collisionMap = CollisionMap.create(map);
+        // TODO WorldModel model = new WorldModel(worldSpec, robotStatus, map, collisionMap, null, radarMap, markers, null);
+        // TODO return new WorldModeller(radarModeller, markerLocator, OccupancyMapper.DEFAULT_OCCUPANCY_MAPPER, null, gridMapSize)
+        // TODO         .updateForInference(model);
+        throw new NotImplementedException();
     }
 
     public T cameraMarker(int markerId) {
@@ -216,23 +213,13 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
         return self();
     }
 
+    public T mapContactCells(OccupancyMapBuilder.CellMapper cellMapper) {
+        mapBuilder.mapContacts(cellMapper);
+        return self();
+    }
+
     public T mapLidarCells(OccupancyMapBuilder.CellMapper cellMapper) {
         mapBuilder.mapLidars(cellMapper);
-        return self();
-    }
-
-    public T mapLidars(UnaryOperator<MapCell> cellMapper) {
-        radarMapBuilder.map(cellMapper);
-        return self();
-    }
-
-    public T mapRadar(IntStream range, UnaryOperator<MapCell> cellMapper) {
-        radarMapBuilder.mapRadar(range, cellMapper);
-        return self();
-    }
-
-    public T mapRadar(UnaryOperator<MapCell> cellMapper) {
-        radarMapBuilder.map(cellMapper);
         return self();
     }
 
@@ -242,12 +229,12 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
     }
 
     public T radarGridSize(double gridSize) {
-        radarMapBuilder.gridSize(gridSize);
+        // TODO radarMapBuilder.gridSize(gridSize);
         return self();
     }
 
     public T radarSize(int width, int height) {
-        radarMapBuilder.radarSize(width, height);
+        // TODO radarMapBuilder.radarSize(width, height);
         return self();
     }
 
@@ -299,11 +286,11 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
     }
 
     public T robotLocation(String mapText, String id) {
-        robotStatusBuilder.robotLocation(RadarMapBuilder.parseMap(radarMapBuilder.topology().cellSize(), mapText)
-                .filter(t -> id.equals(t.v2()))
-                .map(Tuple2::v1)
-                .findAny()
-                .orElse(new Point2D.Double()));
+        // TODO  robotStatusBuilder.robotLocation(RadarMapBuilder.parseMap(radarMapBuilder.topology().cellSize(), mapText)
+// TODO                 .filter(t -> id.equals(t.v2()))
+// TODO                 .map(Tuple2::v1)
+// TODO                 .findAny()
+// TODO                 .orElse(new Point2D.Double()));
         return self();
     }
 
@@ -334,7 +321,7 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
 
     public T time(long time) {
         this.robotStatusBuilder.time(time);
-        this.radarMapBuilder.time(time);
+        // TODO this.radarMapBuilder.time(time);
         this.markersBuilder.time(time);
         return self();
     }

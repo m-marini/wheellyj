@@ -307,48 +307,9 @@ public class InferenceFileReader implements InferenceReader {
     private org.mmarini.wheelly.perception.WorldModel fromProto(WorldModel worldModel) {
         return new org.mmarini.wheelly.perception.WorldModel(worldSpec,
                 fromProtoBuf(worldModel.getRobotStatus()),
-                null, null, null, fromProtoBuf(worldModel.getRadarMap()),
+                null, null, null,
                 fromProtoBuf(worldModel.getMarkersList()),
                 null);
-    }
-
-    /**
-     * Converts a Protocol Buffers {@link RadarMap} message into a domain
-     * {@link org.mmarini.wheelly.perception.RadarMap} initialised with the
-     * {@link #topology} loaded from the file header.
-     *
-     * @param radarMap the protobuf radar map message
-     * @return the populated domain radar map instance
-     * @throws IllegalArgumentException if the number of cells in the protobuf message
-     *                                  does not match the expected grid topology size
-     */
-    private org.mmarini.wheelly.perception.RadarMap fromProtoBuf(RadarMap radarMap) {
-        long cleanTimestamp = radarMap.getCleanTimeStamp();
-        org.mmarini.wheelly.perception.RadarMap radarMap1 = org.mmarini.wheelly.perception.RadarMap.empty(topology)
-                .setCleanTimestamp(cleanTimestamp);
-        org.mmarini.wheelly.perception.MapCell[] cells = radarMap1.cells();
-        List<MapCell> protoCells = radarMap.getCellsList();
-        if (protoCells.size() != cells.length) {
-            throw new IllegalArgumentException(format("Expected %d number of cells (%d)",
-                    cells.length, protoCells.size()));
-        }
-        for (int i = 0; i < cells.length; i++) {
-            cells[i] = fromProtoBuf(protoCells.get(i), cells[i].location());
-        }
-        return radarMap1;
-    }
-
-    /**
-     * Converts a Protocol Buffers {@link MapCell} message into a domain
-     * {@link org.mmarini.wheelly.perception.MapCell} at the specified spatial location.
-     *
-     * @param mapCell  the protobuf map cell message
-     * @param location the 2D spatial centre coordinates of the cell
-     * @return the corresponding domain map cell instance
-     */
-    private org.mmarini.wheelly.perception.MapCell fromProtoBuf(MapCell mapCell, java.awt.geom.Point2D location) {
-        return new org.mmarini.wheelly.perception.MapCell(location,
-                mapCell.getEchoTime(), mapCell.getEchoWeight(), mapCell.getContactTime());
     }
 
     /**

@@ -82,6 +82,21 @@ public record OccupancyMap(SquareGridTopology topology, float[] lidarLogOdds,
     }
 
     /**
+     * Retrieves the contact sensor log-odds occupancy value for the cell containing the specified coordinates.
+     *
+     * @param location the {@link Point2D.Float} coordinates within the map to query
+     * @return the contact log-odds occupancy value at the specified location
+     * @throws AssertionError if {@code location} lies outside the bounds of the map topology
+     */
+    public float contactsLogOdd(Point2D.Float location) {
+        int idx = topology.indexOf(location);
+        if (idx == -1) {
+            throw new AssertionError("location out of map");
+        }
+        return contactsLogOdds[idx];
+    }
+
+    /**
      * Counts the total number of cells in this occupancy map that satisfy the given {@link CellFilter}.
      *
      * @param filter the predicate used to test each cell
@@ -181,5 +196,20 @@ public record OccupancyMap(SquareGridTopology topology, float[] lidarLogOdds,
     public boolean isOccupied(int index) {
         return lidarLogOdds[index] > LOG_ODD_THRESHOLD
                 || contactsLogOdds[index] > LOG_ODD_THRESHOLD;
+    }
+
+    /**
+     * Retrieves the LiDAR log-odds occupancy value for the cell containing the specified coordinates.
+     *
+     * @param location the {@link Point2D.Float} coordinates within the map to query
+     * @return the log-odds occupancy value at the specified location
+     * @throws AssertionError if {@code location} lies outside the bounds of the map topology
+     */
+    public float lidarLogOdd(Point2D.Float location) {
+        int idx = topology.indexOf(location);
+        if (idx == -1) {
+            throw new AssertionError("location out of map");
+        }
+        return lidarLogOdds[idx];
     }
 }

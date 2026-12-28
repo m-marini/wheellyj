@@ -44,8 +44,8 @@ import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.wheelly.engines.AbstractSearchAndMoveState.DEFAULT_GROWTH_DISTANCE;
 import static org.mmarini.wheelly.engines.AbstractSearchAndMoveState.DEFAULT_SAFETY_DISTANCE;
-import static org.mmarini.wheelly.engines.SearchRefreshState.FREE_PROB;
-import static org.mmarini.wheelly.engines.SearchRefreshState.NEAREST_TARGET_PROB;
+import static org.mmarini.wheelly.rrt.RRTPathFinder.FREE_PROB;
+import static org.mmarini.wheelly.rrt.RRTPathFinder.NEAREST_TARGET_PROB;
 
 class RRTPathFinderTest {
 

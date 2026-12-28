@@ -434,6 +434,7 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
     public int indexOf(Point2D.Float location) {
         return indexOf(location.x, location.y);
     }
+
     /**
      * Snaps continuous spatial coordinates to the centre of the grid cell containing them,
      * provided the point lies within the grid bounds.
@@ -441,7 +442,7 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
      * @param x the continuous spatial x-coordinate
      * @param y the continuous spatial y-coordinate
      * @return a {@link Point2D.Float} representing the spatial centre of the containing cell,
-     *         or {@code null} if {@code (x, y)} lies outside the grid bounds
+     * or {@code null} if {@code (x, y)} lies outside the grid bounds
      */
     public Point2D.Float innerSnap(float x, float y) {
         return location(indexOf(x, y));
@@ -480,6 +481,17 @@ public record SquareGridTopology(float x0, float y0, int dimension, float resolu
      */
     public int numCells() {
         return dimension * dimension;
+    }
+
+    /**
+     * Snaps the given continuous coordinates to the discrete grid cell centre
+     * of the containing cell.
+     *
+     * @param location the continuous {@link Point2D.Float} coordinates to snap
+     * @return the discrete {@link Point2D.Float} coordinates of the corresponding grid cell
+     */
+    public Point2D.Float outerSnap(Point2D.Float location) {
+        return location(row(location.y), col(location.x));
     }
 
     /**

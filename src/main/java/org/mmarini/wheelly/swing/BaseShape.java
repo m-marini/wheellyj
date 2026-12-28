@@ -33,8 +33,6 @@ import org.mmarini.wheelly.utils.Angle;
 
 import java.awt.*;
 import java.awt.geom.*;
-import java.util.Arrays;
-import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import static java.lang.Math.*;
@@ -147,27 +145,6 @@ public interface BaseShape {
     static BaseShape createGridShape(SquareGridTopology topology, float gridSize) {
         float size = topology.dimension() * topology.resolution();
         return createGridShape(size, gridSize);
-    }
-
-    /**
-     * Return cell points with the colour
-     *
-     * @param size  the cell size (m)
-     * @param cells the cells
-     */
-    static BaseShape createMapShape(float size, MapCell[] cells) {
-        return new CompositeShape(
-                Arrays.stream(cells)
-                        .filter(Predicate.not(MapCell::unknown))
-                        .map(sector -> {
-                            Color color = sector.hasContact()
-                                    ? BaseShape.CONTACT_COLOR
-                                    : sector.echogenic()
-                                    ? BaseShape.FILLED_COLOR
-                                    : BaseShape.EMPTY_COLOR;
-                            return createRectangle(color, BaseShape.BORDER_STROKE, true, sector.location(), size, size);
-                        })
-                        .toArray(BaseShape[]::new));
     }
 
     static BaseShape createMapShape(OccupancyMap map) {

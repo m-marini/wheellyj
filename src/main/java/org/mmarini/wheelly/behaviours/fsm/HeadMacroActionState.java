@@ -40,7 +40,7 @@ import java.awt.geom.Point2D;
 import java.util.Comparator;
 
 import static java.util.Objects.requireNonNull;
-import static org.mmarini.Utils.toPoint2DFloat;
+import static org.mmarini.Utils.toFloat;
 import static org.mmarini.wheelly.behaviours.HeadActionId.*;
 import static org.mmarini.wheelly.perception.CellFilter.occupiedCell;
 import static org.mmarini.wheelly.perception.CellFilter.unknownCell;
@@ -64,7 +64,7 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
      */
     private static Point2D findExploration(FSMContext context) {
         OccupancyMap map = context.worldModel().occupancyMap();
-        Point2D.Float robotLocation = toPoint2DFloat(context.worldModel().robotStatus().location());
+        Point2D.Float robotLocation = toFloat(context.worldModel().robotStatus().location());
         return map.findNearestCell(robotLocation, unknownCell());
 /*
         WorldModel worldModel = context.worldModel();
@@ -104,7 +104,7 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
      */
     private static Point2D.Float findObstacle(FSMContext context) {
         OccupancyMap map = context.worldModel().occupancyMap();
-        Point2D.Float robotLocation = toPoint2DFloat(context.worldModel().robotStatus().location());
+        Point2D.Float robotLocation = toFloat(context.worldModel().robotStatus().location());
         return map.findNearestCell(robotLocation, occupiedCell());
     }
 

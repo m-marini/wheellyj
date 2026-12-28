@@ -48,6 +48,10 @@ public class OccupancyMapBuilder {
     public static final String OBSTACLE_ID = "o";
     public static final String CONTACT_ID = "x";
 
+    public static boolean isMarker(String id) {
+        return !id.isEmpty() && Character.isDigit(id.charAt(0));
+    }
+
     /**
      * Returns the list of location and labels from the given text map
      *

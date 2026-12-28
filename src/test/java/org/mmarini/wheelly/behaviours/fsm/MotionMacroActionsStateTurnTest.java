@@ -53,11 +53,11 @@ import static org.mmarini.Matchers.angleCloseTo;
 import static org.mmarini.wheelly.behaviours.MoveActionId.*;
 import static org.mmarini.wheelly.behaviours.fsm.MacroActionConfig.*;
 import static org.mmarini.wheelly.perception.MarkerLocatorTest.MARKER0;
-import static org.mmarini.wheelly.perception.RadarMapBuilder.GRID_SIZE;
-import static org.mmarini.wheelly.perception.RadarMapBuilder.TOPOLOGY;
 import static org.mmarini.wheelly.robots.MotionStatusId.ROTATE;
 import static org.mmarini.wheelly.robots.RobotSpec.DEFAULT_DIRECTION_RANGE;
 import static org.mmarini.wheelly.robots.RobotSpec.MAX_RADAR_DISTANCE;
+import static org.mmarini.wheelly.rrt.OccupancyMapBuilder.GRID_SIZE;
+import static org.mmarini.wheelly.rrt.OccupancyMapBuilder.TOPOLOGY;
 import static org.mmarini.wheelly.utils.Utils.MM;
 
 class MotionMacroActionsStateTurnTest {
@@ -465,11 +465,11 @@ class MotionMacroActionsStateTurnTest {
             "0,0,0, 90, 1"
     })
     @MethodSource("dataRobotWithLateralRearObstacle")
-    void testTurnFaceOstacle(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
+    void testTurnFaceOstacle(float x, float y, int robotDeg, int targetDeg, float targetDistance) {
         // Given robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
-        Point2D target = TOPOLOGY.outerSnap(robotDir.addDeg(targetDeg).atDouble(robotLocation, targetDistance));
+        Point2D target = TOPOLOGY.outerSnap(robotDir.addDeg(targetDeg).at(robotLocation, targetDistance));
         Angle targetBearing = Angle.direction(robotLocation, target);
 
         // And target
@@ -666,11 +666,11 @@ class MotionMacroActionsStateTurnTest {
             "0,0,0, 90, 1"
     })
     @MethodSource("dataRobotWithLateralFrontObstacle")
-    void testTurnRearOstacle(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
+    void testTurnRearOstacle(float x, float y, int robotDeg, int targetDeg, float targetDistance) {
         // Given robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
-        Point2D target = TOPOLOGY.outerSnap(robotDir.addDeg(targetDeg).atDouble(robotLocation, targetDistance));
+        Point2D target = TOPOLOGY.outerSnap(robotDir.addDeg(targetDeg).at(robotLocation, targetDistance));
         Angle targetBearing = Angle.direction(robotLocation, target);
 
         // And target

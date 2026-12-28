@@ -47,7 +47,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.Matchers.pointCloseTo;
-import static org.mmarini.wheelly.perception.RadarMapTest.GRID_SIZE;
+import static org.mmarini.wheelly.robots.SimRobotObstacleTest.GRID_SIZE;
 import static org.mmarini.wheelly.utils.Utils.MM;
 
 class MapBuilderTest {

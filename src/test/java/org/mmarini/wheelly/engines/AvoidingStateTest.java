@@ -49,6 +49,7 @@ import static org.mmarini.Matchers.angleCloseTo;
 import static org.mmarini.Matchers.pointCloseTo;
 import static org.mmarini.wheelly.engines.AvoidingState.DEFAULT_SAFE_DISTANCE;
 import static org.mmarini.wheelly.engines.StateResult.*;
+import static org.mmarini.wheelly.perception.OccupancyMapper.DEFAULT_CONTACT_LOG_MAX;
 import static org.mmarini.wheelly.robots.MotionStatusId.BACKWARD;
 import static org.mmarini.wheelly.robots.MotionStatusId.FORWARD;
 import static org.mmarini.wheelly.robots.RobotSpec.DEFAULT_TARGET_RANGE;
@@ -281,7 +282,7 @@ class AvoidingStateTest {
     void testFrontContactNoSafePoint(double robotX, double robotY, int robotDeg, int headDeg) {
         // Given the processor context
         ProcessorContextBuilder builder = createContextBuilder(robotX, robotY, robotDeg, headDeg, false, true, false, true)
-                .mapRadar(cell -> cell.setContact(1));
+                .mapContactCells((p, l, c) -> DEFAULT_CONTACT_LOG_MAX);
         ProcessorContextApi context0 = builder.build();
 
         // When init state
@@ -447,7 +448,7 @@ class AvoidingStateTest {
         // Given the processor context
         ProcessorContextBuilder builder = createContextBuilder(robotX, robotY, robotDeg, headDeg,
                 true, false, true, false)
-                .mapRadar(cell -> cell.setContact(1));
+                .mapContactCells((p, l, c) -> DEFAULT_CONTACT_LOG_MAX);
         ProcessorContextApi context0 = builder.build();
 
         // When init state
