@@ -49,11 +49,11 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.Matchers.pointCloseTo;
-import static org.mmarini.wheelly.robots.MapBuilder1.OBSTACLE_LABEL;
+import static org.mmarini.wheelly.robots.MapBuilder.OBSTACLE_LABEL;
 import static org.mmarini.wheelly.robots.SimRobotObstacleTest.GRID_SIZE;
 import static org.mmarini.wheelly.utils.Utils.MM;
 
-class MapBuilder1Test {
+class MapBuilderTest {
     public static final float RADIUS = 0.1f;
     public static final int SEED = 1234;
     static final String YAML_HEADER = """
@@ -172,7 +172,7 @@ class MapBuilder1Test {
     @Test
     void testCreateLabels() throws IOException {
         JsonNode node = org.mmarini.yaml.Utils.fromText(YAML_LABEL);
-        List<Obstacle> map = MapBuilder1.create(node, Locator.root()).build();
+        List<Obstacle> map = MapBuilder.create(node, Locator.root()).build();
         assertThat(map, hasSize(2));
 
         Obstacle obs = map.getFirst();
@@ -190,7 +190,7 @@ class MapBuilder1Test {
     @Test
     void testCreateLines() throws IOException {
         JsonNode node = org.mmarini.yaml.Utils.fromText(YAML_LINES);
-        List<Obstacle> map = MapBuilder1.create(node, Locator.root()).build();
+        List<Obstacle> map = MapBuilder.create(node, Locator.root()).build();
 
         List<Point2D.Float> centres = map.stream()
                 .map(Obstacle::centre)
@@ -217,7 +217,7 @@ class MapBuilder1Test {
     @Test
     void testCreateRect() throws IOException {
         JsonNode node = org.mmarini.yaml.Utils.fromText(YAML_RECT);
-        List<Obstacle> map = MapBuilder1.create(node, Locator.root()).build();
+        List<Obstacle> map = MapBuilder.create(node, Locator.root()).build();
 
         List<Point2D.Float> centres = map.stream()
                 .map(Obstacle::centre)
@@ -247,7 +247,7 @@ class MapBuilder1Test {
     @Test
     void testCreateSingle() throws IOException {
         JsonNode node = org.mmarini.yaml.Utils.fromText(YAML_SINGLES);
-        List<Obstacle> map = MapBuilder1.create(node, Locator.root()).build();
+        List<Obstacle> map = MapBuilder.create(node, Locator.root()).build();
         assertThat(map, hasSize(2));
 
         Obstacle obs = map.getFirst();
@@ -263,20 +263,9 @@ class MapBuilder1Test {
     }
 
     @Test
-    void testRandomObstacles() {
-        SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 7, GRID_SIZE);
-        MapBuilder1 builder = MapBuilder1.empty(topology)
-                .rand(new Random(SEED), OBSTACLE_LABEL, new Point2D.Float(), 0.4f, 2);
-        List<Obstacle> map = builder.build();
-        assertThat(map, hasSize(2));
-        assertTrue(map.stream().allMatch(obs -> obs.label() == null));
-        assertTrue(map.stream().allMatch(obs -> obs.radius() == RADIUS));
-    }
-
-    @Test
     void testRandomLabels() {
         SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 7, GRID_SIZE);
-        MapBuilder1 builder = MapBuilder1.empty(topology)
+        MapBuilder builder = MapBuilder.empty(topology)
                 .addObstacles(OBSTACLE_LABEL, GeometryPredicates.halfPlane(0, 0, Angle.DEG180))
                 .rand(new Random(SEED), "A", new Point2D.Float(), 0.4f, 2);
         List<Obstacle> map = builder.build();
@@ -289,5 +278,16 @@ class MapBuilder1Test {
 
         List<Obstacle> labels = new ArrayList<>(map.stream().filter(o -> "A".equals(o.label())).toList());
         assertThat(labels, hasSize(2));
+    }
+
+    @Test
+    void testRandomObstacles() {
+        SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 7, GRID_SIZE);
+        MapBuilder builder = MapBuilder.empty(topology)
+                .rand(new Random(SEED), OBSTACLE_LABEL, new Point2D.Float(), 0.4f, 2);
+        List<Obstacle> map = builder.build();
+        assertThat(map, hasSize(2));
+        assertTrue(map.stream().allMatch(obs -> obs.label() == null));
+        assertTrue(map.stream().allMatch(obs -> obs.radius() == RADIUS));
     }
 }

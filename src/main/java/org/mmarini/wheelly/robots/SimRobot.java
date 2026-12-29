@@ -256,7 +256,7 @@ public class SimRobot implements RobotApi {
     private boolean stalemate;
     private long mapExpiration;
     private Collection<Obstacle> obstacleMap;
-    private MapBuilder1 template;
+    private MapBuilder template;
     private long randomMapExpiration;
     private Angle headDirection;
     private MotionStatus motionStatus;
@@ -677,7 +677,7 @@ public class SimRobot implements RobotApi {
      */
     private void generateRandomMap() {
         // Selects a random map builder
-        List<MapBuilder1> maps = config.maps();
+        List<MapBuilder> maps = config.maps();
         template = maps.size() == 1
                 ? maps.getFirst()
                 : maps.get(mapRandom.nextInt(maps.size()));
@@ -1637,7 +1637,7 @@ public class SimRobot implements RobotApi {
             int markerId, double worldSize,
             double errSensor,
             double errSigma,
-            List<MapBuilder1> maps,
+            List<MapBuilder> maps,
             double antiGimbalRadius) {
 
         /**
@@ -1665,12 +1665,12 @@ public class SimRobot implements RobotApi {
             double worldSize = locator.path("worldSize").getNode(root).asDouble(DEFAULT_WORLD_SIZE);
             double antiGimbalRadius = locator.path("antiGimbalRadius").getNode(root).asDouble(DEFAULT_ANTI_GIMBAL_RADIUS);
             RobotSpec robotSpec = RobotSpec.fromJson(root, locator);
-            List<MapBuilder1> maps = locator.path("mapFiles").elements(root)
+            List<MapBuilder> maps = locator.path("mapFiles").elements(root)
                     .map(l -> {
                         String filename = l.getNode(root).asText();
                         try {
                             JsonNode mapYaml = org.mmarini.yaml.Utils.fromFile(filename);
-                            return MapBuilder1.create(mapYaml, Locator.root());
+                            return MapBuilder.create(mapYaml, Locator.root());
                         } catch (IOException e) {
                             throw new RuntimeException(e);
                         }

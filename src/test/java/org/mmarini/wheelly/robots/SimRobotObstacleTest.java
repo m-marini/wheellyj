@@ -88,7 +88,7 @@ class SimRobotObstacleTest {
      */
     private SimRobot createRobot(Point2D location, Angle robotDirection, Angle sensorDirection, float... obsCoords) {
         SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 41, 0.2f);
-        MapBuilder1 mapBuilder = MapBuilder1.empty(topology).addObstacle(null, obsCoords);
+        MapBuilder mapBuilder = MapBuilder.empty(topology).addObstacle(null, obsCoords);
         return createRobot(location, robotDirection, sensorDirection, mapBuilder);
     }
 
@@ -100,7 +100,7 @@ class SimRobotObstacleTest {
      * @param sensorDirection the sensor direction
      * @param mapBuilder      the obstacle map
      */
-    private SimRobot createRobot(Point2D location, Angle robotDirection, Angle sensorDirection, MapBuilder1 mapBuilder) {
+    private SimRobot createRobot(Point2D location, Angle robotDirection, Angle sensorDirection, MapBuilder mapBuilder) {
         Random random = new Random(SEED);
 
         SimRobot simRobot = new SimRobot(new SimRobot.SimRobotConfig(DEFAULT_ROBOT_SPEC, INTERVAL, INTERVAL, 0,
