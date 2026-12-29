@@ -40,6 +40,7 @@ import org.mmarini.yaml.Locator;
 
 import java.awt.geom.Point2D;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
@@ -275,7 +276,7 @@ class MapBuilder1Test {
         assertEquals(RADIUS, map.getFirst().radius());
         assertEquals(RADIUS, map.getLast().radius());
 
-        List<Obstacle> labels = map.stream().filter(o -> "A".equals(o.label())).toList();
+        List<Obstacle> labels = new ArrayList<>(map.stream().filter(o -> "A".equals(o.label())).toList());
         assertThat(labels, hasSize(2));
     }
 }
