@@ -38,6 +38,7 @@ import org.mmarini.yaml.Locator;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.function.Predicate;
 
 import static java.util.Objects.requireNonNull;
@@ -141,6 +142,10 @@ public record MapBuilder1(SquareGridTopology topology, String[] labels) implemen
             }
         }
         return result;
+    }
+
+    public MapBuilder1 rand(Random random, String label, Point2D.Float center, double distance, int numObstacles) {
+        return this;
     }
 
 }
