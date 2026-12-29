@@ -51,8 +51,8 @@ import static org.mmarini.wheelly.perception.MarkerLocatorTest.MARKER0;
 
 class LabelTest {
 
-    static BehaviourState createState(int robotDeg, int headDeg, double leftPps, double rightPps, int obstacleDir, double distance) {
-        Point2D marker = Angle.fromDeg(obstacleDir).atDouble(new Point2D.Double(0, 0), distance);
+    static BehaviourState createState(int robotDeg, int headDeg, double leftPps, double rightPps, int obstacleDir, float distance) {
+        Point2D.Float marker = Angle.fromDeg(obstacleDir).at(new Point2D.Float(0, 0), distance);
         return new MacroActionsState(new WorldModelBuilder<>()
                 .robotDir(robotDeg)
                 .headAngle(headDeg)
@@ -99,7 +99,7 @@ class LabelTest {
                 int robotDir,
                 int sensorDir,
                 double leftPps, double rightPps,
-                int obstacleDir, double distance
+                int obstacleDir, float distance
     ) throws IOException {
         JsonNode root = Utils.fromText(TestFunctions.text("---",
                 "$schema: " + Label.SCHEMA_NAME,

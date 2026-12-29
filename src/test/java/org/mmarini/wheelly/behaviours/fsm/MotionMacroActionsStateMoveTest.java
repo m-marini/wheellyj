@@ -219,7 +219,7 @@ class MotionMacroActionsStateMoveTest {
     @Test
     void testExplore() {
         // Given the map
-        builder.radarSize(17, 17)
+        builder.setRadarDimension(17)
                 .applyMap(EXPLORE_MAP);
         Point2D target = new Point2D.Double(-1.2, 0);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
@@ -486,7 +486,7 @@ class MotionMacroActionsStateMoveTest {
     @Test
     void testTrackMarker() {
         // Given the map
-        builder.radarSize(17, 17)
+        builder.setRadarDimension(17)
                 .applyMap(MARKER_MAP);
         Point2D target = new Point2D.Double(-0.4, 0);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
@@ -558,7 +558,7 @@ class MotionMacroActionsStateMoveTest {
     @Test
     void testTrackMarkerNone() {
         // Given the map
-        builder.radarSize(17, 17)
+        builder.setRadarDimension(17)
                 .applyMap(NO_MARKER_MAP);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init
@@ -600,7 +600,7 @@ class MotionMacroActionsStateMoveTest {
     @Test
     void testTrackObstacle() {
         // Given the map
-        builder.radarSize(17, 17)
+        builder.setRadarDimension(17)
                 .applyMap(OBSTACLE_MAP);
         Point2D target = new Point2D.Double(-0.4, 0);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()

@@ -128,7 +128,7 @@ class MappingStateTest {
     void testMarkerFound(double robotX, double robotY, int robotDeg, int headDeg) {
         // Given a robot status with both sensors not clear
         ProcessorContextApi context = new ProcessorContextBuilder(robotX, robotY, robotDeg, headDeg)
-                .addMarker(MARKER0, new Point2D.Double())
+                .addMarker(MARKER0, new Point2D.Float())
                 .build();
 
         // When init state

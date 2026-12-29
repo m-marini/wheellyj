@@ -39,6 +39,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
+import static org.mmarini.wheelly.perception.OccupancyMapper.*;
+
 public class OccupancyMapBuilder {
 
     public static final float GRID_SIZE = 0.2f;
@@ -104,7 +106,7 @@ public class OccupancyMapBuilder {
                 .filter(t -> t.v1() >= 0);
     }
 
-    private final OccupancyMap map;
+    private OccupancyMap map;
 
     public OccupancyMapBuilder() {
         this(TOPOLOGY);
@@ -154,16 +156,16 @@ public class OccupancyMapBuilder {
                     String code = t.v2();
                     switch (code) {
                         case String c when c.equals(empty) -> {
-                            lidars[idx] = OccupancyMapper.DEFAULT_LIDAR_LOG_MIN;
+                            lidars[idx] = DEFAULT_LIDAR_LOG_MIN;
                             contacts[idx] = OccupancyMapper.DEFAULT_CONTACT_LOG_MIN;
                         }
                         case String c when c.equals(obstacle) -> {
-                            lidars[idx] = OccupancyMapper.DEFAULT_LIDAR_LOG_MAX;
+                            lidars[idx] = DEFAULT_LIDAR_LOG_MAX;
                             contacts[idx] = 0;
                         }
                         case String c when c.equals(contact) -> {
                             lidars[idx] = 0;
-                            contacts[idx] = OccupancyMapper.DEFAULT_CONTACT_LOG_MAX;
+                            contacts[idx] = DEFAULT_CONTACT_LOG_MAX;
                         }
                         case String c when c.equals(unknown) -> lidars[idx] = contacts[idx] = 0;
                         default -> {
@@ -171,6 +173,47 @@ public class OccupancyMapBuilder {
                     }
                 });
         return this;
+    }
+
+    public void setContactAt(Point2D.Float location) {
+        int idx = map.topology().indexOf(location);
+        if (idx >= 0) {
+            map.contactsLogOdds()[idx] = DEFAULT_CONTACT_LOG_MAX;
+        }
+    }
+
+    public OccupancyMapBuilder setDimension(int dimension) {
+        SquareGridTopology t = map.topology();
+        return setTopology(SquareGridTopology.fromCentre(t.x0(), t.y0(), dimension, t.resolution()));
+    }
+
+    public void setEmptyAt(Point2D.Float location) {
+        int idx = map.topology().indexOf(location);
+        if (idx >= 0) {
+            map.contactsLogOdds()[idx] = DEFAULT_CONTACT_LOG_MIN;
+            map.lidarLogOdds()[idx] = DEFAULT_LIDAR_LOG_MIN;
+        }
+    }
+
+    public void setOccupiedAt(Point2D.Float location) {
+        int idx = map.topology().indexOf(location);
+        if (idx >= 0) {
+            map.lidarLogOdds()[idx] = DEFAULT_LIDAR_LOG_MAX;
+        }
+    }
+
+    public OccupancyMapBuilder setResolution(float resolution) {
+        SquareGridTopology t = map.topology();
+        return setTopology(SquareGridTopology.fromCentre(t.x0(), t.y0(), t.dimension(), resolution));
+    }
+
+    public OccupancyMapBuilder setTopology(SquareGridTopology topology) {
+        map = OccupancyMap.create(topology);
+        return this;
+    }
+
+    public SquareGridTopology topology() {
+        return map.topology();
     }
 
     @FunctionalInterface

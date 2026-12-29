@@ -67,11 +67,11 @@ class HeadMacroActionsStateTest {
 
     static Stream<Arguments> dataLookAtTarget() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-3.0, 3.0, 10)
-                .uniform(-3.0, 3.0, 10)
+                .uniform(-3.0f, 3.0f, 10)
+                .uniform(-3.0f, 3.0f, 10)
                 .uniform(-180, 179)
                 .uniform(-65, 65)
-                .exponential(0.1, 1.0, 10)
+                .exponential(0.1f, 1.0f, 10)
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
@@ -341,7 +341,7 @@ class HeadMacroActionsStateTest {
             "0,0,0, 45, 1"
     })
     @MethodSource("dataLookAtTarget")
-    void testLookFaceMarker(double x, double y, int robotDeg, int markerDeg, double markerDistance) {
+    void testLookFaceMarker(double x, double y, int robotDeg, int markerDeg, float markerDistance) {
         // Give the robot at location and direction
         Point2D robotLocation = new Point2D.Double(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
@@ -349,9 +349,9 @@ class HeadMacroActionsStateTest {
         Angle markerDir = Angle.fromDeg(markerDeg);
         Angle markerAbsDir = robotDir.add(markerDir);
         // And head location
-        Point2D headLoc = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
+        Point2D.Float headLoc = toFloat(DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir));
         // And marker location
-        Point2D markerLocation = markerAbsDir.atDouble(headLoc, markerDistance);
+        Point2D.Float markerLocation = markerAbsDir.at(headLoc, markerDistance);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .addMarker(MARKER0, markerLocation);
@@ -606,7 +606,7 @@ class HeadMacroActionsStateTest {
         // And head location
         Point2D.Float headLoc = toFloat(DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir));
         // And marker location
-        Point2D target = TOPOLOGY.outerSnap(markerDir.at(headLoc, obstacleDistance));
+        Point2D.Float target = TOPOLOGY.outerSnap(markerDir.at(headLoc, obstacleDistance));
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .addEchoCell(target);
@@ -733,7 +733,7 @@ class HeadMacroActionsStateTest {
             "0,0,0, 45, 1"
     })
     @MethodSource("dataLookAtTarget")
-    void testLookRearMarker(double x, double y, int robotDeg, int markerDeg, double markerDistance) {
+    void testLookRearMarker(double x, double y, int robotDeg, int markerDeg, float markerDistance) {
         // Give the robot at location and direction
         Point2D robotLocation = new Point2D.Double(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
@@ -741,9 +741,9 @@ class HeadMacroActionsStateTest {
         Angle markerDir = Angle.fromDeg(markerDeg);
         Angle markerAbsDir = robotDir.add(markerDir);
         // And head location
-        Point2D headLoc = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
+        Point2D.Float headLoc = toFloat(DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir));
         // And marker location
-        Point2D markerLocation = markerAbsDir.atDouble(headLoc, markerDistance);
+        Point2D.Float markerLocation = markerAbsDir.at(headLoc, markerDistance);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .addMarker(MARKER0, markerLocation);
@@ -799,7 +799,7 @@ class HeadMacroActionsStateTest {
         // And head location
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
-                .mapLidarCells((p,l,c)->
+                .mapLidarCells((p, l, c) ->
                         DEFAULT_LIDAR_LOG_MIN);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init
@@ -988,7 +988,7 @@ class HeadMacroActionsStateTest {
         // And head location
         Point2D.Float headLoc = toFloat(DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir));
         // And marker location
-        Point2D target = TOPOLOGY.outerSnap(markerDir.at(headLoc, obstacleDistance));
+        Point2D.Float target = TOPOLOGY.outerSnap(markerDir.at(headLoc, obstacleDistance));
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .addEchoCell(target);

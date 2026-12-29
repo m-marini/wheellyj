@@ -54,7 +54,7 @@ import static org.mmarini.Utils.toFloat;
  * occupancy radar map, the robot-relative egocentric map, and detected fiducial markers.
  */
 public class WorldModeller implements Perceptor {
-    public static final String SCHEMA_NAME = "https://mmarini.org/wheelly/world-modeller-schema-1.02";
+    public static final String SCHEMA_NAME = "https://mmarini.org/wheelly/world-modeller-schema-1.0";
     public static final double DEFAULT_RESOLUTION = 0.2;
     public static final String MAP_SIZE_ID = "mapSize";
     public static final String EGOCENTRIC_MAP_SIZE_ID = "egocentricMapSize";

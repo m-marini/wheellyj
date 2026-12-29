@@ -68,8 +68,8 @@ class MovePathStateTest {
 
     static Stream<Arguments> dataRobot() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-3.0, 3.0, 100)
-                .uniform(-3.0, 3.0, 100)
+                .uniform(-3.0f, 3.0f, 100)
+                .uniform(-3.0f, 3.0f, 100)
                 .uniform(-180, 179)
                 .build(NUM_RANDOM_TEST_CASES);
     }

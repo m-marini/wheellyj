@@ -36,7 +36,6 @@ import java.util.Map;
 import java.util.Objects;
 
 import static java.util.Objects.requireNonNull;
-
 /**
  * Immutable snapshot representing the complete perceived state of the robot and its
  * surrounding environment at a given point in time.
@@ -44,8 +43,8 @@ import static java.util.Objects.requireNonNull;
  * @param worldSpec       the static specifications and configuration of the world model
  * @param robotStatus     the current pose, velocity, and sensor readings of the robot
  * @param occupancyMap    the probabilistic occupancy grid combining LiDAR and contact sensor log-odds
- * @param collisionMap
- * @param egocentricMap
+ * @param collisionMap    the spatial collision map used to evaluate obstacle proximity and physical contacts
+ * @param egocentricMap   the robot-centric local occupancy grid oriented relative to the robot's current pose
  * @param markers         a map associating marker identifiers with detected {@link FiducialMarker} instances
  * @param prevCameraEvent the most recent correlated camera event processed by the perception pipeline
  */
@@ -57,22 +56,24 @@ public record WorldModel(WorldModelSpec worldSpec, RobotStatus robotStatus,
         WithRobotStatus, WithFiducialMarkers, WithOccupancyMap, WithEgocentricMap {
 
     /**
-     * Creates the world model
+     * Validates the required components of the {@code WorldModel} upon construction.
      *
-     * @param worldSpec       the world model specification
-     * @param robotStatus     the robot status
-     * @param occupancyMap    the occupancy map
-     * @param collisionMap
-     * @param egocentricMap   the egocentric map
-     * @param markers         the markers
-     * @param prevCameraEvent the previous camera event
+     * @param worldSpec       the static specifications and configuration of the world model
+     * @param robotStatus     the current status of the robot
+     * @param occupancyMap    the global probabilistic occupancy grid
+     * @param collisionMap    the spatial collision map (may be {@code null} if not computed)
+     * @param egocentricMap   the robot-centric local occupancy grid (may be {@code null} if not computed)
+     * @param markers         the map of detected fiducial markers
+     * @param prevCameraEvent the most recent correlated camera event (may be {@code null} if none processed yet)
+     * @throws NullPointerException if {@code worldSpec}, {@code robotStatus}, {@code occupancyMap},
+     *                              or {@code markers} is {@code null}
      */
+
     public WorldModel {
         requireNonNull(worldSpec);
         requireNonNull(robotStatus);
         requireNonNull(markers);
         requireNonNull(occupancyMap);
-        requireNonNull(collisionMap);
     }
 
     public WorldModel collisionMap(CollisionMap collisionMap) {

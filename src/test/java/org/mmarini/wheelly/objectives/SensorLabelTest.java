@@ -50,13 +50,13 @@ import static org.hamcrest.Matchers.closeTo;
 
 class SensorLabelTest {
 
-    static BehaviourState createState(int headDeg, double leftPps, double rightPps, double distance, int markerId) {
+    static BehaviourState createState(int headDeg, double leftPps, double rightPps, float distance, int markerId) {
         WorldModelBuilder<?> builder = new WorldModelBuilder<>()
                 .headAngle(headDeg)
                 .frontDistance(distance)
                 .robotSpeed(leftPps, rightPps);
         if (markerId >= 0) {
-            Point2D markerLocation = Angle.fromDeg(headDeg).atDouble(new Point2D.Double(), distance);
+            Point2D.Float markerLocation = Angle.fromDeg(headDeg).at(new Point2D.Float(), distance);
             builder = builder.addMarker(markerId, markerLocation);
         }
         return new MacroActionsState(builder.buildWorldModel(),
@@ -90,7 +90,7 @@ class SensorLabelTest {
     void create(double expectedReward,
                 int headDir,
                 double leftPps, double rightPps,
-                double distance,
+                float distance,
                 int markerId) throws IOException {
         JsonNode root = Utils.fromText(TestFunctions.text("---",
                 "$schema: " + SensorLabel.SCHEMA_NAME,

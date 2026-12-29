@@ -63,8 +63,8 @@ import static org.mmarini.wheelly.utils.Utils.MM;
 class MotionMacroActionsStateTurnTest {
     public static final int SEED = 1234;
     public static final int NUM_RANDOM_TEST_CASES = 30;
-    public static final double MAX_TARGET_DISTANCE = 1;
-    public static final double MAX_COODINATE = MAX_RADAR_DISTANCE - MAX_TARGET_DISTANCE;
+    public static final float MAX_TARGET_DISTANCE = 1;
+    public static final float MAX_COODINATE = (float) MAX_RADAR_DISTANCE - MAX_TARGET_DISTANCE;
 
 
     static Stream<Arguments> dataRobot() {
@@ -91,7 +91,7 @@ class MotionMacroActionsStateTurnTest {
                 .uniform(-MAX_COODINATE, MAX_COODINATE, 10)
                 .uniform(-180, 179)
                 .uniform(-180 + DEFAULT_DIRECTION_RANGE + 1, 179 - DEFAULT_DIRECTION_RANGE)
-                .exponential(DEFAULT_MIN_OBSTACLE_DISTANCE + MM + GRID_SIZE / sqrt(2), MAX_TARGET_DISTANCE, 10)
+                .exponential(DEFAULT_MIN_OBSTACLE_DISTANCE + MM + GRID_SIZE / (float)sqrt(2), MAX_TARGET_DISTANCE, 10)
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
@@ -111,7 +111,7 @@ class MotionMacroActionsStateTurnTest {
                 .uniform(-MAX_COODINATE, MAX_COODINATE, 10)
                 .uniform(-180, 179)
                 .uniform(DEFAULT_DIRECTION_RANGE * 2, 360 - DEFAULT_DIRECTION_RANGE * 2)
-                .exponential(DEFAULT_MIN_OBSTACLE_DISTANCE + MM + GRID_SIZE / sqrt(2), MAX_TARGET_DISTANCE, 10)
+                .exponential(DEFAULT_MIN_OBSTACLE_DISTANCE + MM + GRID_SIZE / (float) sqrt(2), MAX_TARGET_DISTANCE, 10)
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
@@ -469,7 +469,7 @@ class MotionMacroActionsStateTurnTest {
         // Given robot location
         Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
-        Point2D target = TOPOLOGY.outerSnap(robotDir.addDeg(targetDeg).at(robotLocation, targetDistance));
+        Point2D.Float target = TOPOLOGY.outerSnap(robotDir.addDeg(targetDeg).at(robotLocation, targetDistance));
         Angle targetBearing = Angle.direction(robotLocation, target);
 
         // And target
@@ -670,7 +670,7 @@ class MotionMacroActionsStateTurnTest {
         // Given robot location
         Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
-        Point2D target = TOPOLOGY.outerSnap(robotDir.addDeg(targetDeg).at(robotLocation, targetDistance));
+        Point2D.Float target = TOPOLOGY.outerSnap(robotDir.addDeg(targetDeg).at(robotLocation, targetDistance));
         Angle targetBearing = Angle.direction(robotLocation, target);
 
         // And target
