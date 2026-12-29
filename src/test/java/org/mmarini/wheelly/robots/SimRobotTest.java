@@ -35,6 +35,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mmarini.RandomArgumentsGenerator;
+import org.mmarini.wheelly.perception.SquareGridTopology;
 import org.mmarini.wheelly.utils.Angle;
 
 import java.awt.geom.Point2D;
@@ -67,7 +68,8 @@ class SimRobotTest {
     public static final SimRobotConfig DEFAULT_SIM_ROBOT_CONFIG = new SimRobotConfig(DEFAULT_ROBOT_SPEC, INTERVAL, 0, MESSAGE_INTERVAL,
             MESSAGE_INTERVAL, MESSAGE_INTERVAL, STALEMATE_INTERVAL,
             0, 0, 0, 0, 0, DEFAULT_WORLD_SIZE, 0, 0,
-            List.of(MapBuilder.empty(41, GRID_SIZE)), DEFAULT_ANTI_GIMBAL_RADIUS);
+            List.of(MapBuilder1.empty(SquareGridTopology.fromCentre(0, 0, 41, GRID_SIZE))),
+            DEFAULT_ANTI_GIMBAL_RADIUS);
     public static final int NUM_CASES = 30;
     public static final double MAX_DISTANCE = 1;
     public static final Point2D.Double ORIGIN = new Point2D.Double();

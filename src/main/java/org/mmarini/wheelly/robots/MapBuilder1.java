@@ -46,9 +46,11 @@ import java.util.stream.Collectors;
 
 import static java.lang.Math.min;
 import static java.util.Objects.requireNonNull;
+import static java.util.Objects.requireNonNullElse;
 import static org.mmarini.wheelly.utils.AppYaml.loadFloatArray;
 import static org.mmarini.wheelly.utils.GeometryPredicates.circle;
 import static org.mmarini.wheelly.utils.GeometryPredicates.roundLine;
+
 /**
  * A builder for constructing a grid-based map of {@link Obstacle} instances.
  * <p>
@@ -148,19 +150,43 @@ public record MapBuilder1(SquareGridTopology topology, String[] labels) implemen
             throw new AssertionError("number of labels must match the topology number of cells");
         }
     }
+    /**
+     * Places one or more obstacles at the grid cells containing the specified coordinate pairs.
+     * <p>
+     * Coordinates are processed in consecutive {@code (x, y)} pairs. If an odd number of values is
+     * provided, the trailing coordinate is ignored. Any coordinates falling outside the grid bounds
+     * are skipped. If {@code label} is {@code null}, {@value #OBSTACLE_LABEL} is assigned by default.
+     * Existing labels on target cells will be overwritten.
+     *
+     * @param label  the label to assign to the cells, or {@code null} to use {@value #OBSTACLE_LABEL}
+     * @param coords alternating x and y coordinates of the obstacles (e.g. {@code x1, y1, x2, y2, ...})
+     * @return the current {@code MapBuilder1} instance to allow method chaining (fluent interface)
+     */
+    public MapBuilder1 addObstacle(String label, float... coords) {
+        label = requireNonNullElse(label, OBSTACLE_LABEL);
+        for (int i = 0; i < coords.length - 1; i += 2) {
+            int idx = topology.indexOf(coords[i], coords[i + 1]);
+            if (idx >= 0) {
+                labels[idx] = label;
+            }
+        }
+        return this;
+    }
 
     /**
      * Assigns the given label to all grid cells whose centres satisfy the specified area predicate.
      * <p>
+     * If {@code label} is {@code null}, {@value #OBSTACLE_LABEL} is assigned by default.
      * Existing labels on matching cells will be overwritten.
      *
-     * @param label the label to assign to matching cells
+     * @param label the label to assign to matching cells, or {@code null} to use {@value #OBSTACLE_LABEL}
      * @param area  a spatial predicate tested against the centre coordinates of each cell
      * @return the current {@code MapBuilder1} instance to allow method chaining (fluent interface)
      */
     public MapBuilder1 addObstacles(String label, Predicate<? super Point2D.Float> area) {
+        String finalLabel = requireNonNullElse(label, OBSTACLE_LABEL);
         topology.findIndices(this, (map, i) -> area.test(map.topology.location(i)))
-                .forEach(index -> labels[index] = label);
+                .forEach(index -> labels[index] = finalLabel);
         return this;
     }
 

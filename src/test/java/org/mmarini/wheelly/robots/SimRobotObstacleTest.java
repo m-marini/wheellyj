@@ -35,6 +35,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mmarini.RandomArgumentsGenerator;
+import org.mmarini.wheelly.perception.SquareGridTopology;
 import org.mmarini.wheelly.utils.Angle;
 
 import java.awt.geom.Point2D;
@@ -85,11 +86,9 @@ class SimRobotObstacleTest {
      * @param robotDirection the robot direction
      * @param obsCoords      the obstacle coordinates x,y, ...
      */
-    private SimRobot createRobot(Point2D location, Angle robotDirection, Angle sensorDirection, double... obsCoords) {
-        MapBuilder mapBuilder = MapBuilder.empty(41, 0.2);
-        for (int i = 0; i < obsCoords.length - 1; i += 2) {
-            mapBuilder = mapBuilder.addObstacle(obsCoords[i], obsCoords[i + 1], null);
-        }
+    private SimRobot createRobot(Point2D location, Angle robotDirection, Angle sensorDirection, float... obsCoords) {
+        SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 41, 0.2f);
+        MapBuilder1 mapBuilder = MapBuilder1.empty(topology).addObstacle(null, obsCoords);
         return createRobot(location, robotDirection, sensorDirection, mapBuilder);
     }
 
@@ -101,7 +100,7 @@ class SimRobotObstacleTest {
      * @param sensorDirection the sensor direction
      * @param mapBuilder      the obstacle map
      */
-    private SimRobot createRobot(Point2D location, Angle robotDirection, Angle sensorDirection, MapBuilder mapBuilder) {
+    private SimRobot createRobot(Point2D location, Angle robotDirection, Angle sensorDirection, MapBuilder1 mapBuilder) {
         Random random = new Random(SEED);
 
         SimRobot simRobot = new SimRobot(new SimRobot.SimRobotConfig(DEFAULT_ROBOT_SPEC, INTERVAL, INTERVAL, 0,

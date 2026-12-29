@@ -263,6 +263,17 @@ class MapBuilder1Test {
     }
 
     @Test
+    void testRandomObstacles() {
+        SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 7, GRID_SIZE);
+        MapBuilder1 builder = MapBuilder1.empty(topology)
+                .rand(new Random(SEED), OBSTACLE_LABEL, new Point2D.Float(), 0.4f, 2);
+        List<Obstacle> map = builder.build();
+        assertThat(map, hasSize(2));
+        assertTrue(map.stream().allMatch(obs -> obs.label() == null));
+        assertTrue(map.stream().allMatch(obs -> obs.radius() == RADIUS));
+    }
+
+    @Test
     void testRandomLabels() {
         SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 7, GRID_SIZE);
         MapBuilder1 builder = MapBuilder1.empty(topology)

@@ -59,6 +59,7 @@ import java.util.function.Predicate;
 
 import static java.lang.Math.*;
 import static java.util.Objects.requireNonNull;
+import static org.mmarini.Utils.toFloat;
 import static org.mmarini.wheelly.control.RobotStatus.OBSTACLE_SIZE;
 import static org.mmarini.wheelly.robots.HeadStatusId.FIX_DIRECTION;
 import static org.mmarini.wheelly.robots.Obstacle.DEFAULT_OBSTACLE_RADIUS;
@@ -142,7 +143,7 @@ public class SimRobot implements RobotApi {
     /**
      * The minimum clearance safety gap layout distance required between separate world grid obstacles in metres (m).
      */
-    public static final double MIN_OBSTACLE_DISTANCE = 1;
+    public static final float MIN_OBSTACLE_DISTANCE = 1;
 
     /**
      * The safety radius boundary applied to clear obstacles around the robot to prevent immediate gimbal lock (m).
@@ -255,7 +256,7 @@ public class SimRobot implements RobotApi {
     private boolean stalemate;
     private long mapExpiration;
     private Collection<Obstacle> obstacleMap;
-    private MapBuilder template;
+    private MapBuilder1 template;
     private long randomMapExpiration;
     private Angle headDirection;
     private MotionStatus motionStatus;
@@ -560,7 +561,7 @@ public class SimRobot implements RobotApi {
         for (Obstacle cell : obstacleMap) {
             CircleShape obsShape = new CircleShape();
             Vec2 center = new Vec2((float) cell.centre().getX() * JBOX_SCALE, (float) cell.centre().getY() * JBOX_SCALE);
-            obsShape.setRadius((float) (cell.radius() * JBOX_SCALE));
+            obsShape.setRadius(cell.radius() * JBOX_SCALE);
             obsShape.m_p.set(center);
             FixtureDef obsFixDef = new FixtureDef();
             obsFixDef.shape = obsShape;
@@ -577,7 +578,7 @@ public class SimRobot implements RobotApi {
      * @return the initialised {@link List} of structured {@link Obstacle} layout definitions
      */
     private List<Obstacle> createObstacleMap() {
-        Point2D robotLocation = location();
+        Point2D.Float robotLocation = toFloat(location());
         return template
                 // add obstacles
                 .rand(random, null,
@@ -676,7 +677,7 @@ public class SimRobot implements RobotApi {
      */
     private void generateRandomMap() {
         // Selects a random map builder
-        List<MapBuilder> maps = config.maps();
+        List<MapBuilder1> maps = config.maps();
         template = maps.size() == 1
                 ? maps.getFirst()
                 : maps.get(mapRandom.nextInt(maps.size()));
@@ -1421,7 +1422,7 @@ public class SimRobot implements RobotApi {
         // Real forward velocity (m/s)
         double forwardVelocity = (left + right) / 2;
 
-        // target real power (jbox2d/s)
+        // target real power (jbox2d / s)
         Vec2 targetVelocity = robot.getWorldVector(Utils.vec2(forwardVelocity * JBOX_SCALE, 0));
         // Difference of power
         Vec2 dv = targetVelocity.sub(robot.getLinearVelocity());
@@ -1479,7 +1480,7 @@ public class SimRobot implements RobotApi {
     }
 
     /**
-     * Launches a synchronous simulation thread process loop on an dedicated thread scheduler,
+     * Launches a synchronous simulation thread process loop on a dedicated thread scheduler,
      * continually advancing the clock environment state frames until closed.
      */
     private void startSyncSimulation() {
@@ -1636,7 +1637,7 @@ public class SimRobot implements RobotApi {
             int markerId, double worldSize,
             double errSensor,
             double errSigma,
-            List<MapBuilder> maps,
+            List<MapBuilder1> maps,
             double antiGimbalRadius) {
 
         /**
@@ -1664,12 +1665,12 @@ public class SimRobot implements RobotApi {
             double worldSize = locator.path("worldSize").getNode(root).asDouble(DEFAULT_WORLD_SIZE);
             double antiGimbalRadius = locator.path("antiGimbalRadius").getNode(root).asDouble(DEFAULT_ANTI_GIMBAL_RADIUS);
             RobotSpec robotSpec = RobotSpec.fromJson(root, locator);
-            List<MapBuilder> maps = locator.path("mapFiles").elements(root)
+            List<MapBuilder1> maps = locator.path("mapFiles").elements(root)
                     .map(l -> {
                         String filename = l.getNode(root).asText();
                         try {
                             JsonNode mapYaml = org.mmarini.yaml.Utils.fromFile(filename);
-                            return MapBuilder.create(mapYaml, Locator.root());
+                            return MapBuilder1.create(mapYaml, Locator.root());
                         } catch (IOException e) {
                             throw new RuntimeException(e);
                         }
