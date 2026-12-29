@@ -126,8 +126,6 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
     public WorldModel buildWorldModel() {
         RobotStatus robotStatus = robotStatusBuilder.build();
         Map<Integer, FiducialMarker> markers = markersBuilder.build();
-        // TODO RadarMap radarMap = radarMapBuilder.build();
-        // TODO RadarModeller radarModeller = new RangeRadarModeller(radarMap.topology(), 1000, 1000, 1000, 1000, 1000);
         MarkerLocator markerLocator = new MarkerLocator(1000, 1000, 1000, 1, MARKER_SIZE);
         WorldModelSpec worldSpec = new WorldModelSpec(robotStatus.robotSpec(), gridMapSize);
         // TODO OccupancyMap map = OccupancyMap.create(radarMap.topology().toSquareGridTopology());

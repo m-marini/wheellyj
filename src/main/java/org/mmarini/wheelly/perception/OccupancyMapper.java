@@ -28,7 +28,9 @@
 
 package org.mmarini.wheelly.perception;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import org.mmarini.wheelly.utils.Angle;
+import org.mmarini.yaml.Locator;
 
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
@@ -67,6 +69,7 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
     public static final float DEFAULT_CONTACT_LOG_FREE = -0.05f;
     public static final float DEFAULT_CONTACT_LOG_MIN = -3.5f;
     public static final float DEFAULT_CONTACT_LOG_MAX = 3.5f;
+
     /**
      * Default occupancy mapper configured with standard log-odds parameters for LiDAR
      * ({@code lidarLogOcc = 0.7f}, {@code lidarLogFree = -0.2f}, {@code lidarLogMin = -3.5f}, {@code lidarLogMax = 3.5f})
@@ -76,6 +79,38 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
     public static final OccupancyMapper DEFAULT_OCCUPANCY_MAPPER = new OccupancyMapper(
             DEFAULT_LIDAR_LOG_OCC, DEFAULT_LIDAR_LOG_FREE, DEFAULT_LIDAR_LOG_MIN, DEFAULT_LIDAR_LOG_MAX,
             DEFAULT_CONTACT_LOG_OCC, DEFAULT_CONTACT_LOG_FREE, DEFAULT_CONTACT_LOG_MIN, DEFAULT_CONTACT_LOG_MAX);
+
+    public static final String LIDAR_LOG_OCC_ID = "lidarLogOcc";
+    public static final String LIDAR_LOG_FREE_ID = "lidarLogFree";
+    public static final String LIDAR_LOG_MIN_ID = "lidarLogMin";
+    public static final String LIDAR_LOG_MAX_ID = "lidarLogMax";
+    public static final String CONTACT_LOG_OCC_ID = "contactLogOcc";
+    public static final String CONTACT_LOG_FREE_ID = "contactLogFree";
+    public static final String CONTACT_LOG_MIN_ID = "contactLogMin";
+    public static final String CONTACT_LOG_MAX_ID = "contactLogMax";
+
+    /**
+     * Creates an {@code OccupancyMapper} instance from a JSON configuration node.
+     * <p>
+     * Reads the log-odds update parameters and clamping thresholds for both LiDAR and contact
+     * sensors, falling back to the class default constants if any field is omitted.
+     *
+     * @param root    the root JSON document
+     * @param locator the locator pointing to the mapper configuration within the document
+     * @return a configured {@code OccupancyMapper} instance
+     */
+    public static OccupancyMapper create(JsonNode root, Locator locator) {
+        float lidarLogOcc = (float) locator.path(LIDAR_LOG_OCC_ID).getNode(root).asDouble(DEFAULT_LIDAR_LOG_OCC);
+        float lidarLogFree = (float) locator.path(LIDAR_LOG_FREE_ID).getNode(root).asDouble(DEFAULT_LIDAR_LOG_FREE);
+        float lidarLogMin = (float) locator.path(LIDAR_LOG_MIN_ID).getNode(root).asDouble(DEFAULT_LIDAR_LOG_MIN);
+        float lidarLogMax = (float) locator.path(LIDAR_LOG_MAX_ID).getNode(root).asDouble(DEFAULT_LIDAR_LOG_MAX);
+        float contactLogOcc = (float) locator.path(CONTACT_LOG_OCC_ID).getNode(root).asDouble(DEFAULT_CONTACT_LOG_OCC);
+        float contactLogFree = (float) locator.path(CONTACT_LOG_FREE_ID).getNode(root).asDouble(DEFAULT_CONTACT_LOG_FREE);
+        float contactLogMin = (float) locator.path(CONTACT_LOG_MIN_ID).getNode(root).asDouble(DEFAULT_CONTACT_LOG_MIN);
+        float contactLogMax = (float) locator.path(CONTACT_LOG_MAX_ID).getNode(root).asDouble(DEFAULT_CONTACT_LOG_MAX);
+        return new OccupancyMapper(lidarLogOcc, lidarLogFree, lidarLogMin, lidarLogMax,
+                contactLogOcc, contactLogFree, contactLogMin, contactLogMax);
+    }
 
     /**
      * Generates an egocentric occupancy map centred on a specific pose by sampling a global map.

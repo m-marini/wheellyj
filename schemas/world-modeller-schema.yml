@@ -1,12 +1,12 @@
 ---
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://mmarini.org/wheelly/world-modeller-schema-0.2
+$id: https://mmarini.org/wheelly/world-modeller-schema-1.0
 title: Wheelly application
 type: object
 properties:
   $schema:
     type: string
-    const: https://mmarini.org/wheelly/world-modeller-schema-0.2
+    const: https://mmarini.org/wheelly/world-modeller-schema-1.0
   contactPersistence:
     type: integer
     minimum: 1
@@ -28,36 +28,17 @@ properties:
   minRadarDistance:
     type: number
     exclusiveMinimum: 0
-  numSectors:
+  mapSize:
     type: integer
     minimum: 1
-  obstaclePersistence:
+  egocentricMapSize:
     type: integer
     minimum: 1
-  radarCleanInterval:
-    type: integer
-    minimum: 1
-  radarDecay:
+  mapResolution:
     type: number
     exclusiveMinimum: 0
-  radarGrid:
-    type: number
-    exclusiveMinimum: 0
-  radarHeight:
-    type: integer
-    minimum: 1
-  radarWidth:
-    type: integer
-    minimum: 1
-  robotMapSize:
-    type: integer
-    minimum: 1
 required:
   - $schema
-  - radarWidth
-  - radarHeight
-  - radarGrid
-  - radarCleanInterval
   - correlationInterval
   - obstaclePersistence
   - contactPersistence
@@ -66,4 +47,5 @@ required:
   - markerCleanDecay
   - markerSize
   - minRadarDistance
-  - robotMapSize
+  - mapSize
+  - egocentricMapSize
