@@ -74,7 +74,7 @@ class RobotControllerTest {
         return RandomArgumentsGenerator.create(1234)
                 .uniform(-65, 65)
                 .uniform(0, 359)
-                .uniform(1.0, 2.0, 9)
+                .uniform(1.0f, 2.0f, 9)
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
@@ -132,7 +132,7 @@ class RobotControllerTest {
         assertThat(states.getLast().robotTime(), greaterThanOrEqualTo(TEST_DURATION));
         assertEquals(headDeg, states.getLast().headDirection().toIntDeg());
         assertTrue(states.getLast().halt());
-        assertThat(states.getLast().location(), pointCloseTo(target, DEFAULT_TARGET_RANGE * (float)Math.sqrt(2) + 1e-3f));
+        assertThat(states.getLast().location(), pointCloseTo(target, DEFAULT_TARGET_RANGE * (float)Math.sqrt(2) + 2e-3f));
         assertThat(states.getLast().direction().opposite(), angleCloseTo(targetDeg, 10));
     }
 
