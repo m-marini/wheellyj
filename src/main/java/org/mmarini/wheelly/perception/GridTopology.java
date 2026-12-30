@@ -37,7 +37,6 @@ import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
 
-import static java.lang.Math.max;
 import static java.lang.Math.round;
 import static java.util.Objects.requireNonNull;
 
@@ -268,7 +267,7 @@ public record GridTopology(Point2D.Float center, int width, int height, float ce
      * @param index the linear cell index
      * @return the {@link Point2D} centre of the cell, or {@code null} if the index is out of bounds
      */
-    public Point2D location(int index) {
+    public Point2D.Float location(int index) {
         if (!(index >= 0 && index < width * height)) {
             return null;
         } else {
@@ -286,7 +285,7 @@ public record GridTopology(Point2D.Float center, int width, int height, float ce
      * @return the {@link Point2D} centre of the specified grid cell
      * @throws ArrayIndexOutOfBoundsException if {@code indices} contains fewer than two elements
      */
-    public Point2D location(int[] indices) {
+    public Point2D.Float location(int[] indices) {
         return location(indices[0], indices[1]);
     }
 
@@ -300,10 +299,10 @@ public record GridTopology(Point2D.Float center, int width, int height, float ce
      * @param j the column index (x-axis)
      * @return the {@link Point2D} centre of the specified grid cell
      */
-    public Point2D location(int i, int j) {
-        return new Point2D.Double(
-                (2 * j - width + 1) * cellSize / 2 + center.getX(),
-                (2 * i - height + 1) * cellSize / 2 + center.getY());
+    public Point2D.Float location(int i, int j) {
+        return new Point2D.Float(
+                (2 * j - width + 1) * cellSize / 2 + center.x,
+                (2 * i - height + 1) * cellSize / 2 + center.y);
     }
 
     /**
@@ -370,7 +369,4 @@ public record GridTopology(Point2D.Float center, int width, int height, float ce
         return snapToGridIndex(location.getX(), location.getY());
     }
 
-    public SquareGridTopology toSquareGridTopology() {
-        return  SquareGridTopology.fromCentre(center.x, center.x, max(width, height), cellSize);
-    }
 }

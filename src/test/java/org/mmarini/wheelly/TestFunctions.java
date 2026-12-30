@@ -229,7 +229,7 @@ public interface TestFunctions {
                     .map(t -> t.v1(t.v1().x + t.v1().y * topology.width()));
         }
 
-        public static Stream<Tuple2<Point2D, String>> mapToPoint(GridTopology topology, Stream<Tuple2<Point, String>> stream) {
+        public static Stream<Tuple2<Point2D.Float, String>> mapToPoint(GridTopology topology, Stream<Tuple2<Point, String>> stream) {
             return stream
                     .filter(t -> t.v1().x >= 0 && t.v1().x < topology.width()
                             && t.v1().y >= 0 && t.v1().y < topology.height())
@@ -318,9 +318,9 @@ public interface TestFunctions {
         }
 
         public ArgumentJsonParser addPoint(String key) {
-            return add(key, node -> new Point2D.Double(
-                    node.path("x").asDouble(),
-                    node.path("y").asDouble()
+            return add(key, node -> new Point2D.Float(
+                    (float) node.path("x").asDouble(),
+                    (float) node.path("y").asDouble()
             ));
         }
 
@@ -328,9 +328,9 @@ public interface TestFunctions {
             return add(key, (loc, root) ->
                     loc.elements(root)
                             .<Point2D>map(pLoc ->
-                                    new Point2D.Double(
-                                            pLoc.path("x").getNode(root).asDouble(),
-                                            pLoc.path("y").getNode(root).asDouble()
+                                    new Point2D.Float(
+                                            (float) pLoc.path("x").getNode(root).asDouble(),
+                                            (float) pLoc.path("y").getNode(root).asDouble()
                                     ))
                             .toList());
         }
