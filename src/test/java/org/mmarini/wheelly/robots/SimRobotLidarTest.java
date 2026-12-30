@@ -64,8 +64,8 @@ public class SimRobotLidarTest {
 
     public static Stream<Arguments> dataLidarFarObstacle() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-5.0, 5.0, 17) // x
-                .uniform(-5.0, 5.0, 17) // x
+                .uniform(-5.0f, 5.0f, 17) // x
+                .uniform(-5.0f, 5.0f, 17) // y
                 .uniform(0, 359) // robot dir
                 .uniform(-90, 90) // head dir
                 .uniform(0, 359) // obs dir
@@ -76,8 +76,8 @@ public class SimRobotLidarTest {
     public static Stream<Arguments> dataLidarFarOuterObstacle() {
         int outerAngleDeg = (int) (round(2 * toDegrees(asin(DEFAULT_OBSTACLE_RADIUS / MAX_OBSTACLE_DISTANCE)) + (float) DEFAULT_LIDAR_FOV_DEG / 2) + 1);
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-5.0, 5.0, 17) // x
-                .uniform(-5.0, 5.0, 17) // x
+                .uniform(-5.0f, 5.0f, 17) // x
+                .uniform(-5.0f, 5.0f, 17) // y
                 .uniform(0, 359) // robot dir
                 .uniform(-90, 90) // head dir
                 .uniform(outerAngleDeg, 360 - outerAngleDeg, 3) // obs dir
@@ -87,8 +87,8 @@ public class SimRobotLidarTest {
 
     public static Stream<Arguments> dataLidarInnerObstacle() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-5.0, 5.0, 17) // x
-                .uniform(-5.0, 5.0, 17) // x
+                .uniform(-5.0f, 5.0f, 17) // x
+                .uniform(-5.0f, 5.0f, 17) // y
                 .uniform(0, 359) // robot dir
                 .uniform(-90, 90) // head dir
                 .uniform(-10, 10) // obs dir
@@ -100,8 +100,8 @@ public class SimRobotLidarTest {
         float d = MIN_OBSTACLE_DISTANCE + CENTRES_DISTANCE;
         int outerAngleDeg = (int) (round(2 * toDegrees(asin(DEFAULT_OBSTACLE_RADIUS / d)) + (float) DEFAULT_LIDAR_FOV_DEG / 2) + 1);
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-5.0, 5.0, 17) // x
-                .uniform(-5.0, 5.0, 17) // x
+                .uniform(-5.0f, 5.0f, 17) // x
+                .uniform(-5.0f, 5.0f, 17) // y
                 .uniform(0, 359) // robot dir
                 .uniform(-90, 90) // head dir
                 .uniform(outerAngleDeg, 360 - outerAngleDeg, 3) // obs dir

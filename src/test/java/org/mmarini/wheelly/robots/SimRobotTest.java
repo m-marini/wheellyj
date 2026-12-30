@@ -92,8 +92,8 @@ class SimRobotTest {
 
     static Stream<Arguments> dataFrontTrack() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-3.0, 3.0, 17)
-                .uniform(-3.0, 3.0, 17)
+                .uniform(-3.0f, 3.0f, 17)
+                .uniform(-3.0f, 3.0f, 17)
                 .uniform(-180, 179)
                 .uniform(-65, 65)
                 .exponential(DEFAULT_ANTI_GIMBAL_RADIUS + MM, MAX_DISTANCE, 11)
@@ -102,8 +102,8 @@ class SimRobotTest {
 
     public static Stream<Arguments> dataFrontTrackLeft() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-3.0, 3.0, 17)
-                .uniform(-3.0, 3.0, 17)
+                .uniform(-3.0f, 3.0f, 17)
+                .uniform(-3.0f, 3.0f, 17)
                 .uniform(-180, 179)
                 .uniform(-180, -66)
                 .exponential(DEFAULT_ANTI_GIMBAL_RADIUS + MM, MAX_DISTANCE, 11)
@@ -112,18 +112,18 @@ class SimRobotTest {
 
     static Stream<Arguments> dataFrontTrackNear() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-3.0, 3.0, 17)
-                .uniform(-3.0, 3.0, 17)
+                .uniform(-3.0f, 3.0f, 17)
+                .uniform(-3.0f, 3.0f, 17)
                 .uniform(-180, 179)
                 .uniform(-180, 179)
-                .uniform(0.0, DEFAULT_ANTI_GIMBAL_RADIUS - MM, 11)
+                .uniform(0f, DEFAULT_ANTI_GIMBAL_RADIUS - MM, 11)
                 .build(NUM_CASES);
     }
 
     public static Stream<Arguments> dataFrontTrackRight() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-3.0, 3.0, 17)
-                .uniform(-3.0, 3.0, 17)
+                .uniform(-3.0f, 3.0f, 17)
+                .uniform(-3.0f, 3.0f, 17)
                 .uniform(-180, 179)
                 .uniform(66, 179)
                 .exponential(DEFAULT_ANTI_GIMBAL_RADIUS + MM, MAX_DISTANCE, 11)
@@ -132,8 +132,8 @@ class SimRobotTest {
 
     public static Stream<Arguments> dataRearTrack() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-3.0, 3.0, 17)
-                .uniform(-3.0, 3.0, 17)
+                .uniform(-3.0f, 3.0f, 17)
+                .uniform(-3.0f, 3.0f, 17)
                 .uniform(-180, 179)
                 .uniform(180 - 65, 180 + 65)
                 .exponential(DEFAULT_ANTI_GIMBAL_RADIUS + MM, MAX_DISTANCE, 11)
@@ -142,8 +142,8 @@ class SimRobotTest {
 
     public static Stream<Arguments> dataRearTrackLeft() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-3.0, 3.0, 17)
-                .uniform(-3.0, 3.0, 17)
+                .uniform(-3.0f, 3.0f, 17)
+                .uniform(-3.0f, 3.0f, 17)
                 .uniform(-180, 179)
                 .uniform(-180 + 65, 0)
                 .exponential(DEFAULT_ANTI_GIMBAL_RADIUS + MM, MAX_DISTANCE, 11)
@@ -152,8 +152,8 @@ class SimRobotTest {
 
     public static Stream<Arguments> dataRearTrackRight() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-3.0, 3.0, 17)
-                .uniform(-3.0, 3.0, 17)
+                .uniform(-3.0f, 3.0f, 17)
+                .uniform(-3.0f, 3.0f, 17)
                 .uniform(-180, 179)
                 .uniform(1, 179 - 65)
                 .exponential(DEFAULT_ANTI_GIMBAL_RADIUS + MM, MAX_DISTANCE, 11)
@@ -162,8 +162,8 @@ class SimRobotTest {
 
     public static Stream<Arguments> dataRotate() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-3.0, 3.0, 17)
-                .uniform(-3.0, 3.0, 17)
+                .uniform(-3.0f, 3.0f, 17)
+                .uniform(-3.0f, 3.0f, 17)
                 .uniform(-180, 179)
                 .uniform(30, 360 - 30)
                 .build(NUM_CASES);
