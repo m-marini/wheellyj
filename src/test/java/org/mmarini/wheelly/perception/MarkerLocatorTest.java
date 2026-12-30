@@ -111,61 +111,61 @@ public class MarkerLocatorTest {
 
     static Stream<Arguments> dataExistingMarker() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-2.0, 2.0, 9) // xRobot
-                .uniform(-2.0, 2.0, 9) // yRobot
+                .uniform(-2.0f, 2.0f, 9) // xRobot
+                .uniform(-2.0f, 2.0f, 9) // yRobot
                 .uniform(0, 359) // robotDeg
                 .uniform(-90, 90) // headDeg
                 .exponential(400, 1500, 5) // distance
                 .uniform(-DEFAULT_LIDAR_FOV_DEG / 2, DEFAULT_LIDAR_FOV_DEG / 2) // labelDeg
                 .uniform(0, 3000, 17) //  dTimeMarker
                 .uniform(0, 359) // markerDeg
-                .exponential(0.4, 2, 17) // markerDistance
+                .exponential(0.4f, 2, 17) // markerDistance
                 .build(100);
     }
 
     static Stream<Arguments> dataNewBehindDifferentMarkerInRange() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-2.0, 2.0, 9) // xRobot
-                .uniform(-2.0, 2.0, 9) // yRobot
+                .uniform(-2.0f, 2.0f, 9) // xRobot
+                .uniform(-2.0f, 2.0f, 9) // yRobot
                 .uniform(0, 359) // robotDeg
                 .uniform(-90, 90) // headDeg
                 .exponential(1000, 2000, 5) // distance
                 .uniform(-DEFAULT_LIDAR_FOV_DEG / 2, DEFAULT_LIDAR_FOV_DEG / 2) // labelDeg
                 .uniform(DEFAULT_LIDAR_FOV_DEG / 2 + 1, 360 - DEFAULT_LIDAR_FOV_DEG / 2 - 1) // markerRange
-                .exponential(0.3, 1, 5) // distance
+                .exponential(0.3f, 1, 5) // distance
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
     static Stream<Arguments> dataNewDifferentMarkerInRange() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-2.0, 2.0, 9) // xRobot
-                .uniform(-2.0, 2.0, 9) // yRobot
+                .uniform(-2.0f, 2.0f, 9) // xRobot
+                .uniform(-2.0f, 2.0f, 9) // yRobot
                 .uniform(0, 359) // robotDeg
                 .uniform(-90, 90) // headDeg
                 .exponential(1000, 2000, 5) // distance
                 .uniform(-DEFAULT_LIDAR_FOV_DEG / 2, DEFAULT_LIDAR_FOV_DEG / 2) // labelDeg
                 .uniform(-DEFAULT_LIDAR_FOV_DEG / 2 + 2, DEFAULT_LIDAR_FOV_DEG / 2 - 2) // markerRange
-                .exponential(0.3, 1, 5) // distance
+                .exponential(0.3f, 1, 5) // distance
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
     static Stream<Arguments> dataNewFarDifferentMarker() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-2.0, 2.0, 9) // xRobot
-                .uniform(-2.0, 2.0, 9) // yRobot
+                .uniform(-2.0f, 2.0f, 9) // xRobot
+                .uniform(-2.0f, 2.0f, 9) // yRobot
                 .uniform(0, 359) // robotDeg
                 .uniform(-90, 90) // headDeg
                 .exponential(300, 1000, 17) // distance
                 .uniform(-DEFAULT_LIDAR_FOV_DEG / 2, DEFAULT_LIDAR_FOV_DEG / 2) // labelDeg
                 .uniform(-DEFAULT_LIDAR_FOV_DEG / 2 + 2, DEFAULT_LIDAR_FOV_DEG / 2 - 2) // markerRange
-                .exponential(1.001 + MARKER_SIZE / 2, 2, 17) // distance
+                .exponential(1.001f + MARKER_SIZE / 2, 2, 17) // distance
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
     static Stream<Arguments> dataNewMarker() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-2.0, 2.0, 9) // xRobot
-                .uniform(-2.0, 2.0, 9) // yRobot
+                .uniform(-2.0f, 2.0f, 9) // xRobot
+                .uniform(-2.0f, 2.0f, 9) // yRobot
                 .uniform(0, 359) // robotDeg
                 .uniform(-90, 90) // headDeg
                 .exponential(400, 1500, 5) // distance
@@ -175,82 +175,82 @@ public class MarkerLocatorTest {
 
     static Stream<Arguments> dataNoSignalBehindMarker() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-2.0, 2.0, 9) // xRobot
-                .uniform(-2.0, 2.0, 9) // yRobot
+                .uniform(-2.0f, 2.0f, 9) // xRobot
+                .uniform(-2.0f, 2.0f, 9) // yRobot
                 .uniform(0, 359) // robotDeg
                 .uniform(-90, 90) // headDeg
                 .uniform(DEFAULT_LIDAR_FOV_DEG / 2 + 1, 360 - DEFAULT_LIDAR_FOV_DEG / 2 - 1) // labelDeg
-                .exponential(10e-3, 1.5, 5) // markerDistance
+                .exponential(10e-3f, 1.5f, 5) // markerDistance
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
     static Stream<Arguments> dataNoSignalFarMarker() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-2.0, 2.0, 9) // xRobot
-                .uniform(-2.0, 2.0, 9) // yRobot
+                .uniform(-2.0f, 2.0f, 9) // xRobot
+                .uniform(-2.0f, 2.0f, 9) // yRobot
                 .uniform(0, 359) // robotDeg
                 .uniform(-90, 90) // headDeg
                 .uniform(-DEFAULT_LIDAR_FOV_DEG / 2, DEFAULT_LIDAR_FOV_DEG / 2) // labelDeg
-                .exponential(2.001, 3, 17) // markerDistance
+                .exponential(2.001f, 3, 17) // markerDistance
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
     static Stream<Arguments> dataNoSignalInRange() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-2.0, 2.0, 9) // xRobot
-                .uniform(-2.0, 2.0, 9) // yRobot
+                .uniform(-2.0f, 2.0f, 9) // xRobot
+                .uniform(-2.0f, 2.0f, 9) // yRobot
                 .uniform(0, 359) // robotDeg
                 .uniform(-90, 90) // headDeg
                 .uniform(-DEFAULT_LIDAR_FOV_DEG / 2, DEFAULT_LIDAR_FOV_DEG / 2) // labelDeg
-                .exponential(10e-3, 1.5, 5) // markerDistance
+                .exponential(10e-3f, 1.5f, 5) // markerDistance
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
     static Stream<Arguments> dataNoSignalRecentMarker() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-2.0, 2.0, 9) // xRobot
-                .uniform(-2.0, 2.0, 9) // yRobot
+                .uniform(-2.0f, 2.0f, 9) // xRobot
+                .uniform(-2.0f, 2.0f, 9) // yRobot
                 .uniform(0, 359) // robotDeg
                 .uniform(-90, 90) // headDeg
                 .uniform(-DEFAULT_LIDAR_FOV_DEG / 2, DEFAULT_LIDAR_FOV_DEG / 2) // labelDeg
-                .exponential(10e-3, 1.5, 5) // markerDistance
+                .exponential(10e-3f, 1.5f, 5) // markerDistance
                 .uniform(1, (int) (CLEAN_INTERVAL / 2 - 1))
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
     static Stream<Arguments> dataUnknownBehindMarker() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-2.0, 2.0, 9) // xRobot
-                .uniform(-2.0, 2.0, 9) // yRobot
+                .uniform(-2.0f, 2.0f, 9) // xRobot
+                .uniform(-2.0f, 2.0f, 9) // yRobot
                 .uniform(0, 359) // robotDeg
                 .uniform(-90, 90) // headDeg
                 .exponential(30, 100, 5) // distance
                 .uniform(DEFAULT_LIDAR_FOV_DEG / 2 + 1, 360 - DEFAULT_LIDAR_FOV_DEG / 2 + 1) // markerDeg
-                .exponential(0.3, 2, 17) // markerDistance
+                .exponential(0.3f, 2f, 17) // markerDistance
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
     static Stream<Arguments> dataUnknownFarMarker() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-2.0, 2.0, 9) // xRobot
-                .uniform(-2.0, 2.0, 9) // yRobot
+                .uniform(-2.0f, 2.0f, 9) // xRobot
+                .uniform(-2.0f, 2.0f, 9) // yRobot
                 .uniform(0, 359) // robotDeg
                 .uniform(-90, 90) // headDeg
                 .exponential(30, 100, 5) // distance
                 .uniform(-DEFAULT_LIDAR_FOV_DEG / 2 + 2, DEFAULT_LIDAR_FOV_DEG / 2 - 2) // markerDeg
-                .exponential(1.001 + MARKER_SIZE / 2, 2, 5) // markerDistance
+                .exponential(1.001f + MARKER_SIZE / 2, 2, 5) // markerDistance
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
     static Stream<Arguments> dataUnknownInRange() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-2.0, 2.0, 9) // xRobot
-                .uniform(-2.0, 2.0, 9) // yRobot
+                .uniform(-2.0f, 2.0f, 9) // xRobot
+                .uniform(-2.0f, 2.0f, 9) // yRobot
                 .uniform(0, 359) // robotDeg
                 .uniform(-90, 90) // headDeg
                 .uniform(1000, 2000) // distance
                 .uniform(-DEFAULT_LIDAR_FOV_DEG / 2 + 2, DEFAULT_LIDAR_FOV_DEG / 2 - 2) // markerDeg
-                .exponential(0.3, 0.999) // markerDistance
+                .exponential(0.3f, 0.999f) // markerDistance
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
@@ -258,13 +258,13 @@ public class MarkerLocatorTest {
 
     Stream<Arguments> dataUnknownNearInRange() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-2.0, 2.0, 9) // xRobot
-                .uniform(-2.0, 2.0, 9) // yRobot
+                .uniform(-2.0f, 2.0f, 9) // xRobot
+                .uniform(-2.0f, 2.0f, 9) // yRobot
                 .uniform(0, 359) // robotDeg
                 .uniform(-90, 90) // headDeg
                 .uniform(100, 200) // distance
                 .uniform(-DEFAULT_LIDAR_FOV_DEG / 2 + 2, DEFAULT_LIDAR_FOV_DEG / 2 - 2) // markerDeg
-                .uniform(0d, MARKER_SIZE / 2) // deltaMarkerDistance
+                .uniform(0f, MARKER_SIZE / 2) // deltaMarkerDistance
                 .build(NUM_RANDOM_TEST_CASES);
     }
 

@@ -58,18 +58,18 @@ class MoveStateTest {
 
     public static Stream<Arguments> dataTestBackward() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-3.0, 3.0, 100)
-                .uniform(-3.0, 3.0, 100)
+                .uniform(-3.0f, 3.0f, 100)
+                .uniform(-3.0f, 3.0f, 100)
                 .uniform(-180, 179)
                 .uniform(91, 269)
-                .exponential(0.1, MOVEMENT_DISTANCE, 10)
+                .exponential(0.1f, MOVEMENT_DISTANCE, 10)
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
     static Stream<Arguments> dataTestForward() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-3.0, 3.0, 100)
-                .uniform(-3.0, 3.0, 100)
+                .uniform(-3.0f, 3.0f, 100)
+                .uniform(-3.0f, 3.0f, 100)
                 .uniform(-180, 179)
                 .uniform(-90, 90)
                 .exponential(0.1, MOVEMENT_DISTANCE, 10)
