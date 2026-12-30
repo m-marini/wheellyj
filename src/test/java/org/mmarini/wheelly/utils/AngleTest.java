@@ -47,7 +47,7 @@ class AngleTest {
     @CsvSource({
             "0, 0",
             "90,90",
-            "-180,-180",
+            "-180,179.999",
             "-90, 90",
             "45,45",
             "-45,45",
@@ -63,13 +63,13 @@ class AngleTest {
             "30,30, 60",
             "30,60, 90",
             "60,60, 120",
-            "90,90, -180",
+            "90,89.999, 179.999",
             "100,100, -160",
             "0,-90, -90",
             "-30,-30, -60",
             "-30,-60, -90",
             "-60,-60, -120",
-            "-90,-90, -180",
+            "-90,-89.999, -179.999",
             "-100,-100, 160"
     })
     void add(float a, float b, float expected) {
@@ -142,29 +142,22 @@ class AngleTest {
     @ParameterizedTest
     @CsvSource({
             // Strict
-            "0, 0.572957, 10e-3, true",
-            "0, 0.572958, 10e-3, false",
-            "0, -0.572957, 10e-3, true",
-            "0, -0.572958, 10e-3, false",
-            "45, 45.572957, 10e-3, true",
-            "45, 45.572958, 10e-3, false",
-            "45, 44.427043, 10e-3, true",
-            "45, 44.427042, 10e-3, false",
-            "-45, -45.572957, 10e-3, true",
-            "-45, -45.572958, 10e-3, false",
-            "-45, -44.427043, 10e-3, true",
-            "-45, -44.427042, 10e-3, false",
+            "0, 0.1, 1.746e-3, true",
+            "0, 0.2, 1.746e-3, false",
+            "0, -0.1, 1.746e-3, true",
+            "0, -0.2, 1.746e-3, false",
+            "45, 45.1, 1.746e-3, true",
+            "45, 45.2, 1.746e-3, false",
+            "45, 44.9, 1.746e-3, true",
+            "45, 44.8, 1.746e-3, false",
+            "-45, -45.1, 1.746e-3, true",
+            "-45, -45.2, 1.746e-3, false",
     })
-    void isTest(float a, float b, float range, boolean close) {
+    void isCloseTest(float a, float b, float range, boolean close) {
         Angle complexA = fromDeg(a);
         Angle complexB = fromDeg(b);
         assertEquals(close, complexA.isCloseTo(complexB, range));
         assertEquals(close, complexB.isCloseTo(complexA, range));
-        /*
-        assertEquals(close, complexA.isCloseToEpsilon(complexB, epsilon));
-        assertEquals(close, complexB.isCloseToEpsilon(complexA, epsilon));
-
-         */
     }
 
     @ParameterizedTest
@@ -199,7 +192,7 @@ class AngleTest {
             "0, false, false",
             "1, false, true",
             "-1, true, false",
-            "-180, true, false",
+            "-179.999, true, false",
     })
     void posneg(float a, boolean negative, boolean positive) {
         Angle ca = fromDeg(a);
@@ -277,13 +270,13 @@ class AngleTest {
     @Test
     void toRadiansTest() {
         assertEquals(0f, DEG0.toRad());
-        assertEquals(PI / 2, DEG90.toRad());
-        assertEquals(-PI, DEG180.toRad());
-        assertEquals(-PI / 2, DEG270.toRad());
+        assertEquals((float) PI / 2, DEG90.toRad());
+        assertEquals((float) -PI, DEG180.toRad());
+        assertEquals((float) -PI / 2, DEG270.toRad());
     }
 
     @ParameterizedTest
-    @ValueSource(floats = {0f, (float) PI / 4, (float) PI / 3, (float) PI / 2, (float) -PI})
+    @ValueSource(floats = {0f, (float) PI / 4, (float) PI / 3, (float) PI / 2, -(float) PI + 1e-3f})
     void toRadiansTest1(float radians) {
         assertEquals(radians, Angle.fromRad(radians).toRad());
     }

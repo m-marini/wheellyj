@@ -60,7 +60,7 @@ public record Angle(float sin, float cos) {
      * @param deg the degrees
      */
     public static Angle fromDeg(float deg) {
-        return fromRad(deg * (float) PI / 180);
+        return fromRad((float) toRadians(deg));
     }
 
     /**
