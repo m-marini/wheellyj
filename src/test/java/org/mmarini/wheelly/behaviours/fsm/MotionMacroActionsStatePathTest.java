@@ -76,7 +76,7 @@ class MotionMacroActionsStatePathTest {
     @BeforeEach
     void setUp() {
         this.builder = new WorldModelBuilder<>()
-                .gridMapSize(11);
+                .setRadarDimension(11);
         this.onCompletions = new ArrayList<>();
         this.state = new MotionMacroActionState(DEFAULT_MACRO_ACTION_CONFIG, new Random(SEED))
                 .onCompletion((ctx, def) -> {

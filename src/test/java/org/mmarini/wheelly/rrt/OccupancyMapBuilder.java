@@ -42,9 +42,9 @@ import java.util.stream.Stream;
 import static org.mmarini.wheelly.perception.OccupancyMapper.*;
 
 public class OccupancyMapBuilder {
-
-    public static final float GRID_SIZE = 0.2f;
-    public static final SquareGridTopology TOPOLOGY = SquareGridTopology.fromCentre(0, 0, 51, GRID_SIZE);
+    public static final float RESOLUTION = 0.2f;
+    public static final int DIMENSION = 51;
+    public static final SquareGridTopology TOPOLOGY = SquareGridTopology.fromCentre(0, 0, DIMENSION, RESOLUTION);
     public static final String UNKNOWN_ID = ".";
     public static final String EMPTY_ID = "+";
     public static final String OBSTACLE_ID = "o";
@@ -184,7 +184,7 @@ public class OccupancyMapBuilder {
 
     public OccupancyMapBuilder setDimension(int dimension) {
         SquareGridTopology t = map.topology();
-        return setTopology(SquareGridTopology.fromCentre(t.x0(), t.y0(), dimension, t.resolution()));
+        return setTopology(SquareGridTopology.fromCentre(t.center().x, t.center().y, dimension, t.resolution()));
     }
 
     public void setEmptyAt(Point2D.Float location) {
@@ -204,7 +204,7 @@ public class OccupancyMapBuilder {
 
     public OccupancyMapBuilder setResolution(float resolution) {
         SquareGridTopology t = map.topology();
-        return setTopology(SquareGridTopology.fromCentre(t.x0(), t.y0(), t.dimension(), resolution));
+        return setTopology(SquareGridTopology.fromCentre(t.center().x, t.center().y, t.dimension(), resolution));
     }
 
     public OccupancyMapBuilder setTopology(SquareGridTopology topology) {

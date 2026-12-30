@@ -62,8 +62,8 @@ import static org.mmarini.wheelly.behaviours.HeadActionId.LOOK_STRAIGHT_ACTION;
 import static org.mmarini.wheelly.behaviours.MoveActionId.HALT_ACTION;
 import static org.mmarini.wheelly.gyms.MacroActionsStateFunction.*;
 import static org.mmarini.wheelly.perception.MarkerLocatorTest.MARKER0;
-import static org.mmarini.wheelly.perception.WorldModelBuilder.GRID_MAP_SIZE;
 import static org.mmarini.wheelly.robots.RobotSpec.DEFAULT_ROBOT_SPEC;
+import static org.mmarini.wheelly.rrt.OccupancyMapBuilder.DIMENSION;
 
 class MacroActionsStateFunctionTest {
     public static final int LABEL_CHANNEL = 4;
@@ -285,7 +285,7 @@ class MacroActionsStateFunctionTest {
         // Then ...
         assertThat(signals, hasKey(MAP_SIGNAL_ID));
         INDArray signal = signals.get(MAP_SIGNAL_ID);
-        assertArrayEquals(new long[]{2, NUM_CELL_STATES + 1, GRID_MAP_SIZE, GRID_MAP_SIZE}, signal.shape());
+        assertArrayEquals(new long[]{2, NUM_CELL_STATES + 1, DIMENSION, DIMENSION}, signal.shape());
 
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));
@@ -353,7 +353,7 @@ class MacroActionsStateFunctionTest {
         // Then ...
         assertThat(signals, hasKey(MAP_SIGNAL_ID));
         INDArray signal = signals.get(MAP_SIGNAL_ID);
-        assertArrayEquals(new long[]{2, NUM_CELL_STATES + 1, GRID_MAP_SIZE, GRID_MAP_SIZE}, signal.shape());
+        assertArrayEquals(new long[]{2, NUM_CELL_STATES + 1, DIMENSION, DIMENSION}, signal.shape());
 
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));
@@ -420,7 +420,7 @@ class MacroActionsStateFunctionTest {
         // Then ...
         assertThat(signals, hasKey(MAP_SIGNAL_ID));
         INDArray signal = signals.get(MAP_SIGNAL_ID);
-        assertArrayEquals(new long[]{2, NUM_CELL_STATES + 1, GRID_MAP_SIZE, GRID_MAP_SIZE}, signal.shape());
+        assertArrayEquals(new long[]{2, NUM_CELL_STATES + 1, DIMENSION, DIMENSION}, signal.shape());
 
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));
@@ -488,7 +488,7 @@ class MacroActionsStateFunctionTest {
         // Then ...
         assertThat(signals, hasKey(MAP_SIGNAL_ID));
         INDArray signal = signals.get(MAP_SIGNAL_ID);
-        assertArrayEquals(new long[]{2, NUM_CELL_STATES + 1, GRID_MAP_SIZE, GRID_MAP_SIZE}, signal.shape());
+        assertArrayEquals(new long[]{2, NUM_CELL_STATES + 1, DIMENSION, DIMENSION}, signal.shape());
 
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));

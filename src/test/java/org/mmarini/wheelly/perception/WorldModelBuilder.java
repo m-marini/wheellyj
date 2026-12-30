@@ -39,21 +39,17 @@ import java.awt.geom.Point2D;
 import java.util.Map;
 
 public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
-    public static final int GRID_MAP_SIZE = 31;
     public static final double MARKER_SIZE = 0.3;
-    public static final double GRID_SIZE = 0.2;
     public static final String ROBOT_ID = "^";
 
     private final OccupancyMapBuilder mapBuilder;
     private final RobotStatusBuilder robotStatusBuilder;
     private final MarkersBuilder markersBuilder;
-    private int gridMapSize;
 
     public WorldModelBuilder() {
         this.robotStatusBuilder = new RobotStatusBuilder();
         this.markersBuilder = new MarkersBuilder();
         this.mapBuilder = new OccupancyMapBuilder();
-        this.gridMapSize = GRID_MAP_SIZE;
     }
 
     public T addContactsCell(Point2D.Float location) {
@@ -124,11 +120,12 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
      */
     public WorldModel buildWorldModel() {
         RobotStatus robotStatus = robotStatusBuilder.build();
+        WorldModelSpec worldSpec = new WorldModelSpec(robotStatus.robotSpec(), mapBuilder.topology().dimension());
         Map<Integer, FiducialMarker> markers = markersBuilder.build();
-        MarkerLocator markerLocator = new MarkerLocator(1000, 1000, 1000, 1, MARKER_SIZE);
-        WorldModelSpec worldSpec = new WorldModelSpec(robotStatus.robotSpec(), gridMapSize);
         OccupancyMap map = mapBuilder.build();
         CollisionMap collisionMap = CollisionMap.create(map);
+
+        MarkerLocator markerLocator = new MarkerLocator(1000, 1000, 1000, 1, MARKER_SIZE);
         WorldModel model = new WorldModel(worldSpec, robotStatus, map, collisionMap, null, markers, null);
         return new WorldModeller(markerLocator, OccupancyMapper.DEFAULT_OCCUPANCY_MAPPER, map.topology(), map.topology(), null)
                 .updateForInference(model);
@@ -191,11 +188,6 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
 
     public T frontSensor(boolean frontSensor) {
         this.robotStatusBuilder.frontSensor(frontSensor);
-        return self();
-    }
-
-    public T gridMapSize(int gridMapSize) {
-        this.gridMapSize = gridMapSize;
         return self();
     }
 

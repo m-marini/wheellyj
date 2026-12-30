@@ -56,7 +56,7 @@ import static org.mmarini.wheelly.perception.MarkerLocatorTest.MARKER0;
 import static org.mmarini.wheelly.robots.MotionStatusId.ROTATE;
 import static org.mmarini.wheelly.robots.RobotSpec.DEFAULT_DIRECTION_RANGE;
 import static org.mmarini.wheelly.robots.RobotSpec.MAX_RADAR_DISTANCE;
-import static org.mmarini.wheelly.rrt.OccupancyMapBuilder.GRID_SIZE;
+import static org.mmarini.wheelly.rrt.OccupancyMapBuilder.RESOLUTION;
 import static org.mmarini.wheelly.rrt.OccupancyMapBuilder.TOPOLOGY;
 import static org.mmarini.wheelly.utils.Utils.MM;
 
@@ -91,7 +91,7 @@ class MotionMacroActionsStateTurnTest {
                 .uniform(-MAX_COODINATE, MAX_COODINATE, 10)
                 .uniform(-180, 179)
                 .uniform(-180 + DEFAULT_DIRECTION_RANGE + 1, 179 - DEFAULT_DIRECTION_RANGE)
-                .exponential(DEFAULT_MIN_OBSTACLE_DISTANCE + MM + GRID_SIZE / (float)sqrt(2), MAX_TARGET_DISTANCE, 10)
+                .exponential(DEFAULT_MIN_OBSTACLE_DISTANCE + MM + RESOLUTION / (float)sqrt(2), MAX_TARGET_DISTANCE, 10)
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
@@ -111,7 +111,7 @@ class MotionMacroActionsStateTurnTest {
                 .uniform(-MAX_COODINATE, MAX_COODINATE, 10)
                 .uniform(-180, 179)
                 .uniform(DEFAULT_DIRECTION_RANGE * 2, 360 - DEFAULT_DIRECTION_RANGE * 2)
-                .exponential(DEFAULT_MIN_OBSTACLE_DISTANCE + MM + GRID_SIZE / (float) sqrt(2), MAX_TARGET_DISTANCE, 10)
+                .exponential(DEFAULT_MIN_OBSTACLE_DISTANCE + MM + RESOLUTION / (float) sqrt(2), MAX_TARGET_DISTANCE, 10)
                 .build(NUM_RANDOM_TEST_CASES);
     }
 

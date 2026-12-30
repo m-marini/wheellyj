@@ -29,8 +29,10 @@
 package org.mmarini.wheelly.perception;
 
 import java.awt.geom.Point2D;
+import java.util.function.Predicate;
 
 import static org.mmarini.wheelly.perception.OccupancyMap.LOG_ODD_THRESHOLD;
+import static org.mmarini.wheelly.utils.GeometryPredicates.circle;
 
 /**
  * Represents a predicate (boolean-valued function) used to evaluate cells within a grid context.
@@ -68,13 +70,15 @@ public interface CellFilter<T> {
                 map.isCellBlocked(i, safetyDistance);
     }
 
-    static <T extends WithTopology> CellFilter<T> near(Point2D.Float centre, float distance) {
-        double distanceSq = distance * distance;
+    static <T extends WithTopology> CellFilter<T> geometricFilter(Predicate<Point2D.Float> filter) {
         return (map, i) -> {
             Point2D.Float p = map.topology().location(i);
-            double d = p.distanceSq(centre);
-            return d < distanceSq;
+            return filter.test(p);
         };
+    }
+
+    static <T extends WithTopology> CellFilter<T> near(Point2D.Float centre, float distance) {
+        return geometricFilter(circle(centre,distance));
     }
 
     /**
@@ -115,20 +119,6 @@ public interface CellFilter<T> {
      */
     static CellFilter<OccupancyMap> unknownCell() {
         return UNKNOWN_CELL_FILTER;
-    }
-
-    /**
-     * Creates a {@link CellFilter} that matches cells located within a distance range
-     * defined by {@code minDistance} and {@code maxDistance} from the reference point.
-     *
-     * @param ref         the reference {@link Point2D.Float} coordinates
-     * @param minDistance the minimum distance threshold from the reference point
-     * @param maxDistance the maximum distance threshold from the reference point
-     * @return a {@link CellFilter} matching cells within the specified distance range
-     */
-    static CellFilter<WithTopology> withinRange(Point2D.Float ref, float minDistance, float maxDistance) {
-        return near(ref, maxDistance)
-                .and(near(ref, minDistance).not());
     }
 
     /**
