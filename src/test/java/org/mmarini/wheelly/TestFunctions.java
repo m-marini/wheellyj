@@ -280,14 +280,14 @@ public interface TestFunctions {
             return this;
         }
 
-        public ArgumentJsonParser addDouble(String key) {
+        public ArgumentJsonParser addFloat(String key) {
             fieldParsers.add(locator -> {
                 Locator fieldLocator = locator.path(key);
                 JsonNode node = fieldLocator.getNode(root);
                 if (node.isMissingNode()) {
                     throw new IllegalArgumentException(format("Missing node %s", fieldLocator));
                 }
-                return new Object[][]{{node.asDouble()}};
+                return new Object[][]{{(float) node.asDouble()}};
             });
             return this;
         }

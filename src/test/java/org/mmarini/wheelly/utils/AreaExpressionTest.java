@@ -95,50 +95,50 @@ class AreaExpressionTest {
     public static Stream<Arguments> andNotTestDataset() throws IOException {
         return jsonFileArguments("/org/mmarini/wheelly/apis/AreaExpressionTest/andNotTest.yml")
                 .forEachCell("map", allIndicesByValue(GRID_TOPOLOGY, "o"))
-                .addDouble("x0")
-                .addDouble("y0")
-                .addDouble("radius0")
-                .addDouble("x1")
-                .addDouble("y1")
-                .addDouble("radius1")
+                .addFloat("x0")
+                .addFloat("y0")
+                .addFloat("radius0")
+                .addFloat("x1")
+                .addFloat("y1")
+                .addFloat("radius1")
                 .parse();
     }
 
     public static Stream<Arguments> andTestDataset() throws IOException {
         return jsonFileArguments("/org/mmarini/wheelly/apis/AreaExpressionTest/andTest.yml")
                 .forEachCell("map", allIndicesByValue(GRID_TOPOLOGY, "o"))
-                .addDouble("x0")
-                .addDouble("y0")
-                .addDouble("radius0")
-                .addDouble("x1")
-                .addDouble("y1")
-                .addDouble("radius1")
+                .addFloat("x0")
+                .addFloat("y0")
+                .addFloat("radius0")
+                .addFloat("x1")
+                .addFloat("y1")
+                .addFloat("radius1")
                 .parse();
     }
 
     public static Stream<Arguments> angleTestDataset() throws IOException {
         return jsonFileArguments("/org/mmarini/wheelly/apis/AreaExpressionTest/angleTest.yml")
                 .forEachCell("map", allIndicesByValue(GRID_TOPOLOGY, "o"))
-                .addDouble("x0")
-                .addDouble("y0")
-                .addDouble("direction")
-                .addDouble("width")
+                .addFloat("x0")
+                .addFloat("y0")
+                .addFloat("direction")
+                .addFloat("width")
                 .parse();
     }
 
     public static Stream<Arguments> circleTestDataset() throws IOException {
         return jsonFileArguments("/org/mmarini/wheelly/apis/AreaExpressionTest/circleTest.yml")
                 .forEachCell("map", allIndicesByValue(GRID_TOPOLOGY, "o"))
-                .addDouble("x0")
-                .addDouble("y0")
-                .addDouble("radius")
+                .addFloat("x0")
+                .addFloat("y0")
+                .addFloat("radius")
                 .parse();
     }
 
     public static Stream<Arguments> dataRadialBehind() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-1.0, 1.0, 17) // x
-                .uniform(-1.0, 1.0, 17) // y
+                .uniform(-1.0f, 1.0f, 17) // x
+                .uniform(-1.0f, 1.0f, 17) // y
                 .uniform(0, 359) // dirDeg
                 .uniform(DEFAULT_LIDAR_FOV_DEG / 2 + 1, 360 - DEFAULT_LIDAR_FOV_DEG / 2 - 1) // ptDir
                 .exponential(max(ROBOT_RADIUS, DEFAULT_OBSTACLE_RADIUS) + MM, MAX_RADIAL_DISTANCE1, 17) // ptDist
@@ -147,18 +147,18 @@ class AreaExpressionTest {
 
     public static Stream<Arguments> dataRadialFar() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-1.0, 1.0, 17) // x
-                .uniform(-1.0, 1.0, 17) // y
+                .uniform(-1.0f, 1.0f, 17) // x
+                .uniform(-1.0f, 1.0f, 17) // y
                 .uniform(0, 359) // dirDeg
                 .uniform(0, 359) // ptDir
-                .exponential(MAX_RADIAL_DISTANCE1 + 2 * MM, 3.0, 17) // ptDist
+                .exponential(MAX_RADIAL_DISTANCE1 + 2 * MM, 3.0f, 17) // ptDist
                 .build(100);
     }
 
     public static Stream<Arguments> dataRadialInner() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-1.0, 1.0, 17) // x
-                .uniform(-1.0, 1.0, 17) // y
+                .uniform(-1.0f, 1.0f, 17) // x
+                .uniform(-1.0f, 1.0f, 17) // y
                 .uniform(0, 359) // dirDeg
                 .uniform(-DEFAULT_LIDAR_FOV_DEG / 2 + 1, DEFAULT_LIDAR_FOV_DEG / 2 - 1) // ptDir
                 .exponential(ROBOT_RADIUS, MAX_RADAR_DISTANCE - 10 * MM, 17) // ptDist
@@ -167,18 +167,18 @@ class AreaExpressionTest {
 
     public static Stream<Arguments> dataRadialNear() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-1.0, 1.0, 17) // x
-                .uniform(-1.0, 1.0, 17) // y
+                .uniform(-1.0f, 1.0f, 17) // x
+                .uniform(-1.0f, 1.0f, 17) // y
                 .uniform(0, 359) // dirDeg
                 .uniform(0, 359) // ptDir
-                .uniform(0.08, DEFAULT_OBSTACLE_RADIUS - MM, 17) // ptDist
+                .uniform(0.08f, DEFAULT_OBSTACLE_RADIUS - MM, 17) // ptDist
                 .build(100);
     }
 
     public static Stream<Arguments> dataRadialRight() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-1.0, 1.0, 17) // x
-                .uniform(-1.0, 1.0, 17) // y
+                .uniform(-1.0f, 1.0f, 17) // x
+                .uniform(-1.0f, 1.0f, 17) // y
                 .uniform(-180, 179) // dirDeg
                 .uniform(DEFAULT_LIDAR_FOV_DEG / 2 + 1, 179) // ptDir
                 .exponential(max(ROBOT_RADIUS, DEFAULT_OBSTACLE_RADIUS) + MM, MAX_RADIAL_DISTANCE1, 17) // ptDist
@@ -188,40 +188,40 @@ class AreaExpressionTest {
     public static Stream<Arguments> notTestDataset() throws IOException {
         return jsonFileArguments("/org/mmarini/wheelly/apis/AreaExpressionTest/notTest.yml")
                 .forEachCell("map", allIndicesByValue(GRID_TOPOLOGY, "o"))
-                .addDouble("x0")
-                .addDouble("y0")
-                .addDouble("radius")
+                .addFloat("x0")
+                .addFloat("y0")
+                .addFloat("radius")
                 .parse();
     }
 
     public static Stream<Arguments> orTestDataset() throws IOException {
         return jsonFileArguments("/org/mmarini/wheelly/apis/AreaExpressionTest/orTest.yml")
                 .forEachCell("map", allIndicesByValue(GRID_TOPOLOGY, "o"))
-                .addDouble("x0")
-                .addDouble("y0")
-                .addDouble("radius0")
-                .addDouble("x1")
-                .addDouble("y1")
-                .addDouble("radius1")
+                .addFloat("x0")
+                .addFloat("y0")
+                .addFloat("radius0")
+                .addFloat("x1")
+                .addFloat("y1")
+                .addFloat("radius1")
                 .parse();
     }
 
     public static Stream<Arguments> rectangleTestDataset() throws IOException {
         return jsonFileArguments("/org/mmarini/wheelly/apis/AreaExpressionTest/rectangleTest.yml")
                 .forEachCell("map", allIndicesByValue(GRID_TOPOLOGY, "o"))
-                .addDouble("x0")
-                .addDouble("y0")
-                .addDouble("x1")
-                .addDouble("y1")
-                .addDouble("width")
+                .addFloat("x0")
+                .addFloat("y0")
+                .addFloat("x1")
+                .addFloat("y1")
+                .addFloat("width")
                 .parse();
     }
 
     public static Stream<Arguments> rightHalfPlaneTestDataset() throws IOException {
         return jsonFileArguments("/org/mmarini/wheelly/apis/AreaExpressionTest/rightHalfPlaneTest.yml")
                 .forEachCell("map", allIndicesByValue(GRID_TOPOLOGY, "o"))
-                .addDouble("x0")
-                .addDouble("y0")
+                .addFloat("x0")
+                .addFloat("y0")
                 .addInt("direction")
                 .parse();
     }
