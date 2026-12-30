@@ -47,6 +47,7 @@ import static org.hamcrest.Matchers.hasKey;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.wheelly.gyms.MacroActionsAdapter.ACTION_HEAD_ID;
 import static org.mmarini.wheelly.gyms.MacroActionsAdapter.ACTION_MOVE_ID;
+import static org.mmarini.wheelly.rrt.OccupancyMapBuilder.TOPOLOGY;
 
 class MacroActionsAdapterTest {
 
@@ -72,7 +73,7 @@ class MacroActionsAdapterTest {
             }
         };
         adapter = new MacroActionsAdapter(stateFuncBuilder);
-        WorldModelSpec worldSpec = new WorldModelSpec(RobotSpec.DEFAULT_ROBOT_SPEC, 3);
+        WorldModelSpec worldSpec = new WorldModelSpec(RobotSpec.DEFAULT_ROBOT_SPEC, TOPOLOGY, TOPOLOGY);
 
         adapter.worldModelSpec(worldSpec);
         this.actSignals = new ArrayList<>();

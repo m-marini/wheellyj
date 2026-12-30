@@ -120,7 +120,7 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
      */
     public WorldModel buildWorldModel() {
         RobotStatus robotStatus = robotStatusBuilder.build();
-        WorldModelSpec worldSpec = new WorldModelSpec(robotStatus.robotSpec(), mapBuilder.topology().dimension());
+        WorldModelSpec worldSpec = new WorldModelSpec(robotStatus.robotSpec(), mapBuilder.topology(), mapBuilder.topology());
         Map<Integer, FiducialMarker> markers = markersBuilder.build();
         OccupancyMap map = mapBuilder.build();
         CollisionMap collisionMap = CollisionMap.create(map);

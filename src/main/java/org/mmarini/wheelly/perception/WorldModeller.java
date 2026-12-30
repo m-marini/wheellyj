@@ -130,7 +130,7 @@ public class WorldModeller implements Perceptor {
         this.radarTopology = requireNonNull(radarTopology);
         this.egocentricTopology = requireNonNull(egocentricTopology);
         this.onDecision = onDecision;
-        this.worldSpec = new WorldModelSpec(null, egocentricTopology.dimension());
+        this.worldSpec = new WorldModelSpec(null, radarTopology, egocentricTopology);
         this.markerLocator = requireNonNull(markerLocator);
     }
 

@@ -53,6 +53,7 @@ import java.util.stream.Collectors;
 
 import static java.lang.String.format;
 import static java.util.Objects.requireNonNull;
+import static org.nd4j.shade.guava.primitives.Floats.toArray;
 
 /**
  * Reads and deserialises AI inference and training records from a binary
@@ -80,18 +81,6 @@ public class InferenceFileReader implements InferenceReader {
     public static final int HEAD_ACTION_COMPLETED_MASK = 2;
     public static final int MOVE_ACTION_EXPIRED_MASK = 4;
     public static final int HEAD_ACTION_EXPIRED_MASK = 8;
-
-    /**
-     * Converts a Protocol Buffers {@link GridTopology} message into the domain
-     * {@link org.mmarini.wheelly.perception.GridTopology} representation.
-     *
-     * @param topology the protobuf grid topology message
-     * @return the corresponding domain grid topology instance
-     */
-    private static org.mmarini.wheelly.perception.GridTopology fromProto(GridTopology topology) {
-        java.awt.geom.Point2D center = fromProto(topology.getCenter());
-        return org.mmarini.wheelly.perception.GridTopology.create(center, topology.getWidth(), topology.getHeight(), topology.getGridSize());
-    }
 
     /**
      * Converts a Protocol Buffers {@link Point2D} message into a Java AWT
@@ -143,7 +132,21 @@ public class InferenceFileReader implements InferenceReader {
      */
     private static org.mmarini.wheelly.perception.WorldModelSpec fromProto(WorldModelSpec worldSpec) {
         org.mmarini.wheelly.robots.RobotSpec robotSpec = fromProto(worldSpec.getRobotSpec());
-        return new org.mmarini.wheelly.perception.WorldModelSpec(robotSpec, worldSpec.getRobotMapSize());
+        org.mmarini.wheelly.perception.SquareGridTopology mapTopology = fromProto(worldSpec.getOccupancyTopology());
+        org.mmarini.wheelly.perception.SquareGridTopology egocentricTopology = fromProto(worldSpec.getOccupancyTopology());
+        return new org.mmarini.wheelly.perception.WorldModelSpec(robotSpec, mapTopology, egocentricTopology);
+    }
+
+    /**
+     * Converts a Protobuf square grid topology into a domain {@link org.mmarini.wheelly.perception.SquareGridTopology}.
+     *
+     * @param topology the Protobuf square grid topology
+     * @return the domain square grid topology centered at the origin
+     */
+    private static org.mmarini.wheelly.perception.SquareGridTopology fromProto(SquareGridTopology topology) {
+        return org.mmarini.wheelly.perception.SquareGridTopology.fromCentre(0, 0,
+                topology.getDimension(),
+                topology.getResolution());
     }
 
     /**
@@ -275,7 +278,6 @@ public class InferenceFileReader implements InferenceReader {
 
     private final Path file;
     private InputStream stream;
-    private org.mmarini.wheelly.perception.GridTopology topology;
     private org.mmarini.wheelly.perception.WorldModelSpec worldSpec;
 
     /**
@@ -307,9 +309,17 @@ public class InferenceFileReader implements InferenceReader {
     private org.mmarini.wheelly.perception.WorldModel fromProto(WorldModel worldModel) {
         return new org.mmarini.wheelly.perception.WorldModel(worldSpec,
                 fromProtoBuf(worldModel.getRobotStatus()),
-                null, null, null,
+                fromProtoBuf(worldModel.getOccupancyMap()),
+                null, null,
                 fromProtoBuf(worldModel.getMarkersList()),
                 null);
+    }
+
+    private org.mmarini.wheelly.perception.OccupancyMap fromProtoBuf(OccupancyMap occupancyMap) {
+        float[] lidars = toArray(occupancyMap.getLidarLogOddsList());
+        float[] contacts = toArray(occupancyMap.getContactsLogOddsList());
+        org.mmarini.wheelly.perception.SquareGridTopology topology = worldSpec.mapTopology();
+        return new org.mmarini.wheelly.perception.OccupancyMap(topology, lidars, contacts);
     }
 
     /**
@@ -404,16 +414,15 @@ public class InferenceFileReader implements InferenceReader {
 
     /**
      * Reads and validates the delimited {@link InferenceHeader} from the beginning
-     * of the input stream, initialising {@link #topology} and {@link #worldSpec}.
+     * of the input stream, initialising {@link #worldSpec}.
      *
      * @throws IOException if the header type is unrecognised or an I/O error occurs
      */
     private void readHeader() throws IOException {
         InferenceHeader header = InferenceHeader.parseDelimitedFrom(stream);
-        if (header.getType() != 0) {
+        if (header.getType() != InferenceFileWriter.HEADER_TYPE) {
             throw new IOException(format("Type %d not recognized", header.getType()));
         }
-        this.topology = fromProto(header.getTopology());
         this.worldSpec = fromProto(header.getWorldSpec());
     }
 
@@ -426,16 +435,6 @@ public class InferenceFileReader implements InferenceReader {
     @Override
     public void reset() throws Exception {
         close();
-    }
-
-    /**
-     * Returns the spatial grid topology parsed from the inference file header.
-     *
-     * @return the {@link org.mmarini.wheelly.perception.GridTopology}, or {@code null}
-     * if the reader has not yet been initialised
-     */
-    org.mmarini.wheelly.perception.GridTopology topology() {
-        return topology;
     }
 
     /**

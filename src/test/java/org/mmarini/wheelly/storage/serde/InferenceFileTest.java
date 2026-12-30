@@ -64,8 +64,8 @@ class InferenceFileTest {
 
     public static final Path FILE = Path.of("tmp/dump.bin");
     public static final float GRID_SIZE = 0.3f;
-    public static final GridTopology TOPOLOGY = GridTopology.create(new Point2D.Double(), 51, 51, GRID_SIZE);
     public static final SquareGridTopology SQUARE_TOPOLOGY = SquareGridTopology.fromCentre(0, 0, 51, GRID_SIZE);
+    public static final SquareGridTopology EGOCENTRIC_TOPOLOGY = SquareGridTopology.fromCentre(0, 0, 21, GRID_SIZE);
     public static final WheellyMotionMessage MOTION_MESSAGE = new WheellyMotionMessage(2, 4, 5,
             6, 7, 8, 9, MotionStatusId.HALT, 0, 10, 11, 12, 13, 0, 0);
     public static final WheellyContactsMessage CONTACTS_MESSAGE = new WheellyContactsMessage(2, true,
@@ -75,11 +75,10 @@ class InferenceFileTest {
             0, 0, 0);
     public static final CameraEvent CAMERA_EVENT = new CameraEvent(0, UNKNOWN_MARKER, 3, 4, null, Angle.DEG0);
     public static final CorrelatedCameraEvent CORRELATED_CAMERA_EVENT = new CorrelatedCameraEvent(CAMERA_EVENT, LIDAR_MESSAGE);
-    public static final int GRID_MAP_SIZE = 31;
     public static final RobotStatus ROBOT_STATUS = new RobotStatus(DEFAULT_ROBOT_SPEC, 1, MOTION_MESSAGE,
             CONTACTS_MESSAGE, DEFAULT_SUPPLY_MESSAGE, DEFAULT_DECODE_VOLTAGE, CORRELATED_CAMERA_EVENT, LIDAR_MESSAGE);
     public static final WorldModelSpec WORLD_MODEL_SPEC = new WorldModelSpec(DEFAULT_ROBOT_SPEC,
-            GRID_MAP_SIZE);
+            SQUARE_TOPOLOGY, EGOCENTRIC_TOPOLOGY);
     public static final MacroAction AGENT_ACTION = new MacroAction(MoveActionId.MICRO_FORWARD_ACTION, HeadActionId.SCAN_ACTION);
     public static final int NUM_RANDOM_TEST_CASES = 30;
     public static final long SEED = 1234L;
@@ -351,13 +350,11 @@ class InferenceFileTest {
 
         try (InferenceFileReader reader = new InferenceFileReader(FILE)) {
             reader.init();
-            assertEquals(TOPOLOGY.width(), reader.topology().width());
-            assertEquals(TOPOLOGY.height(), reader.topology().height());
-            assertEquals(TOPOLOGY.cellSize(), reader.topology().cellSize(), MM);
-            assertThat(reader.topology().center(), pointCloseTo(TOPOLOGY.center(), MM));
-            assertEquals(WORLD_MODEL_SPEC.robotMapSize(), reader.worldSpec().robotMapSize());
-            RobotSpec robotSpec = reader.worldSpec().robotSpec();
 
+            assertEquals(WORLD_MODEL_SPEC.mapTopology(), reader.worldSpec().mapTopology());
+            assertEquals(WORLD_MODEL_SPEC.egocentricTopology(), reader.worldSpec().egocentricTopology());
+
+            RobotSpec robotSpec = reader.worldSpec().robotSpec();
             assertEquals(DEFAULT_ROBOT_SPEC.sendInterval(), robotSpec.sendInterval());
             assertEquals(DEFAULT_ROBOT_SPEC.scanInterval(), robotSpec.scanInterval());
             assertThat(robotSpec.lidarFOV(), angleCloseTo(DEFAULT_ROBOT_SPEC.lidarFOV()));

@@ -168,7 +168,7 @@ public class MacroActionsStateFunction implements StateFunction {
      * @return a {@link Map} pairing signal keys to their respective {@link SignalSpec} structures
      */
     private static Map<String, SignalSpec> createSpec(WorldModelSpec worldSpec, int numMarkers) {
-        long radarSize = worldSpec.robotMapSize();
+        long radarSize = worldSpec.egocentricTopology().dimension();
         int numChannels = numMarkers + NUM_CELL_STATES;
         return Map.of(
                 ROBOT_SIGNAL_ID, SignalSpec.create(1, ROBOT_SIGNAL_SIZE),
