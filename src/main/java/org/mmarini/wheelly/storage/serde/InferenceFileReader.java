@@ -89,7 +89,7 @@ public class InferenceFileReader implements InferenceReader {
      * @param point the protobuf 2D point message
      * @return the corresponding {@link java.awt.geom.Point2D.Float} instance
      */
-    private static java.awt.geom.Point2D fromProto(Point2D point) {
+    private static java.awt.geom.Point2D.Float fromProto(Point2D point) {
         return new java.awt.geom.Point2D.Float(point.getX(), point.getY());
     }
 
@@ -170,10 +170,8 @@ public class InferenceFileReader implements InferenceReader {
      * @param coordsList the list of floating-point coordinates
      * @return a primitive {@code double[]} containing the converted coordinates
      */
-    private static double[] fromProto(List<Integer> coordsList) {
-        return coordsList.stream()
-                .mapToDouble(x -> x)
-                .toArray();
+    private static float[] fromProto(List<Integer> coordsList) {
+        return toArray(coordsList);
     }
 
     /**

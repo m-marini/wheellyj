@@ -61,7 +61,7 @@ import static org.mmarini.wheelly.engines.StateResult.notFound;
  * <ul>
  *  <li><code>timeout</code>if timeout</li>
  *  <li><code>blocked</code> is generated at contact sensors signals</li>
- *  <li><code>notFound</code> if no labeled in range</li>
+ *  <li><code>notFound</code> if no labelled in range</li>
  * </ul>
  * </p>
  */
@@ -71,10 +71,10 @@ public class LabelStuckState extends TimeOutState {
     public static final String SEARCH_DISTANCE_ID = "searchDistance";
     public static final String CORRELATION_DISTANCE_ID = "correlationDistance";
     public static final String DIRECTION_RANGE_ID = "directionRange";
-    public static final double DEFAULT_MIN_DISTANCE = 0.5;
-    public static final double DEFAULT_MAX_DISTANCE = 0.8;
-    public static final double DEFAULT_SEARCH_DISTANCE = 3D;
-    public static final double DEFAULT_CORRELATION_DISTANCE = 0.4;
+    public static final float DEFAULT_MIN_DISTANCE = 0.5f;
+    public static final float DEFAULT_MAX_DISTANCE = 0.8f;
+    public static final float DEFAULT_SEARCH_DISTANCE = 3f;
+    public static final float DEFAULT_CORRELATION_DISTANCE = 0.4f;
     public static final int DEFAULT_DIRECTION_RANGE = 10;
     public static final String SCHEMA_NAME = "https://mmarini.org/wheelly/state-label-stuck-schema-2.0";
     private static final Logger logger = LoggerFactory.getLogger(LabelStuckState.class);
@@ -89,10 +89,10 @@ public class LabelStuckState extends TimeOutState {
     public static LabelStuckState create(JsonNode root, Locator locator, String id) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
         long timeout = locator.path(TIMEOUT_ID).getNode(root).asLong(DEFAULT_TIMEOUT);
-        double maxDistance = locator.path(MAX_DISTANCE_ID).getNode(root).asDouble(DEFAULT_MAX_DISTANCE);
-        double minDistance = locator.path(MIN_DISTANCE_ID).getNode(root).asDouble(DEFAULT_MIN_DISTANCE);
-        double searchDistance = locator.path(SEARCH_DISTANCE_ID).getNode(root).asDouble(DEFAULT_SEARCH_DISTANCE);
-        double correlationDistance = locator.path(CORRELATION_DISTANCE_ID).getNode(root).asDouble(DEFAULT_CORRELATION_DISTANCE);
+        float maxDistance = (float) locator.path(MAX_DISTANCE_ID).getNode(root).asDouble(DEFAULT_MAX_DISTANCE);
+        float minDistance = (float) locator.path(MIN_DISTANCE_ID).getNode(root).asDouble(DEFAULT_MIN_DISTANCE);
+        float searchDistance = (float) locator.path(SEARCH_DISTANCE_ID).getNode(root).asDouble(DEFAULT_SEARCH_DISTANCE);
+        float correlationDistance = (float) locator.path(CORRELATION_DISTANCE_ID).getNode(root).asDouble(DEFAULT_CORRELATION_DISTANCE);
         Angle directionRange = Angle.fromDeg(locator.path(DIRECTION_RANGE_ID).getNode(root).asInt(DEFAULT_DIRECTION_RANGE));
         ProcessorCommand onInit = ProcessorCommand.create(root, locator.path("onInit"));
         ProcessorCommand onEntry = ProcessorCommand.create(root, locator.path("onEntry"));
@@ -102,11 +102,11 @@ public class LabelStuckState extends TimeOutState {
                 directionRange);
     }
 
-    private final double minDistance;
-    private final double maxDistance;
-    private final double searchDistance;
+    private final float minDistance;
+    private final float maxDistance;
+    private final float searchDistance;
     private final Angle directionRange;
-    private final double correlationDistance;
+    private final float correlationDistance;
 
     /**
      * Creates the abstract node
@@ -123,8 +123,8 @@ public class LabelStuckState extends TimeOutState {
      * @param directionRange      the direction range
      */
     protected LabelStuckState(String id, ProcessorCommand onInit, ProcessorCommand onEntry, ProcessorCommand onExit,
-                              long timeout, double minDistance, double maxDistance, double searchDistance,
-                              double correlationDistance, Angle directionRange) {
+                              long timeout, float minDistance, float maxDistance, float searchDistance,
+                              float correlationDistance, Angle directionRange) {
         super(id, onInit, onEntry, onExit, timeout);
         this.maxDistance = maxDistance;
         this.searchDistance = searchDistance;
@@ -142,9 +142,9 @@ public class LabelStuckState extends TimeOutState {
 
         WorldModel worldModel = context.worldModel();
         RobotStatus status = worldModel.robotStatus();
-        Point2D robotLocation = status.location();
+        Point2D.Float robotLocation = status.location();
         // Finds the nearest target marker
-        Point2D marker = worldModel.markers()
+        Point2D.Float marker = worldModel.markers()
                 .values()
                 .stream()
                 .map(FiducialMarker::location)
@@ -157,32 +157,32 @@ public class LabelStuckState extends TimeOutState {
             return notFound();
         }
         // robot-marker distance
-        double robotMarkerDistance = robotLocation.distance(marker);
+        float robotMarkerDistance = (float) robotLocation.distance(marker);
         // robot-marker direction
         Angle robotMarkerDir = Angle.direction(robotLocation, marker);
 
         // lidar-label distance
-        Point2D lidarLocation = status.frontLidarLocation();
-        double lidarMarkerDistance = lidarLocation.distance(marker);
+        Point2D.Float lidarLocation = status.frontLidarLocation();
+        float lidarMarkerDistance = (float) lidarLocation.distance(marker);
 
         // lidar-label direction
         Angle lidarMarkerDir = Angle.direction(lidarLocation, marker);
 
         // head-label direction
-        Point2D headLocation = status.headLocation();
+        Point2D.Float headLocation = status.headLocation();
         Angle headMarkerDir = Angle.direction(headLocation, marker);
 
         // Compute lidar-label direction relative to head (sensor direction)
         Angle robotDir = status.direction();
-        double headHalfFovDeg = status.robotSpec().headFOV().toDeg() / 2;
+        float headHalfFovDeg = status.robotSpec().headFOV().toDeg() / 2;
         Angle headAngle = Angle.fromDeg(clamp(headMarkerDir.sub(robotDir).toDeg(), -headHalfFovDeg, headHalfFovDeg));
 
         // Compute the robot optimal location.
         // Location at middle distance plus front lidar distance plus head distance in direction opposite the robot direction
-        double optimalDistance = (minDistance + maxDistance) / 2
+        float optimalDistance = (minDistance + maxDistance) / 2
                 + status.robotSpec().frontLidarDistance()
-                + status.robotSpec().headLocation().distance(new Point2D.Double());
-        Point2D robotOptimalLocation = robotMarkerDir.opposite().atDouble(marker, optimalDistance);
+                + (float) status.robotSpec().headLocation().distance(new Point2D.Float());
+        Point2D.Float robotOptimalLocation = robotMarkerDir.opposite().at(marker, optimalDistance);
 
         // Check for label too close
         if (robotMarkerDistance < minDistance) {
@@ -202,7 +202,7 @@ public class LabelStuckState extends TimeOutState {
             logger.atDebug().log("Rotate toward label {}", lidarMarkerDir.toIntDeg());
             return new StateResult(NONE_EXIT, RobotCommand.rotate(robotMarkerDir, headAngle));
         }
-        double frontDistance = status.frontDistance();
+        float frontDistance = status.frontDistance();
         // Check for sensor signal and head direction
         Angle lidarHalfFov = status.robotSpec().lidarFOV().div(2);
         Angle headDir = status.headAbsDirection();

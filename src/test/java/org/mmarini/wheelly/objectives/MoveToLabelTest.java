@@ -52,7 +52,7 @@ class MoveToLabelTest {
     public static final int SEED = 1234;
     public static final int NUM_RANDOM_TEST_CASES = 100;
 
-    static BehaviourState createState(Point2D robotLocation, int robotDeg, Point2D.Float marker) {
+    static BehaviourState createState(Point2D.Float robotLocation, int robotDeg, Point2D.Float marker) {
         return new MacroActionsState(new WorldModelBuilder<>()
                 .robotLocation(robotLocation)
                 .robotDir(robotDeg)

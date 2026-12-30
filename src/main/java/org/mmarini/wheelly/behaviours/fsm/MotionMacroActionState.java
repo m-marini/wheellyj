@@ -30,7 +30,6 @@ package org.mmarini.wheelly.behaviours.fsm;
 
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
-import org.mmarini.Utils;
 import org.mmarini.wheelly.behaviours.MoveActionId;
 import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.perception.*;
@@ -47,7 +46,6 @@ import java.util.Map;
 import java.util.Random;
 
 import static java.util.Objects.requireNonNull;
-import static org.mmarini.Utils.toFloat;
 import static org.mmarini.wheelly.behaviours.MoveActionId.*;
 import static org.mmarini.wheelly.perception.CellFilter.near;
 import static org.mmarini.wheelly.perception.CellFilter.occupiedCell;
@@ -126,8 +124,8 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
      * @param worldModel the active world model telemetry snapshot
      * @return the {@link Point2D} co-ordinates of the nearest marker target, or {@code null} if none found
      */
-    private Point2D findMarkerLocation(WorldModel worldModel) {
-        Point2D robotLocation = worldModel.robotStatus().location();
+    private Point2D.Float findMarkerLocation(WorldModel worldModel) {
+        Point2D.Float robotLocation = worldModel.robotStatus().location();
         return worldModel.markers().values()
                 .stream()
                 .map(FiducialMarker::location)
@@ -142,9 +140,9 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
      * @param worldModel the active world model telemetry snapshot
      * @return the {@link Point2D} co-ordinates of the nearest obstacle cell, or {@code null} if none found
      */
-    private Point2D findObstacleLocation(WorldModel worldModel) {
+    private Point2D.Float findObstacleLocation(WorldModel worldModel) {
         OccupancyMap map = worldModel.occupancyMap();
-        Point2D.Float robotLocation = toFloat(worldModel.robotStatus().location());
+        Point2D.Float robotLocation = worldModel.robotStatus().location();
         CellFilter<OccupancyMap> filter = occupiedCell()
                 .and(
                         near(robotLocation, config.minObstacleDistance())
@@ -265,7 +263,7 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
         Angle targetDir = isForward
                 ? robotDir
                 : robotDir.opposite();
-        Point2D target = targetDir.atDouble(robotStatus.location(),
+        Point2D.Float target = targetDir.at(robotStatus.location(),
                 config.microDistance() + robotStatus.robotSpec().targetRange());
         MotionStatus moveStatus = isForward
                 ? MotionStatus.forward(target)
@@ -333,12 +331,12 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
      * @param target  the {@link Point2D} co-ordinates of the objective, or {@code null}
      * @param action  the specific locomotion action identifier tracking this routine
      */
-    private void initTurnFaceTarget(FSMContext context, boolean face, Point2D target, MoveActionId action) {
+    private void initTurnFaceTarget(FSMContext context, boolean face, Point2D.Float target, MoveActionId action) {
         currentAction = action;
         if (target == null) {
             complete(context, null);
         } else {
-            Point2D robotLocation = context.worldModel().robotStatus().location();
+            Point2D.Float robotLocation = context.worldModel().robotStatus().location();
             Angle targetHead = Angle.direction(robotLocation, target);
             rotateState.init(context,
                     face
@@ -372,9 +370,8 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
         CollisionMap collisionMap = worldModel.collisionMap();
         Point2D.Float[] targets = markers.values().stream()
                 .map(FiducialMarker::location)
-                .map(Utils::toFloat)
                 .toArray(Point2D.Float[]::new);
-        Point2D.Float location = toFloat(worldModel.robotStatus().location());
+        Point2D.Float location = worldModel.robotStatus().location();
         RRTPathFinder.Config rrtConfig = new RRTPathFinder.Config(config.growthDistance(), config.nearestTargetProb(),
                 config.freeProb(), location);
         return RRTPathFinder.nearTargets(rrtConfig, map,
@@ -402,7 +399,7 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
         if (obstacles.isEmpty()) {
             return null;
         }
-        Point2D.Float robotLocation = toFloat(worldModel.robotStatus().location());
+        Point2D.Float robotLocation = worldModel.robotStatus().location();
         RRTPathFinder.Config rrtConfig = new RRTPathFinder.Config(config.growthDistance(), config.nearestTargetProb(),
                 config.freeProb(), robotLocation);
         CollisionMap collisionMap = worldModel.collisionMap();
@@ -505,7 +502,7 @@ public class MotionMacroActionState extends AbstractCompletableState<MotionStatu
      */
     private RRTPathFinder unknownAreaPathFinder(FSMContext context) {
         WorldModel worldModel = context.worldModel();
-        Point2D.Float location = toFloat(worldModel.robotStatus().location());
+        Point2D.Float location = worldModel.robotStatus().location();
         RRTPathFinder.Config rrtConfig = new RRTPathFinder.Config(config.growthDistance(),
                 config.nearestTargetProb(),
                 config.freeProb(), location);

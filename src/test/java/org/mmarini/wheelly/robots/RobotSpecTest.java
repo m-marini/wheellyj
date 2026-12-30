@@ -38,10 +38,10 @@ import java.awt.geom.Point2D;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.mmarini.Matchers.pointCloseTo;
 import static org.mmarini.wheelly.robots.RobotSpec.DEFAULT_ROBOT_SPEC;
+import static org.mmarini.wheelly.utils.Utils.MM;
 
 class RobotSpecTest {
 
-    public static final double MM1 = 1e-3;
     RobotSpec spec;
 
     @BeforeEach
@@ -67,12 +67,12 @@ class RobotSpecTest {
             "0,0, 90, -90, 30e-3,15e-3",
             "0,0, 90, 90,  30e-3,-15e-3",
     })
-    void testCameraLocation(double xRobot, double yRobot,
+    void testCameraLocation(float xRobot, float yRobot,
                             int robotDirDeg, int sensorDirDeg,
-                            double expX, double expY) {
+                            float expX, float expY) {
         Point2D.Double robotLocation = new Point2D.Double(xRobot, yRobot);
         Point2D location = spec.cameraLocation(robotLocation, Angle.fromDeg(robotDirDeg), Angle.fromDeg(sensorDirDeg));
-        assertThat(location, pointCloseTo(expX, expY, MM1));
+        assertThat(location, pointCloseTo(expX, expY, MM));
     }
 
     @ParameterizedTest(
@@ -111,12 +111,12 @@ class RobotSpecTest {
             "1,2, 90, -90, 1.03,2.015",
             "1,2, 90, 90,  1.03,1.985",
     })
-    void testFrontLidarLocation(double xRobot, double yRobot,
+    void testFrontLidarLocation(float xRobot, float yRobot,
                                 int robotDirDeg, int sensorDirDeg,
-                                double expX, double expY) {
+                                float expX, float expY) {
         Point2D.Double robotLocation = new Point2D.Double(xRobot, yRobot);
         Point2D location = spec.frontLidarLocation(robotLocation, Angle.fromDeg(robotDirDeg), Angle.fromDeg(sensorDirDeg));
-        assertThat(location, pointCloseTo(expX, expY, MM1));
+        assertThat(location, pointCloseTo(expX, expY, MM));
     }
 
     @ParameterizedTest(
@@ -132,12 +132,12 @@ class RobotSpecTest {
             "1,2, -180, 1,1.97",
             "1,2, 90,   1.03,2",
     })
-    void testHeadLocation(double xRobot, double yRobot,
+    void testHeadLocation(float xRobot, float yRobot,
                           int robotDirDeg,
-                          double expX, double expY) {
+                          float expX, float expY) {
         Point2D.Double robotLocation = new Point2D.Double(xRobot, yRobot);
         Point2D location = spec.headLocation(robotLocation, Angle.fromDeg(robotDirDeg));
-        assertThat(location, pointCloseTo(expX, expY, MM1));
+        assertThat(location, pointCloseTo(expX, expY, MM));
     }
 
     @ParameterizedTest
@@ -158,11 +158,11 @@ class RobotSpecTest {
             "0,0, 90, -90, 30e-3,-15e-3",
             "0,0, 90, 90,  30e-3,15e-3",
     })
-    void testRearLidarLocation(double xRobot, double yRobot,
+    void testRearLidarLocation(float xRobot, float yRobot,
                                int robotDirDeg, int sensorDirDeg,
-                               double expX, double expY) {
+                               float expX, float expY) {
         Point2D.Double robotLocation = new Point2D.Double(xRobot, yRobot);
         Point2D location = spec.rearLidarLocation(robotLocation, Angle.fromDeg(robotDirDeg), Angle.fromDeg(sensorDirDeg));
-        assertThat(location, pointCloseTo(expX, expY, MM1));
+        assertThat(location, pointCloseTo(expX, expY, MM));
     }
 }

@@ -48,6 +48,7 @@ import static java.lang.Math.abs;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mmarini.Matchers.closeTo;
 import static org.mmarini.Matchers.pointCloseTo;
 import static org.mmarini.wheelly.robots.Obstacle.DEFAULT_OBSTACLE_RADIUS;
 import static org.mmarini.wheelly.robots.RobotSpec.*;
@@ -57,16 +58,15 @@ import static org.mmarini.wheelly.utils.Utils.MM;
 class SimRobotObstacleTest {
 
     public static final int SEED = 1234;
-    public static final double DISTANCE_EPSILON = 1.5e-3;
-    public static final double MM1 = 1e-3;
+    public static final float DISTANCE_EPSILON = 1.5e-3f;
     public static final float GRID_SIZE = 200e-3f;
     public static final int STALEMATE_INTERVAL = 60000;
     public static final long MESSAGE_INTERVAL = 500;
     public static final long INTERVAL = 10;
     public static final long CHANGE_MAP_PERIOD = 100000L;
-    public static final double MM10 = 10e-3;
+    public static final float MM10 = 10 * MM;
     public static final int NUM_RANDOM_TEST_CASES = 30;
-    public static final Point2D.Double ORIGIN = new Point2D.Double();
+    public static final Point2D.Float ORIGIN = new Point2D.Float();
 
     public static Stream<Arguments> dataAllDirection() {
         return RandomArgumentsGenerator.create(SEED)
@@ -86,7 +86,7 @@ class SimRobotObstacleTest {
      * @param robotDirection the robot direction
      * @param obsCoords      the obstacle coordinates x,y, ...
      */
-    private SimRobot createRobot(Point2D location, Angle robotDirection, Angle sensorDirection, float... obsCoords) {
+    private SimRobot createRobot(Point2D.Float location, Angle robotDirection, Angle sensorDirection, float... obsCoords) {
         SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 41, 0.2f);
         MapBuilder mapBuilder = MapBuilder.empty(topology).addObstacle(null, obsCoords);
         return createRobot(location, robotDirection, sensorDirection, mapBuilder);
@@ -100,7 +100,7 @@ class SimRobotObstacleTest {
      * @param sensorDirection the sensor direction
      * @param mapBuilder      the obstacle map
      */
-    private SimRobot createRobot(Point2D location, Angle robotDirection, Angle sensorDirection, MapBuilder mapBuilder) {
+    private SimRobot createRobot(Point2D.Float location, Angle robotDirection, Angle sensorDirection, MapBuilder mapBuilder) {
         Random random = new Random(SEED);
 
         SimRobot simRobot = new SimRobot(new SimRobot.SimRobotConfig(DEFAULT_ROBOT_SPEC, INTERVAL, INTERVAL, 0,
@@ -108,7 +108,7 @@ class SimRobotObstacleTest {
                 CHANGE_MAP_PERIOD, 0, 0, 0, DEFAULT_WORLD_SIZE, 0, 0,
                 List.of(mapBuilder), DEFAULT_ANTI_GIMBAL_RADIUS),
                 random, random);
-        simRobot.robotPos(location.getX(), location.getY());
+        simRobot.robotPos(location.x, location.y);
         simRobot.robotDir(robotDirection);
         simRobot.sensorDirection(sensorDirection);
         simRobot.obstacleMap(mapBuilder.build());
@@ -126,7 +126,7 @@ class SimRobotObstacleTest {
      * @param location       the location
      * @param robotDirection the robot direction
      */
-    private SimRobot createRobot(Point2D location, Angle robotDirection) {
+    private SimRobot createRobot(Point2D.Float location, Angle robotDirection) {
         return createRobot(location, robotDirection, Angle.DEG90, 0, 0);
     }
 
@@ -144,7 +144,7 @@ class SimRobotObstacleTest {
      * @param robotDirection  the robot direction
      * @param sensorDirection the sensor direction
      */
-    private SimRobot createRobotWithObstacles(Point2D robotLocation, Angle robotDirection, Angle sensorDirection) {
+    private SimRobot createRobotWithObstacles(Point2D.Float robotLocation, Angle robotDirection, Angle sensorDirection) {
         return createRobot(robotLocation, robotDirection, sensorDirection,
                 0, 0,
                 DEFAULT_OBSTACLE_RADIUS, 0,
@@ -173,7 +173,7 @@ class SimRobotObstacleTest {
          *    -->O---->
          */
         Angle locationDir = Angle.fromDeg(locationDeg);
-        Point2D location = locationDir.atDouble(ORIGIN, DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS + MM10);
+        Point2D.Float location = locationDir.at(ORIGIN, DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS + MM10);
         Angle robotDir = locationDir.opposite();
         robot = createRobot(location, robotDir);
 
@@ -206,7 +206,7 @@ class SimRobotObstacleTest {
         assertFalse(contacts.getLast().frontSensors());
 
         // And robot movement should be close the collision distance
-        assertThat(robot.location().distance(location), closeTo(MM10, MM));
+        assertThat((float)robot.location().distance(location), closeTo(MM10, MM));
     }
 
     @ParameterizedTest
@@ -225,13 +225,13 @@ class SimRobotObstacleTest {
          *    -->O---->
          */
         Angle locationDir = Angle.fromDeg(locationDeg);
-        Point2D location = locationDir.atDouble(ORIGIN, DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS - MM1);
+        Point2D.Float location = locationDir.at(ORIGIN, DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS - MM);
         Angle robotDir = locationDir.opposite();
         robot = createRobot(location, robotDir);
         /*
          * And the robot location at contact point
          */
-        Point2D contactPoint = locationDir.atDouble(ORIGIN, DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS);
+        Point2D.Float contactPoint = locationDir.at(ORIGIN, DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS);
 
         /*
          * When connect robot
@@ -287,7 +287,7 @@ class SimRobotObstacleTest {
         Angle locationDir = Angle.fromDeg(locationDeg);
         // Obstacle center---Obstacle bound-----SafePoint---------Lidar--------------Head--------RobotCenter
         //      <---Obstacle radius--><----10mm----><-safe distance-><-Lidar distance-><-Head distance->
-        Point2D location = locationDir.atDouble(ORIGIN,
+        Point2D.Float location = locationDir.at(ORIGIN,
                 DEFAULT_OBSTACLE_RADIUS + SAFE_DISTANCE + DEFAULT_HEAD_Y + DEFAULT_FRONT_LIDAR_DISTANCE + MM10);
         Angle robotDir = locationDir.opposite();
         robot = createRobot(location, robotDir, Angle.DEG0, 0, 0);
@@ -321,7 +321,7 @@ class SimRobotObstacleTest {
         assertFalse(contacts.getLast().canMoveForward());
 
         // And robot movement should be close the collision distance
-        assertThat(robot.location().distance(location), closeTo(MM10, 2 * MM));
+        assertThat((float)robot.location().distance(location), closeTo(MM10, 2 * MM));
     }
 
     /*
@@ -339,11 +339,11 @@ class SimRobotObstacleTest {
          and the robot located at the given location directed to the given direction
          and sensor directed to the given direction
          */
-        Point2D robotLocation = new Point2D.Double(robotX * MM1, robotY * MM1);
+        Point2D.Float robotLocation = new Point2D.Float(robotX * MM, robotY * MM);
         Angle robotDirection = Angle.fromDeg(robotDeg);
         Angle sensorDirection = Angle.DEG0;
         robot = createRobotWithObstacles(robotLocation, robotDirection, sensorDirection);
-        Point2D moveLocation = robotDirection.atDouble(robotLocation, expMovement * MM1);
+        Point2D.Float moveLocation = robotDirection.at(robotLocation, expMovement * MM);
 
         // When connect and wait for simulated 500 ms
         robot.syncConnect();
@@ -363,8 +363,8 @@ class SimRobotObstacleTest {
         assertTrue(robot.canMoveForward());
         assertTrue(robot.canMoveBackward());
         // and should move to expected location
-        double movement = robotLocation.distance(robot.location());
-        assertThat(movement, closeTo(abs(expMovement * MM1), DEFAULT_TARGET_RANGE));
+        float movement = (float) robotLocation.distance(robot.location());
+        assertThat(movement, closeTo(abs(expMovement * MM), DEFAULT_TARGET_RANGE));
         assertThat(robot.location(), pointCloseTo(moveLocation, DEFAULT_TARGET_RANGE));
 
         // and should generate just initial contact message
@@ -391,7 +391,7 @@ class SimRobotObstacleTest {
          *    -->O---->
          */
         Angle locationDir = Angle.fromDeg(locationDeg);
-        Point2D location = locationDir.atDouble(ORIGIN, DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS + MM10);
+        Point2D.Float location = locationDir.at(ORIGIN, DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS + MM10);
         robot = createRobot(location, locationDir);
 
         /*
@@ -423,7 +423,7 @@ class SimRobotObstacleTest {
         assertFalse(contacts.getLast().rearSensors());
 
         // And robot movement should be close the collision distance
-        assertThat(robot.location().distance(location), closeTo(MM10, MM));
+        assertThat((float)robot.location().distance(location), closeTo(MM10, MM));
     }
 
     @ParameterizedTest
@@ -444,12 +444,12 @@ class SimRobotObstacleTest {
          *    -->O---->
          */
         Angle locationDir = Angle.fromDeg(locationDeg);
-        Point2D location = locationDir.atDouble(ORIGIN, DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS - MM1);
+        Point2D.Float location = locationDir.at(ORIGIN, DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS - MM);
         robot = createRobot(location, locationDir);
         /*
          * And the robot location at contact point
          */
-        Point2D contactPoint = locationDir.atDouble(ORIGIN, DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS);
+        Point2D.Float contactPoint = locationDir.at(ORIGIN, DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS);
 
         /*
          * When connect robot
@@ -507,7 +507,7 @@ class SimRobotObstacleTest {
         //                                                              <--------Head distance------->
         //      <---Obstacle radius--><----10mm----><--------safe distance---------><-Lidar distance->
         //
-        Point2D location = locationDir.atDouble(ORIGIN,
+        Point2D.Float location = locationDir.at(ORIGIN,
                 DEFAULT_OBSTACLE_RADIUS + MM10 + SAFE_DISTANCE + DEFAULT_REAR_LIDAR_DISTANCE - DEFAULT_HEAD_Y);
         robot = createRobot(location, locationDir, Angle.DEG0, 0, 0);
 
@@ -540,7 +540,7 @@ class SimRobotObstacleTest {
         assertFalse(contacts.getLast().canMoveBackward());
 
         // And robot movement should be close the collision distance
-        assertThat(robot.location().distance(location), closeTo(MM10, 2 * MM));
+        assertThat((float)robot.location().distance(location), closeTo(MM10, 2 * MM));
     }
 
     @ParameterizedTest(name = "[{index}] Robot at R{0}")
@@ -561,11 +561,11 @@ class SimRobotObstacleTest {
         Angle locationDir = Angle.fromDeg(locationDeg);
         // Obstacle center---Obstacle bound-----SafePoint---------Lidar--------------Head--------RobotCenter
         //      <---Obstacle radius--><---- -1 mm----><-safe distance-><-Lidar distance-><-Head distance->
-        Point2D location = locationDir.atDouble(ORIGIN,
-                DEFAULT_OBSTACLE_RADIUS + SAFE_DISTANCE + DEFAULT_HEAD_Y + DEFAULT_FRONT_LIDAR_DISTANCE - MM1);
+        Point2D.Float location = locationDir.at(ORIGIN,
+                DEFAULT_OBSTACLE_RADIUS + SAFE_DISTANCE + DEFAULT_HEAD_Y + DEFAULT_FRONT_LIDAR_DISTANCE - MM);
         Angle robotDir = locationDir.opposite();
         robot = createRobot(location, robotDir, Angle.DEG0, 0, 0);
-        Point2D target = locationDir.atDouble(location, SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
+        Point2D.Float target = locationDir.at(location, SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
 
         /*
          * When connect robot
@@ -611,10 +611,10 @@ class SimRobotObstacleTest {
          *    -->O---->
          */
         Angle locationDir = Angle.fromDeg(locationDeg);
-        Point2D location = locationDir.atDouble(ORIGIN, DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS - MM1);
+        Point2D.Float location = locationDir.at(ORIGIN, DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS - MM);
         Angle robotDir = locationDir.opposite();
         robot = createRobot(location, robotDir);
-        Point2D target = locationDir.atDouble(location, SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
+        Point2D.Float target = locationDir.at(location, SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
 
         /*
          * When connect robot
@@ -665,10 +665,10 @@ class SimRobotObstacleTest {
         //                                                              <--------Head distance------->
         //      <---Obstacle radius--><---- -1 mm----><--------safe distance---------><-Lidar distance->
         //
-        Point2D location = locationDir.atDouble(ORIGIN,
+        Point2D.Float location = locationDir.at(ORIGIN,
                 DEFAULT_OBSTACLE_RADIUS - MM + SAFE_DISTANCE + DEFAULT_REAR_LIDAR_DISTANCE - DEFAULT_HEAD_Y);
         robot = createRobot(location, locationDir, Angle.DEG0, 0, 0);
-        Point2D target = locationDir.atDouble(location, SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
+        Point2D.Float target = locationDir.at(location, SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
 
         /*
          * When connect robot
@@ -716,9 +716,9 @@ class SimRobotObstacleTest {
          *    -->O---->
          */
         Angle locationDir = Angle.fromDeg(locationDeg);
-        Point2D location = locationDir.atDouble(ORIGIN, DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS - MM1);
+        Point2D.Float location = locationDir.at(ORIGIN, DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS - MM);
         robot = createRobot(location, locationDir);
-        Point2D target = locationDir.atDouble(location, SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
+        Point2D.Float target = locationDir.at(location, SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
 
         /*
          * When connect robot

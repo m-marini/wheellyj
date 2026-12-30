@@ -48,9 +48,9 @@ import static org.mmarini.wheelly.utils.Angle.*;
  */
 public interface Geometry {
 
-    double HALF_MM = 500e-6;
-    Angle HALF_DEG_COMPLEX = Angle.fromDeg(0.5);
-    double BROAD_ANGLE = toRadians(89.5);
+    float HALF_MM = 500e-6f;
+    Angle HALF_DEG_COMPLEX = Angle.fromDeg(0.5f);
+    float BROAD_ANGLE = (float) toRadians(89.5f);
 
     /**
      * Returns all the safe points from the vertices with the direction from the nearest point
@@ -60,7 +60,7 @@ public interface Geometry {
      * @param center   the centre
      * @param vertices the vertices
      */
-    static Stream<Tuple2<Point2D, Angle>> computeAllSafePoints(Point2D center, List<Point2D> vertices) {
+    static Stream<Tuple2<Point2D.Float, Angle>> computeAllSafePoints(Point2D.Float center, List<Point2D.Float> vertices) {
         // Finds nearest
         int nearestIndex = Utils.zipWithIndex(vertices)
                 .min(Comparator.comparingDouble(t -> center.distanceSq(t.v2())))
@@ -68,25 +68,25 @@ public interface Geometry {
                 .orElse(-1);
 
         // Computes directions and safe locations
-        double distance = vertices.get(nearestIndex).distance(center);
-        double x0 = center.getX();
-        double y0 = center.getY();
+        float distance = (float) vertices.get(nearestIndex).distance(center);
+        float x0 = center.x;
+        float y0 = center.y;
         int n = vertices.size();
         return IntStream.range(0, n)
                 .map(i -> (i + nearestIndex) % n)
                 .mapToObj(i -> {
-                    Point2D point = vertices.get(i);
+                    Point2D.Float point = vertices.get(i);
                     Angle direction = direction(center, point);
                     if (i == nearestIndex) {
                         return Tuple2.of(center, direction);
                     } else {
-                        double xb = point.getX();
-                        double yb = point.getY();
-                        double distance2 = center.distance(point);
-                        double distance1 = distance2 - distance;
-                        double x1 = (xb - x0) * distance1 / distance2 + x0;
-                        double y1 = (yb - y0) * distance1 / distance2 + y0;
-                        return Tuple2.of(new Point2D.Double(x1, y1),
+                        float xb = point.x;
+                        float yb = point.y;
+                        float distance2 = (float) center.distance(point);
+                        float distance1 = distance2 - distance;
+                        float x1 = (xb - x0) * distance1 / distance2 + x0;
+                        float y1 = (yb - y0) * distance1 / distance2 + y0;
+                        return Tuple2.of(new Point2D.Float(x1, y1),
                                 direction);
                     }
                 });
@@ -97,15 +97,15 @@ public interface Geometry {
      *
      * @param vertices the vertices
      */
-    static Point2D computeCentroid(List<Point2D> vertices) {
-        double x = 0;
-        double y = 0;
-        for (Point2D vertex : vertices) {
-            x += vertex.getX();
-            y += vertex.getY();
+    static Point2D.Float computeCentroid(List<Point2D.Float> vertices) {
+        float x = 0;
+        float y = 0;
+        for (Point2D.Float vertex : vertices) {
+            x += vertex.x;
+            y += vertex.y;
         }
         int n = vertices.size();
-        return new Point2D.Double(x / n, y / n);
+        return new Point2D.Float(x / n, y / n);
     }
 
     /**
@@ -118,9 +118,9 @@ public interface Geometry {
      * @param center   the centre
      * @param vertices the vertices
      */
-    static Stream<Tuple2<Point2D, QVect>> computeFilteredSafePoints(Point2D center, List<Point2D> vertices) {
-        List<Tuple2<Point2D, Angle>> safePointsDirections = computeAllSafePoints(center, vertices).toList();
-        List<Tuple2<Point2D, QVect>> safePoints = safePointsDirections.stream().map(t -> {
+    static Stream<Tuple2<Point2D.Float, QVect>> computeFilteredSafePoints(Point2D.Float center, List<Point2D.Float> vertices) {
+        List<Tuple2<Point2D.Float, Angle>> safePointsDirections = computeAllSafePoints(center, vertices).toList();
+        List<Tuple2<Point2D.Float, QVect>> safePoints = safePointsDirections.stream().map(t -> {
                     QVect ineq = QVect.line(t.v1(), t.v2().add(DEG90));
                     return t.v2(ineq);
                 })
@@ -142,9 +142,9 @@ public interface Geometry {
      * @param center   the centre
      * @param vertices the vertices
      */
-    static Stream<Point2D> computeInnerVertices(Point2D center, List<Point2D> vertices) {
-        List<Tuple2<Point2D, Angle>> safePointsDirections = computeAllSafePoints(center, vertices).toList();
-        List<Tuple2<Point2D, QVect>> safePoints = safePointsDirections.stream().map(t -> {
+    static Stream<Point2D.Float> computeInnerVertices(Point2D.Float center, List<Point2D.Float> vertices) {
+        List<Tuple2<Point2D.Float, Angle>> safePointsDirections = computeAllSafePoints(center, vertices).toList();
+        List<Tuple2<Point2D.Float, QVect>> safePoints = safePointsDirections.stream().map(t -> {
                     QVect ineq = QVect.line(t.v1(), t.v2().add(DEG90));
                     return t.v2(ineq);
                 })
@@ -156,7 +156,7 @@ public interface Geometry {
                 .reduce(Predicate::and)
                 .orElse(null);
         int n = safePoints.size();
-        Stream.Builder<Point2D> pts = Stream.builder();
+        Stream.Builder<Point2D.Float> pts = Stream.builder();
         int i = 0;
         QVect linei = safePoints.getFirst().v2();
         do {
@@ -164,7 +164,7 @@ public interface Geometry {
             do {
                 int jj = j % n;
                 QVect linej = safePoints.get(jj).v2();
-                Point2D p = linei.intersect(linej);
+                Point2D.Float p = linei.intersect(linej);
                 if (p != null && exp.test(QVect.from(p))) {
                     // Add points
                     pts.add(p);
@@ -188,7 +188,7 @@ public interface Geometry {
      * @param center   the centre
      * @param vertices the vertices
      */
-    static Point2D computeSafePoint(Point2D center, List<Point2D> vertices) {
+    static Point2D.Float computeSafePoint(Point2D.Float center, List<Point2D.Float> vertices) {
         return computeCentroid(computeInnerVertices(center, vertices).toList());
     }
 
@@ -206,13 +206,13 @@ public interface Geometry {
      * @param consumer  the {@link Consumer} accepting each generated {@link Angle}
      * @throws NullPointerException if {@code consumer} is null
      */
-    static void forEachArcAngles(double direction, double size, double step, Consumer<Angle> consumer) {
-        double halfSize = size / 2;
-        double min = direction - halfSize;
-        double max = direction + halfSize;
+    static void forEachArcAngles(float direction, float size, float step, Consumer<Angle> consumer) {
+        float halfSize = size / 2;
+        float min = direction - halfSize;
+        float max = direction + halfSize;
         int n = (int) ceil(halfSize / step);
         for (int i = -n; i <= n; i++) {
-            double clamp = clamp(i * step + direction, min, max);
+            float clamp = clamp(i * step + direction, min, max);
             Angle angle = fromRad(clamp);
             consumer.accept(angle);
         }
@@ -236,10 +236,10 @@ public interface Geometry {
      * @param consumer    the {@link Consumer} accepting each generated {@link Point2D} along the arc
      * @throws NullPointerException if {@code center}, {@code centerAngle}, or {@code consumer} is null
      */
-    static void forEachArcPoints(Point2D centre, double radius, Angle centreAngle, double size, double arcSize,
-                                 Consumer<Point2D> consumer) {
-        forEachArcAngles(centreAngle.toRad(), size, arcSize / radius, a ->
-                consumer.accept(a.atDouble(centre, radius)));
+    static void forEachArcPoints(Point2D.Float centre, float radius, Angle centreAngle, float size, float arcSize,
+                                 Consumer<Point2D.Float> consumer) {
+        forEachArcAngles((float) centreAngle.toRad(), size, arcSize / radius, a ->
+                consumer.accept(a.at(centre, radius)));
     }
 
     /**
@@ -259,23 +259,13 @@ public interface Geometry {
      * @param step        the target linear distance between consecutive sampled points (both radially and along each arc)
      * @param consumer    the operation to be performed on each sampled {@link Point2D}
      */
-    static void forEachSectorPoints(Point2D centre, double radius, Angle centreAngle, double size, double step,
-                                    Consumer<Point2D> consumer) {
-        consumer.accept(centre);
-        int n = (int) ceil(radius / step);
-        for (int i = 1; i <= n; i++) {
-            double r = min(i * step, radius);
-            forEachArcAngles(centreAngle.toRad(), size, step / r, a ->
-                    consumer.accept(a.atDouble(centre, r)));
-        }
-    }
     static void forEachSectorPoints(Point2D.Float centre, float radius, Angle centreAngle, float size, float step,
                                     Consumer<Point2D.Float> consumer) {
         consumer.accept(centre);
         int n = (int) ceil(radius / step);
         for (int i = 1; i <= n; i++) {
             float r = min(i * step, radius);
-            forEachArcAngles(centreAngle.toRad(), size, step / r, a ->
+            forEachArcAngles((float) centreAngle.toRad(), size, step / r, a ->
                     consumer.accept(a.at(centre, r)));
         }
     }
@@ -286,13 +276,13 @@ public interface Geometry {
      * @param q   the reference point
      * @param pts the points list (can be null)
      */
-    static Point2D getFarthest(Point2D q, Tuple2<Point2D, Point2D>... pts) {
-        double distance2 = Double.NEGATIVE_INFINITY;
-        Point2D farthest = null;
-        for (Tuple2<Point2D, Point2D> pt : pts) {
+    static Point2D.Float getFarthest(Point2D.Float q, Tuple2<Point2D.Float, Point2D.Float>... pts) {
+        float distance2 = Float.NEGATIVE_INFINITY;
+        Point2D.Float farthest = null;
+        for (Tuple2<Point2D.Float, Point2D.Float> pt : pts) {
             if (pt != null) {
-                Point2D p = pt.v2();
-                double d2 = q.distanceSq(p);
+                Point2D.Float p = pt.v2();
+                float d2 = (float) q.distanceSq(p);
                 if (d2 > distance2) {
                     farthest = p;
                     distance2 = d2;
@@ -308,13 +298,13 @@ public interface Geometry {
      * @param q   the reference point
      * @param pts the points list (can be null)
      */
-    static Point2D getNearest(Point2D q, Tuple2<Point2D, Point2D>... pts) {
-        double distance2 = Double.POSITIVE_INFINITY;
-        Point2D nearest = null;
-        for (Tuple2<Point2D, Point2D> pt : pts) {
+    static Point2D.Float getNearest(Point2D.Float q, Tuple2<Point2D.Float, Point2D.Float>... pts) {
+        float distance2 = Float.POSITIVE_INFINITY;
+        Point2D.Float nearest = null;
+        for (Tuple2<Point2D.Float, Point2D.Float> pt : pts) {
             if (pt != null) {
-                Point2D p = pt.v1();
-                double d2 = q.distanceSq(p);
+                Point2D.Float p = pt.v1();
+                float d2 = (float) q.distanceSq(p);
                 if (d2 < distance2) {
                     nearest = p;
                     distance2 = d2;
@@ -333,44 +323,44 @@ public interface Geometry {
      * @param alpha  the direction from Q
      * @param dAlpha the size of direction interval
      */
-    static double[] horizontalArcIntersect(Point2D q, double y, Angle alpha, Angle dAlpha) {
-        double xq = q.getX();
-        double yq = q.getY();
+    static float[] horizontalArcIntersect(Point2D.Float q, float y, Angle alpha, Angle dAlpha) {
+        float xq = q.x;
+        float yq = q.y;
         if (abs(y - yq) <= HALF_MM) {
             // y ~= yq
             Angle dar = DEG90.sub(alpha).abs();
             if (!dar.sub(dAlpha).sub(HALF_DEG_COMPLEX).positive()) {
-                return new double[]{xq, Double.POSITIVE_INFINITY};
+                return new float[]{xq, Float.POSITIVE_INFINITY};
             }
             Angle dal = DEG270.sub(alpha).abs();
             if (!dal.sub(dAlpha).sub(HALF_DEG_COMPLEX).positive()) {
-                return new double[]{Double.NEGATIVE_INFINITY, xq};
+                return new float[]{Float.NEGATIVE_INFINITY, xq};
             }
-            return new double[]{xq, xq};
+            return new float[]{xq, xq};
         }
         Angle al = alpha.sub(dAlpha);
         Angle ar = alpha.add(dAlpha);
-        double v = (y - yq) * al.tan() + xq;
-        double v1 = (y - yq) * ar.tan() + xq;
-        double xl;
-        double xr;
+        float v = (y - yq) * al.tan() + xq;
+        float v1 = (y - yq) * ar.tan() + xq;
+        float xl;
+        float xr;
         if (y > yq) {
             // front intersection
             xl = al.isFront(BROAD_ANGLE)
                     ? v
-                    : Double.NEGATIVE_INFINITY;
+                    : Float.NEGATIVE_INFINITY;
             xr = ar.isFront(BROAD_ANGLE)
                     ? v1
-                    : Double.POSITIVE_INFINITY;
+                    : Float.POSITIVE_INFINITY;
         } else {
             xl = !ar.isRear(BROAD_ANGLE)
-                    ? Double.NEGATIVE_INFINITY
+                    ? Float.NEGATIVE_INFINITY
                     : v1;
             xr = !al.isRear(BROAD_ANGLE)
-                    ? Double.POSITIVE_INFINITY
+                    ? Float.POSITIVE_INFINITY
                     : v;
         }
-        return new double[]{xl, xr};
+        return new float[]{xl, xr};
     }
 
     /**
@@ -383,26 +373,26 @@ public interface Geometry {
      * @param alpha  the direction from point Q
      * @param dAlpha the direction range
      */
-    static Tuple2<Point2D, Point2D> horizontalArcInterval(Point2D q, double xl, double xr, double y, Angle alpha, Angle dAlpha) {
-        double[] x0 = horizontalArcIntersect(q, y, alpha, dAlpha);
-        if (x0[0] == Double.NEGATIVE_INFINITY && x0[1] == Double.POSITIVE_INFINITY) {
+    static Tuple2<Point2D.Float, Point2D.Float> horizontalArcInterval(Point2D.Float q, float xl, float xr, float y, Angle alpha, Angle dAlpha) {
+        float[] x0 = horizontalArcIntersect(q, y, alpha, dAlpha);
+        if (x0[0] == Float.NEGATIVE_INFINITY && x0[1] == Float.POSITIVE_INFINITY) {
             return null;
         }
-        double x1l = max(xl, x0[0]);
-        double x1r = min(xr, x0[1]);
+        float x1l = max(xl, x0[0]);
+        float x1r = min(xr, x0[1]);
         if (x1l > x1r) {
             return null;
         }
-        double xm = (x1l + x1r) / 2;
-        double xq = q.getX();
-        Point2D nearest = xq <= x1l
-                ? new Point2D.Double(x1l, y)
+        float xm = (x1l + x1r) / 2;
+        float xq = q.x;
+        Point2D.Float nearest = xq <= x1l
+                ? new Point2D.Float(x1l, y)
                 : xq <= x1r
-                ? new Point2D.Double(xq, y)
-                : new Point2D.Double(x1r, y);
-        Point2D farthest = xq < xm
-                ? new Point2D.Double(x1r, y)
-                : new Point2D.Double(x1l, y);
+                ? new Point2D.Float(xq, y)
+                : new Point2D.Float(x1r, y);
+        Point2D.Float farthest = xq < xm
+                ? new Point2D.Float(x1r, y)
+                : new Point2D.Float(x1l, y);
         return Tuple2.of(nearest, farthest);
     }
 
@@ -415,43 +405,43 @@ public interface Geometry {
      * @param center    the square centre (m)
      * @param size      the square size (m)
      */
-    static List<Point2D> lineSquareProjections(Point2D from, Angle direction, Point2D center, double size) {
-        double xl = center.getX() - size / 2;
-        double xr = center.getX() + size / 2;
-        double yr = center.getY() - size / 2;
-        double yf = center.getY() + size / 2;
+    static List<Point2D.Float> lineSquareProjections(Point2D.Float from, Angle direction, Point2D.Float center, float size) {
+        float xl = center.x - size / 2;
+        float xr = center.x + size / 2;
+        float yr = center.y - size / 2;
+        float yf = center.y + size / 2;
 
-        List<Point2D> vertices = List.of(
-                new Point2D.Double(xl, yr),
-                new Point2D.Double(xl, yf),
-                new Point2D.Double(xr, yf),
-                new Point2D.Double(xr, yr)
+        List<Point2D.Float> vertices = List.of(
+                new Point2D.Float(xl, yr),
+                new Point2D.Float(xl, yf),
+                new Point2D.Float(xr, yf),
+                new Point2D.Float(xr, yr)
         );
 
-        List<Point2D> projections = vertices.stream()
+        List<Point2D.Float> projections = vertices.stream()
                 .map(p -> projectLine(from, direction, p))
                 .toList();
-        Point2D p0 = projections.get(0);
-        Point2D p1 = projections.get(1);
-        Point2D p2 = projections.get(2);
-        Point2D p3 = projections.get(3);
+        Point2D.Float p0 = projections.get(0);
+        Point2D.Float p1 = projections.get(1);
+        Point2D.Float p2 = projections.get(2);
+        Point2D.Float p3 = projections.get(3);
 
-        List<Point2D> intersections = Stream.of(
+        List<Point2D.Float> intersections = Stream.of(
                         Tuple2.of(p0, p1),
                         Tuple2.of(p1, p2),
                         Tuple2.of(p2, p3),
                         Tuple2.of(p3, p0)
                 ).filter(t -> signum(t.v1().getX()) != signum(t.v2().getX()))
                 .map(t -> {
-                    double xp0 = t.v1().getX();
-                    double yp0 = t.v1().getY();
-                    double xp1 = t.v2().getX();
-                    double yp1 = t.v2().getY();
-                    double y = (xp1 * yp0 - xp0 * yp1) / (xp1 - xp0);
-                    return (Point2D) new Point2D.Double(0, y);
+                    float xp0 = t.v1().x;
+                    float yp0 = t.v1().y;
+                    float xp1 = t.v2().x;
+                    float yp1 = t.v2().y;
+                    float y = (xp1 * yp0 - xp0 * yp1) / (xp1 - xp0);
+                    return new Point2D.Float(0, y);
                 })
                 .toList();
-        List<Point2D> result = new ArrayList<>(projections);
+        List<Point2D.Float> result = new ArrayList<>(projections);
         result.addAll(intersections);
         return result;
     }
@@ -465,18 +455,18 @@ public interface Geometry {
      * @param direction the direction
      * @param to        the give point
      */
-    static Point2D projectLine(Point2D center, Angle direction, Point2D to) {
-        double x0 = center.getX();
-        double y0 = center.getY();
-        double x1 = to.getX();
-        double y1 = to.getY();
-        double dx = x1 - x0;
-        double dy = y1 - y0;
-        double sa = direction.sin();
-        double ca = direction.cos();
-        double y = dx * sa + dy * ca;
-        double x = dx * ca - dy * sa;
-        return new Point2D.Double(x, y);
+    static Point2D.Float projectLine(Point2D.Float center, Angle direction, Point2D.Float to) {
+        float x0 = center.x;
+        float y0 = center.y;
+        float x1 = to.x;
+        float y1 = to.y;
+        float dx = x1 - x0;
+        float dy = y1 - y0;
+        float sa = direction.sin();
+        float ca = direction.cos();
+        float y = dx * sa + dy * ca;
+        float x = dx * ca - dy * sa;
+        return new Point2D.Float(x, y);
     }
 
     /**
@@ -488,24 +478,24 @@ public interface Geometry {
      * @param alpha  the direction from point Q
      * @param dAlpha the direction range from point Q
      */
-    static Tuple2<Point2D, Point2D> squareArcInterval(Point2D p, double size, Point2D q, Angle alpha, Angle dAlpha) {
-        double xp = p.getX();
-        double yp = p.getY();
-        double xq = q.getX();
-        double yq = q.getY();
-        double xl = xp - size / 2; // square left x
-        double xr = xp + size / 2; // square right x
-        double yr = yp - size / 2; // square rear y
-        double yf = yp + size / 2; // square front y
-        Tuple2<Point2D, Point2D> svl = verticalArcInterval(q, yr, yf, xl, alpha, dAlpha);
-        Tuple2<Point2D, Point2D> svr = verticalArcInterval(q, yr, yf, xr, alpha, dAlpha);
-        Tuple2<Point2D, Point2D> shr = horizontalArcInterval(q, xl, xr, yr, alpha, dAlpha);
-        Tuple2<Point2D, Point2D> shf = horizontalArcInterval(q, xl, xr, yf, alpha, dAlpha);
+    static Tuple2<Point2D.Float, Point2D.Float> squareArcInterval(Point2D.Float p, float size, Point2D.Float q, Angle alpha, Angle dAlpha) {
+        float xp = p.x;
+        float yp = p.y;
+        float xq = q.x;
+        float yq = q.y;
+        float xl = xp - size / 2; // square left x
+        float xr = xp + size / 2; // square right x
+        float yr = yp - size / 2; // square rear y
+        float yf = yp + size / 2; // square front y
+        Tuple2<Point2D.Float, Point2D.Float> svl = verticalArcInterval(q, yr, yf, xl, alpha, dAlpha);
+        Tuple2<Point2D.Float, Point2D.Float> svr = verticalArcInterval(q, yr, yf, xr, alpha, dAlpha);
+        Tuple2<Point2D.Float, Point2D.Float> shr = horizontalArcInterval(q, xl, xr, yr, alpha, dAlpha);
+        Tuple2<Point2D.Float, Point2D.Float> shf = horizontalArcInterval(q, xl, xr, yf, alpha, dAlpha);
 
-        Point2D nearest = (xq >= xl && xq <= xr && yq >= yr && yq <= yf)
+        Point2D.Float nearest = (xq >= xl && xq <= xr && yq >= yr && yq <= yf)
                 ? q
                 : getNearest(q, svl, svr, shr, shf);
-        Point2D farthest = getFarthest(q, svl, svr, shr, shf);
+        Point2D.Float farthest = getFarthest(q, svl, svr, shr, shf);
 
         return farthest != null && nearest != null
                 ? Tuple2.of(nearest, farthest)
@@ -521,42 +511,42 @@ public interface Geometry {
      * @param alpha  the direction from Q
      * @param dAlpha the size of direction interval (RAD)
      */
-    static double[] verticalArcIntersect(Point2D q, double x, Angle alpha, Angle dAlpha) {
-        double xq = q.getX();
-        double yq = q.getY();
+    static float[] verticalArcIntersect(Point2D.Float q, float x, Angle alpha, Angle dAlpha) {
+        float xq = q.x;
+        float yq = q.y;
         if (abs(x - xq) < HALF_MM) {
             Angle dar = alpha.abs();
             if (!dar.sub(dAlpha).sub(HALF_DEG_COMPLEX).positive()) {
-                return new double[]{yq, Double.POSITIVE_INFINITY};
+                return new float[]{yq, Float.POSITIVE_INFINITY};
             }
             Angle dal = alpha.opposite().abs();
             if (!dal.sub(dAlpha).sub(HALF_DEG_COMPLEX).positive()) {
-                return new double[]{Double.NEGATIVE_INFINITY, yq};
+                return new float[]{Float.NEGATIVE_INFINITY, yq};
             }
-            return new double[]{yq, yq};
+            return new float[]{yq, yq};
         }
         Angle al = alpha.sub(dAlpha);
         Angle ar = alpha.add(dAlpha);
-        double yr;
-        double yf;
-        double v = (x - xq) * DEG90.sub(ar).tan() + yq;
-        double v1 = (x - xq) * DEG90.sub(al).tan() + yq;
+        float yr;
+        float yf;
+        float v = (x - xq) * DEG90.sub(ar).tan() + yq;
+        float v1 = (x - xq) * DEG90.sub(al).tan() + yq;
         if (x > xq) {
             yr = !ar.isRight(BROAD_ANGLE)
-                    ? Double.NEGATIVE_INFINITY
+                    ? Float.NEGATIVE_INFINITY
                     : v;
             yf = !al.isRight(BROAD_ANGLE)
-                    ? Double.POSITIVE_INFINITY
+                    ? Float.POSITIVE_INFINITY
                     : v1;
         } else {
             yr = al.isLeft(BROAD_ANGLE) && al.cos() > -1
                     ? v1
-                    : Double.NEGATIVE_INFINITY;
+                    : Float.NEGATIVE_INFINITY;
             yf = ar.isLeft(BROAD_ANGLE) && ar.cos() > -1
                     ? v
-                    : Double.POSITIVE_INFINITY;
+                    : Float.POSITIVE_INFINITY;
         }
-        return new double[]{yr, yf};
+        return new float[]{yr, yf};
     }
 
     /**
@@ -569,26 +559,26 @@ public interface Geometry {
      * @param alpha  the direction from point Q
      * @param dAlpha the direction range
      */
-    static Tuple2<Point2D, Point2D> verticalArcInterval(Point2D q, double yr, double yf, double x, Angle alpha, Angle dAlpha) {
-        double[] y0 = verticalArcIntersect(q, x, alpha, dAlpha);
-        if (y0[0] == Double.NEGATIVE_INFINITY && y0[1] == Double.POSITIVE_INFINITY) {
+    static Tuple2<Point2D.Float, Point2D.Float> verticalArcInterval(Point2D.Float q, float yr, float yf, float x, Angle alpha, Angle dAlpha) {
+        float[] y0 = verticalArcIntersect(q, x, alpha, dAlpha);
+        if (y0[0] == Float.NEGATIVE_INFINITY && y0[1] == Float.POSITIVE_INFINITY) {
             return null;
         }
-        double y1r = max(yr, y0[0]);
-        double y1f = min(yf, y0[1]);
+        float y1r = max(yr, y0[0]);
+        float y1f = min(yf, y0[1]);
         if (y1r > y1f) {
             return null;
         }
-        double ym = (y1r + y1f) / 2;
-        double yq = q.getY();
-        Point2D nearest = yq <= y1r
-                ? new Point2D.Double(x, y1r)
+        float ym = (y1r + y1f) / 2;
+        float yq = q.y;
+        Point2D.Float nearest = yq <= y1r
+                ? new Point2D.Float(x, y1r)
                 : yq <= y1f
-                ? new Point2D.Double(x, yq)
-                : new Point2D.Double(x, y1f);
-        Point2D farthest = yq < ym
-                ? new Point2D.Double(x, y1f)
-                : new Point2D.Double(x, y1r);
+                ? new Point2D.Float(x, yq)
+                : new Point2D.Float(x, y1f);
+        Point2D.Float farthest = yq < ym
+                ? new Point2D.Float(x, y1f)
+                : new Point2D.Float(x, y1r);
         return Tuple2.of(nearest, farthest);
     }
 }

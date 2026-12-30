@@ -95,7 +95,7 @@ public interface RobotApi extends Closeable, WithErrorFlowable,
      * @param location  the target location coordinates (expressed in degrees)
      * @return a {@link Single} emitting {@code true} if the move command was successful, {@code false} otherwise
      */
-    Single<Boolean> move(boolean frontMove, Point2D location);
+    Single<Boolean> move(boolean frontMove, Point2D.Float location);
 
     /**
      * Returns a continuous stream monitoring the robot line status.
@@ -142,9 +142,9 @@ public interface RobotApi extends Closeable, WithErrorFlowable,
     /**
      * Returns the execution speed or power factor of the simulated environment.
      *
-     * @return the simulation speed multiplier as a double
+     * @return the simulation speed multiplier as a float
      */
-    double simulationSpeed();
+    float simulationSpeed();
 
     /**
      * Tracks a specific target point using the robot sensor alignment.
@@ -153,5 +153,5 @@ public interface RobotApi extends Closeable, WithErrorFlowable,
      * @param target     the target coordinates to track
      * @return a {@link Single} emitting {@code true} if the tracking command was successful, {@code false} otherwise
      */
-    Single<Boolean> track(boolean frontTrack, Point2D target);
+    Single<Boolean> track(boolean frontTrack, Point2D.Float target);
 }

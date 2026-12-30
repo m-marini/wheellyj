@@ -42,7 +42,7 @@ import java.awt.geom.Point2D;
  */
 public interface MoveToLabel {
     String SCHEMA_NAME = "https://mmarini.org/wheelly/objective-moveToLabel-schema-1.0";
-    double DEFAULT_REWARD = 1d;
+    float DEFAULT_REWARD = 1;
 
     /**
      * Returns the function that implements the label goal
@@ -52,7 +52,7 @@ public interface MoveToLabel {
      */
     static RewardFunction create(JsonNode root, Locator locator) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
-        double reward = locator.path("reward").getNode(root).asDouble(DEFAULT_REWARD);
+        float reward = (float) locator.path("reward").getNode(root).asDouble(DEFAULT_REWARD);
         return moveToLabel(reward);
     }
 
@@ -61,10 +61,10 @@ public interface MoveToLabel {
      *
      * @param reward the reward
      */
-    static RewardFunction moveToLabel(double reward) {
+    static RewardFunction moveToLabel(float reward) {
         return (s0, ignore, s1) -> {
-            double d0 = targetDistance(s0.worldModel());
-            double d1 = targetDistance(s1.worldModel());
+            float d0 = targetDistance(s0.worldModel());
+            float d1 = targetDistance(s1.worldModel());
             return d1 < d0 ? reward : 0;
         };
     }
@@ -74,12 +74,12 @@ public interface MoveToLabel {
      *
      * @param model the model
      */
-    static double targetDistance(WorldModel model) {
-        Point2D robotLocation = model.robotStatus().location();
-        return model.markers().values().stream()
+    static float targetDistance(WorldModel model) {
+        Point2D.Float robotLocation = model.robotStatus().location();
+        return (float) model.markers().values().stream()
                 .mapToDouble(l ->
                         l.location().distance(robotLocation))
                 .min()
-                .orElse(Double.MAX_VALUE);
+                .orElse(Float.MAX_VALUE);
     }
 }

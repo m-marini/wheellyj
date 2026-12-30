@@ -104,8 +104,8 @@ public interface Utils {
      *
      * @param distance the distance (m)
      */
-    static int m2mm(double distance) {
-        return (int) round(distance / MM);
+    static int m2mm(float distance) {
+        return round(distance / MM);
     }
 
     /**
@@ -113,7 +113,7 @@ public interface Utils {
      *
      * @param distance the distance (mm)
      */
-    static double mm2m(int distance) {
+    static float mm2m(int distance) {
         return distance * MM;
     }
 
@@ -135,9 +135,5 @@ public interface Utils {
         vec2.x = x;
         vec2.y = y;
         return vec2;
-    }
-
-    static Vec2 vec2(double x, double y) {
-        return vec2((float) x, (float) y);
     }
 }

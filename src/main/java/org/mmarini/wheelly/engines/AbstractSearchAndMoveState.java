@@ -167,10 +167,10 @@ public abstract class AbstractSearchAndMoveState extends TimeOutState {
      * @param context the context
      */
     private StateResult move(ProcessorContextApi context) {
-        Point2D target = path.get(targetIndex);
+        Point2D.Float target = path.get(targetIndex);
         WorldModel worldModel = context.worldModel();
         RobotStatus robotStatus = worldModel.robotStatus();
-        Point2D robotLocation = robotStatus.location();
+        Point2D.Float robotLocation = robotStatus.location();
         double distance = robotLocation.distance(target);
         return distance <= robotStatus.robotSpec().targetRange()
                 // Target reached

@@ -46,11 +46,11 @@ import java.awt.geom.Point2D;
 import java.io.IOException;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.closeTo;
+import static org.mmarini.Matchers.closeTo;
 
 class SensorLabelTest {
 
-    static BehaviourState createState(int headDeg, double leftPps, double rightPps, float distance, int markerId) {
+    static BehaviourState createState(int headDeg, float leftPps, float rightPps, float distance, int markerId) {
         WorldModelBuilder<?> builder = new WorldModelBuilder<>()
                 .headAngle(headDeg)
                 .frontDistance(distance)
@@ -87,9 +87,9 @@ class SensorLabelTest {
             "0, 0, 0,5.1, 0.8, 0", // power out of range
             "0, 0, 0,-5.1, 0.8, 0", // power out of range
     })
-    void create(double expectedReward,
+    void create(float expectedReward,
                 int headDir,
-                double leftPps, double rightPps,
+                float leftPps, float rightPps,
                 float distance,
                 int markerId) throws IOException {
         JsonNode root = Utils.fromText(TestFunctions.text("---",
@@ -105,8 +105,8 @@ class SensorLabelTest {
                 distance, markerId);
         RewardFunction f = SensorLabel.create(root, Locator.root());
 
-        double result = f.reward(null, null, state);
+        float result = f.reward(null, null, state);
 
-        assertThat(result, closeTo(expectedReward, 1e-4));
+        assertThat(result, closeTo(expectedReward, 1e-4f));
     }
 }

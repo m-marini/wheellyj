@@ -69,7 +69,7 @@ public class PathBuilder {
         return this;
     }
 
-    public PathBuilder turn(double deltaDeg) {
+    public PathBuilder turn(float deltaDeg) {
         return turn(Angle.fromDeg(deltaDeg));
     }
 }

@@ -45,8 +45,9 @@ import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
 
-import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
+import static org.mmarini.Matchers.closeTo;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.Matchers.pointCloseTo;
 import static org.mmarini.wheelly.robots.MapBuilder.OBSTACLE_LABEL;
@@ -177,11 +178,11 @@ class MapBuilderTest {
 
         Obstacle obs = map.getFirst();
         assertThat(obs.centre(), pointCloseTo(-1, -1, MM));
-        assertThat((double) obs.radius(), closeTo(RADIUS, MM));
+        assertThat(obs.radius(), closeTo(RADIUS, MM));
 
         obs = map.get(1);
         assertThat(obs.centre(), pointCloseTo(1, 1, MM));
-        assertThat((double) obs.radius(), closeTo(RADIUS, MM));
+        assertThat(obs.radius(), closeTo(RADIUS, MM));
         for (int i = 0; i < map.size(); i++) {
             assertEquals("A", map.get(i).label(), "At index " + i);
         }
@@ -197,15 +198,15 @@ class MapBuilderTest {
                 .toList();
 
         assertThat(centres, hasItem(pointCloseTo(1, 1, MM)));
-        assertThat(centres, hasItem(pointCloseTo(1, 1.2, MM)));
-        assertThat(centres, hasItem(pointCloseTo(1, 1.4, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1, 1.2f, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1, 1.4f, MM)));
 
-        assertThat(centres, hasItem(pointCloseTo(1.2, 1.4, MM)));
-        assertThat(centres, hasItem(pointCloseTo(1.4, 1.4, MM)));
-        assertThat(centres, hasItem(pointCloseTo(1.6, 1.4, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.2f, 1.4f, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.4f, 1.4f, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.6f, 1.4f, MM)));
 
-        assertThat(centres, hasItem(pointCloseTo(1.6, 1.2, MM)));
-        assertThat(centres, hasItem(pointCloseTo(1.6, 1, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.6f, 1.2f, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.6f, 1, MM)));
 
         assertThat(map, hasSize(8));
 
@@ -224,18 +225,18 @@ class MapBuilderTest {
                 .toList();
 
         assertThat(centres, hasItem(pointCloseTo(1, 1, MM)));
-        assertThat(centres, hasItem(pointCloseTo(1.2, 1, MM)));
-        assertThat(centres, hasItem(pointCloseTo(1.4, 1, MM)));
-        assertThat(centres, hasItem(pointCloseTo(1.6, 1, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.2f, 1, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.4f, 1, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.6f, 1, MM)));
 
-        assertThat(centres, hasItem(pointCloseTo(1.6, 1.2, MM)));
-        assertThat(centres, hasItem(pointCloseTo(1.6, 1.4, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.6f, 1.2f, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.6f, 1.4f, MM)));
 
-        assertThat(centres, hasItem(pointCloseTo(1.4, 1.4, MM)));
-        assertThat(centres, hasItem(pointCloseTo(1.2, 1.4, MM)));
-        assertThat(centres, hasItem(pointCloseTo(1, 1.4, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.4f, 1.4f, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.2f, 1.4f, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1, 1.4f, MM)));
 
-        assertThat(centres, hasItem(pointCloseTo(1, 1.2, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1, 1.2f, MM)));
 
         assertThat(map, hasSize(10));
 
@@ -252,11 +253,11 @@ class MapBuilderTest {
 
         Obstacle obs = map.getFirst();
         assertThat(obs.centre(), pointCloseTo(-1, -1, MM));
-        assertThat((double) obs.radius(), closeTo(RADIUS, MM));
+        assertThat(obs.radius(), closeTo(RADIUS, MM));
 
         obs = map.get(1);
         assertThat(obs.centre(), pointCloseTo(1, 1, MM));
-        assertThat((double) obs.radius(), closeTo(RADIUS, MM));
+        assertThat(obs.radius(), closeTo(RADIUS, MM));
         for (int i = 0; i < map.size(); i++) {
             assertNull(map.get(i).label(), "At index " + i);
         }

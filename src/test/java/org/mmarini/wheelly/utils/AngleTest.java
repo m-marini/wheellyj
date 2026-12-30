@@ -37,8 +37,8 @@ import java.awt.geom.Point2D;
 
 import static java.lang.Math.PI;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.closeTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mmarini.Matchers.closeTo;
 import static org.mmarini.wheelly.utils.Angle.*;
 
 class AngleTest {
@@ -52,9 +52,9 @@ class AngleTest {
             "45,45",
             "-45,45",
     })
-    void abs(double a, double expected) {
+    void abs(float a, float expected) {
         Angle complexA = fromDeg(a);
-        assertThat(complexA.abs().toDeg(), closeTo(expected, 1e-3));
+        assertThat(complexA.abs().toDeg(), closeTo(expected, 1e-3f));
     }
 
     @ParameterizedTest
@@ -72,13 +72,13 @@ class AngleTest {
             "-90,-90, -180",
             "-100,-100, 160"
     })
-    void add(double a, double b, double expected) {
+    void add(float a, float b, float expected) {
         Angle complexA = fromDeg(a);
         Angle complexB = fromDeg(b);
         Angle addAB = complexA.add(complexB);
-        assertThat(addAB.toDeg(), closeTo(expected, 1e-3));
+        assertThat(addAB.toDeg(), closeTo(expected, 1e-3f));
         Angle addBa = complexB.add(complexA);
-        assertThat(addBa.toDeg(), closeTo(expected, 1e-3));
+        assertThat(addBa.toDeg(), closeTo(expected, 1e-3f));
     }
 
     @Test
@@ -98,10 +98,10 @@ class AngleTest {
             "45, 0.707, 0.707",
             "120, 0.866, -0.5"
     })
-    void fromDegTest(double deg, double x, double y) {
+    void fromDegTest(float deg, float x, float y) {
         Angle complex = fromDeg(deg);
-        assertThat(complex.sin(), closeTo(x, 1e-3));
-        assertThat(complex.cos(), closeTo(y, 1e-3));
+        assertThat(complex.sin(), closeTo(x, 1e-3f));
+        assertThat(complex.cos(), closeTo(y, 1e-3f));
     }
 
     @ParameterizedTest
@@ -114,29 +114,29 @@ class AngleTest {
             "-1,1, -0.707,0.707",
             "3,4, 0.6,0.8",
     })
-    void fromPoint(double x, double y, double ax, double ay) {
-        Angle complex = Angle.fromPoint(new Point2D.Double(x, y));
-        assertThat(complex.sin(), closeTo(ax, 1e-3));
-        assertThat(complex.cos(), closeTo(ay, 1e-3));
+    void fromPoint(float x, float y, float ax, float ay) {
+        Angle complex = Angle.fromPoint(new Point2D.Float(x, y));
+        assertThat(complex.sin(), closeTo(ax, 1e-3f));
+        assertThat(complex.cos(), closeTo(ay, 1e-3f));
     }
 
     @Test
     void fromRadTest1() {
         Angle complex0 = fromRad(0);
-        assertThat(complex0.sin(), closeTo(0D, 1e-6));
-        assertThat(complex0.cos(), closeTo(1D, 1e-6));
+        assertThat(complex0.sin(), closeTo(0f, 1e-6f));
+        assertThat(complex0.cos(), closeTo(1f, 1e-6f));
 
-        Angle complex90 = fromRad(PI / 2);
-        assertThat(complex90.sin(), closeTo(1D, 1e-6));
-        assertThat(complex90.cos(), closeTo(0D, 1e-6));
+        Angle complex90 = fromRad((float) (PI / 2));
+        assertThat(complex90.sin(), closeTo(1f, 1e-6f));
+        assertThat(complex90.cos(), closeTo(0f, 1e-6f));
 
-        Angle complex180 = fromRad(-PI);
-        assertThat(complex180.sin(), closeTo(0d, 1e-6));
-        assertThat(complex180.cos(), closeTo(-1D, 1e-6));
+        Angle complex180 = fromRad((float) -PI);
+        assertThat(complex180.sin(), closeTo(0f, 1e-6f));
+        assertThat(complex180.cos(), closeTo(-1f, 1e-6f));
 
-        Angle complex270 = fromRad(-PI / 2);
-        assertThat(complex270.sin(), closeTo(-1d, 1e-6));
-        assertThat(complex270.cos(), closeTo(0D, 1e-6));
+        Angle complex270 = fromRad((float) (-PI / 2));
+        assertThat(complex270.sin(), closeTo(-1f, 1e-6f));
+        assertThat(complex270.cos(), closeTo(0f, 1e-6f));
     }
 
     @ParameterizedTest
@@ -155,7 +155,7 @@ class AngleTest {
             "-45, -44.427043, 10e-3, true",
             "-45, -44.427042, 10e-3, false",
     })
-    void isTest(double a, double b, double range, boolean close) {
+    void isTest(float a, float b, float range, boolean close) {
         Angle complexA = fromDeg(a);
         Angle complexB = fromDeg(b);
         assertEquals(close, complexA.isCloseTo(complexB, range));
@@ -176,9 +176,9 @@ class AngleTest {
             "120, -120",
             "-180, -180",
     })
-    void neg(double deg, double neg) {
-        assertThat(Angle.fromDeg(deg).neg().toDeg(), closeTo(neg, 1e-3));
-        assertThat(Angle.fromDeg(neg).neg().toDeg(), closeTo(deg, 1e-3));
+    void neg(float deg, float neg) {
+        assertThat(Angle.fromDeg(deg).neg().toDeg(), closeTo(neg, 1e-3f));
+        assertThat(Angle.fromDeg(neg).neg().toDeg(), closeTo(deg, 1e-3f));
     }
 
     @ParameterizedTest
@@ -189,9 +189,9 @@ class AngleTest {
             "90, -90",
             "120, -60"
     })
-    void opposite(double deg, double opposite) {
-        assertThat(Angle.fromDeg(deg).opposite().toDeg(), closeTo(opposite, 1e-3));
-        assertThat(Angle.fromDeg(opposite).opposite().toDeg(), closeTo(deg, 1e-3));
+    void opposite(float deg, float opposite) {
+        assertThat(Angle.fromDeg(deg).opposite().toDeg(), closeTo(opposite, 1e-3f));
+        assertThat(Angle.fromDeg(opposite).opposite().toDeg(), closeTo(deg, 1e-3f));
     }
 
     @ParameterizedTest
@@ -201,7 +201,7 @@ class AngleTest {
             "-1, true, false",
             "-180, true, false",
     })
-    void posneg(double a, boolean negative, boolean positive) {
+    void posneg(float a, boolean negative, boolean positive) {
         Angle ca = fromDeg(a);
         assertEquals(negative, ca.negative());
         assertEquals(positive, ca.positive());
@@ -214,13 +214,13 @@ class AngleTest {
             "60,30, 30",
             "30,180, -150",
     })
-    void sub(double a, double b, double expected) {
+    void sub(float a, float b, float expected) {
         Angle complexA = fromDeg(a);
         Angle complexB = fromDeg(b);
         Angle subAB = complexA.sub(complexB);
-        assertThat(subAB.toDeg(), closeTo(expected, 1e-3));
+        assertThat(subAB.toDeg(), closeTo(expected, 1e-3f));
         Angle subBa = complexB.sub(complexA);
-        assertThat(subBa.neg().toDeg(), closeTo(expected, 1e-3));
+        assertThat(subBa.neg().toDeg(), closeTo(expected, 1e-3f));
     }
 
     @ParameterizedTest
@@ -232,9 +232,9 @@ class AngleTest {
             "135,-1",
             "-135,1",
     })
-    void tan(double a, double expected) {
+    void tan(float a, float expected) {
         Angle complexA = fromDeg(a);
-        assertThat(complexA.tan(), closeTo(expected, 1e-3));
+        assertThat(complexA.tan(), closeTo(expected, 1e-3f));
     }
 
     @ParameterizedTest
@@ -248,14 +248,14 @@ class AngleTest {
             "-1,0,-90",
             "-1,-1,-135",
     })
-    void testDirection1(double x1, double y1, int deg) {
-        Point2D offset = new Point2D.Double();
-        Point2D location = new Point2D.Double(x1, y1);
+    void testDirection1(float x1, float y1, int deg) {
+        Point2D.Float offset = new Point2D.Float();
+        Point2D.Float location = new Point2D.Float(x1, y1);
 
         Angle dir = Angle.direction(offset, location);
 
-        double deg1 = dir.toDeg();
-        assertThat(deg1, closeTo(deg, 1e-2));
+        float deg1 = dir.toDeg();
+        assertThat(deg1, closeTo(deg, 1e-2f));
     }
 
     @ParameterizedTest
@@ -270,21 +270,21 @@ class AngleTest {
             "179.6, -180",
             "-179.9, -180",
     })
-    void toIntDegTest(double ddeg, int deg) {
+    void toIntDegTest(float ddeg, int deg) {
         assertEquals(deg, Angle.fromDeg(ddeg).toIntDeg());
     }
 
     @Test
     void toRadiansTest() {
-        assertEquals(0D, DEG0.toRad());
+        assertEquals(0f, DEG0.toRad());
         assertEquals(PI / 2, DEG90.toRad());
         assertEquals(-PI, DEG180.toRad());
         assertEquals(-PI / 2, DEG270.toRad());
     }
 
     @ParameterizedTest
-    @ValueSource(doubles = {0D, PI / 4, PI / 3, PI / 2, -PI})
-    void toRadiansTest1(double radians) {
+    @ValueSource(floats = {0f, (float) PI / 4, (float) PI / 3, (float) PI / 2, (float) -PI})
+    void toRadiansTest1(float radians) {
         assertEquals(radians, Angle.fromRad(radians).toRad());
     }
 }

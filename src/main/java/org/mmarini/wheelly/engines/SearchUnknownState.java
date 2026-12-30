@@ -43,7 +43,6 @@ import java.awt.geom.Point2D;
 import java.util.Random;
 import java.util.function.Function;
 
-import static org.mmarini.Utils.toFloat;
 import static org.mmarini.wheelly.rrt.RRTPathFinder.FREE_PROB;
 import static org.mmarini.wheelly.rrt.RRTPathFinder.NEAREST_TARGET_PROB;
 
@@ -115,7 +114,7 @@ public class SearchUnknownState extends AbstractSearchAndMoveState {
             WorldModel worldModel = context.worldModel();
             OccupancyMap map = worldModel.occupancyMap();
             RobotStatus status = worldModel.robotStatus();
-            Point2D.Float location = toFloat(status.location());
+            Point2D.Float location = status.location();
             RRTPathFinder.Config config1 = new RRTPathFinder.Config(growthDistance, NEAREST_TARGET_PROB, FREE_PROB, location);
             CollisionMap collisionMap = worldModel.collisionMap();
             return RRTPathFinder.createUnknownTargets(config1, map, collisionMap, safetyDistance + (float) CM, random);

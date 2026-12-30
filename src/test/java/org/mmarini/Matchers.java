@@ -36,6 +36,7 @@ import org.mmarini.wheelly.utils.Angle;
 import java.awt.geom.Point2D;
 import java.util.Optional;
 
+import static java.lang.Math.abs;
 import static java.lang.String.format;
 import static java.util.Objects.requireNonNull;
 import static org.hamcrest.Matchers.equalTo;
@@ -43,7 +44,7 @@ import static org.mmarini.wheelly.utils.Utils.MM;
 
 public interface Matchers {
 
-    static Matcher<Angle> angleCloseTo(Angle expected, double range) {
+    static Matcher<Angle> angleCloseTo(Angle expected, float range) {
         return angleCloseTo(expected, Angle.fromDeg(range));
     }
 
@@ -90,6 +91,36 @@ public interface Matchers {
         };
     }
 
+    static Matcher<Float> closeTo(float expected, float range) {
+        requireNonNull(expected);
+        return new CustomMatcher<>(format("Value close to %f within +- %f DEG",
+                expected,
+                range)) {
+            @Override
+            public void describeMismatch(Object item, Description description) {
+                if (item instanceof Float complex) {
+                    description.appendText("value ")
+                            .appendValue(complex)
+                            .appendText(" differs from ")
+                            .appendValue(expected)
+                            .appendText(" by ")
+                            .appendValue(complex - expected)
+                            .appendText(" (more then ")
+                            .appendValue(range)
+                            .appendText(")");
+                } else {
+                    super.describeMismatch(item, description);
+                }
+            }
+
+            @Override
+            public boolean matches(Object o) {
+                if (!(o instanceof Float complex)) return false;
+                return abs(expected - complex) <= range;
+            }
+        };
+    }
+
     static <T> Matcher<Optional<T>> emptyOptional() {
         return equalTo(Optional.empty());
     }
@@ -120,7 +151,7 @@ public interface Matchers {
         };
     }
 
-    static Matcher<Point2D> pointCloseTo(double x, double y, double epsilon) {
+    static Matcher<Point2D> pointCloseTo(float x, float y, float epsilon) {
         return pointCloseTo(new Point2D.Double(x, y), epsilon);
     }
 
@@ -128,7 +159,7 @@ public interface Matchers {
         return pointCloseTo(expected, MM);
     }
 
-    static Matcher<Point2D> pointCloseTo(Point2D expected, double epsilon) {
+    static Matcher<Point2D> pointCloseTo(Point2D expected, float epsilon) {
         requireNonNull(expected);
         return new CustomMatcher<>(format("Point close to %s within +- %f",
                 expected,
@@ -136,7 +167,7 @@ public interface Matchers {
             @Override
             public void describeMismatch(Object item, Description description) {
                 if (item instanceof Point2D) {
-                    double distance = expected.distance((Point2D) item);
+                    float distance = (float) expected.distance((Point2D) item);
                     description.appendText("distance between ")
                             .appendValue(item)
                             .appendText(" and ")
@@ -151,14 +182,10 @@ public interface Matchers {
             @Override
             public boolean matches(Object o) {
                 if (!(o instanceof Point2D)) return false;
-                double distance = ((Point2D) o).distance(expected);
+                float distance = (float) ((Point2D) o).distance(expected);
                 return distance <= epsilon;
             }
         };
-    }
-
-    static <T1, T2> Matcher<Tuple2<? extends T1, ? extends T2>> tupleOf(T1 value1, T2 value2) {
-        return tupleOf(equalTo(value1), equalTo(value2));
     }
 
     static <T1, T2> Matcher<Tuple2<? extends T1, ? extends T2>> tupleOf(Matcher<? extends T1> value1, Matcher<? extends T2> value2) {

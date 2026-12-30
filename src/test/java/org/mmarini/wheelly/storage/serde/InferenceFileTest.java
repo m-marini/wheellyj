@@ -50,11 +50,9 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.closeTo;
 import static org.hamcrest.Matchers.hasKey;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mmarini.Matchers.angleCloseTo;
-import static org.mmarini.Matchers.pointCloseTo;
+import static org.mmarini.Matchers.*;
 import static org.mmarini.wheelly.robots.RobotSpec.*;
 import static org.mmarini.wheelly.storage.serde.InferenceFileReader.DEFAULT_DECODE_VOLTAGE;
 import static org.mmarini.wheelly.storage.serde.InferenceFileReader.DEFAULT_SUPPLY_MESSAGE;
@@ -84,7 +82,7 @@ class InferenceFileTest {
     public static final long SEED = 1234L;
     public static final OccupancyMap MAP = OccupancyMap.create(SQUARE_TOPOLOGY);
     private static final Map<Integer, FiducialMarker> MARKERS = Map.of(
-            UNKNOWN_MARKER, new FiducialMarker(UNKNOWN_MARKER, new Point2D.Double(1, 2), 1, 2, 3));
+            UNKNOWN_MARKER, new FiducialMarker(UNKNOWN_MARKER, new Point2D.Float(1, 2), 1, 2, 3));
     public static final WorldModel MODEL = new WorldModel(WORLD_MODEL_SPEC, ROBOT_STATUS, MAP, null, null, MARKERS, null);
     public static final MacroActionsState MACRO_ENV_STATE = new MacroActionsState(MODEL, MoveActionId.MICRO_FORWARD_ACTION, true, true, HeadActionId.SCAN_ACTION, true, true,
             () -> 0);
@@ -108,8 +106,8 @@ class InferenceFileTest {
     }
 
     public static Stream<Arguments> dataLidars() {
-        // long time, int frontDistance, int rearDistance, double x, double y,
-        // int dirDeg, int headDeg, int headId, int headTarget, double xt, double yt
+        // long time, int frontDistance, int rearDistance, float x, float y,
+        // int dirDeg, int headDeg, int headId, int headTarget, float xt, float yt
         return RandomArgumentsGenerator.create(SEED)
                 .uniform(0L, 60000L)
                 .uniform(0, 2000)
@@ -136,15 +134,15 @@ class InferenceFileTest {
     }
 
     public static Stream<Arguments> dataMotion() {
-        // long time, double x, double y, int dirDeg, double lpps, double rpps,
-        // int imu, int moveId, int targetDeg, int lt, int rt, int lpw, int rpw, double xt, double yt
+        // long time, float x, float y, int dirDeg, float lpps, float rpps,
+        // int imu, int moveId, int targetDeg, int lt, int rt, int lpw, int rpw, float xt, float yt
         return RandomArgumentsGenerator.create(SEED)
                 .uniform(0, 60000)
                 .uniform(distance2Pulse(-3), distance2Pulse(3), 10)
                 .uniform(distance2Pulse(-3), distance2Pulse(3), 10)
                 .uniform(-180, 179)
-                .uniform(-MAX_PPS, (double) MAX_PPS, 10)
-                .uniform(-MAX_PPS, (double) MAX_PPS, 10)
+                .uniform(-MAX_PPS, (float) MAX_PPS, 10)
+                .uniform(-MAX_PPS, (float) MAX_PPS, 10)
                 .uniform(0, 10)
                 .uniform(0, MotionStatusId.values().length - 1)
                 .uniform(-180, 179)
@@ -225,8 +223,8 @@ class InferenceFileTest {
 
     @ParameterizedTest
     @MethodSource("dataLidars")
-    void testLidars(long time, int frontDistance, int rearDistance, double x, double y,
-                    int dirDeg, int headDeg, int headId, int headTarget, double xt, double yt) throws Exception {
+    void testLidars(long time, int frontDistance, int rearDistance, float x, float y,
+                    int dirDeg, int headDeg, int headId, int headTarget, float xt, float yt) throws Exception {
         WheellyLidarMessage msg0 = new WheellyLidarMessage(time, frontDistance, rearDistance, x, y,
                 dirDeg, headDeg, HeadStatusId.values()[headId], headTarget, xt, yt);
         RobotStatus robotStatus = new RobotStatus(DEFAULT_ROBOT_SPEC, 1, MOTION_MESSAGE,
@@ -247,17 +245,17 @@ class InferenceFileTest {
             assertEquals(headDeg, msg.headDirectionDeg());
             assertEquals(headId, msg.trackingState().ordinal());
             assertEquals(headTarget, msg.headTargetDeg());
-            assertThat(msg.xPulses(), closeTo(x, 0.1));
-            assertThat(msg.yPulses(), closeTo(y, 0.1));
-            assertThat(msg.xTarget(), closeTo(xt, 0.1));
-            assertThat(msg.yTarget(), closeTo(yt, 0.1));
+            assertThat(msg.xPulses(), closeTo(x, 0.1f));
+            assertThat(msg.yPulses(), closeTo(y, 0.1f));
+            assertThat(msg.xTarget(), closeTo(xt, 0.1f));
+            assertThat(msg.yTarget(), closeTo(yt, 0.1f));
         }
     }
 
     @ParameterizedTest
     @MethodSource("dataMarkers")
-    void testMarkers(double x, double y, double weight, long markerTime, long cleanTime) throws Exception {
-        FiducialMarker marker = new FiducialMarker(0, new Point2D.Double(x, y), weight, markerTime, cleanTime);
+    void testMarkers(float x, float y, float weight, long markerTime, long cleanTime) throws Exception {
+        FiducialMarker marker = new FiducialMarker(0, new Point2D.Float(x, y), weight, markerTime, cleanTime);
         Map<Integer, FiducialMarker> MARKERS = Map.of(0, marker);
         WorldModel model = new WorldModel(WORLD_MODEL_SPEC, ROBOT_STATUS, MAP, null, null, MARKERS, null);
         MacroActionsState state = new MacroActionsState(model, MoveActionId.MICRO_FORWARD_ACTION, true, true, HeadActionId.SCAN_ACTION, true, true,
@@ -270,7 +268,7 @@ class InferenceFileTest {
             assertThat(markers, hasKey(0));
             FiducialMarker marker1 = markers.get(0);
             assertThat(marker1.location(), pointCloseTo(x, y, MM));
-            assertThat(marker1.weight(), closeTo(weight, 1e-6));
+            assertThat(marker1.weight(), closeTo(weight, 1e-6f));
             assertEquals(markerTime, marker1.markerTime());
             assertEquals(cleanTime, marker1.cleanTime());
         }
@@ -278,8 +276,8 @@ class InferenceFileTest {
 
     @ParameterizedTest
     @MethodSource("dataMotion")
-    void testMotion(long time, double x, double y, int dirDeg, double lpps, double rpps,
-                    int imu, int moveId, int targetDeg, int lt, int rt, int lpw, int rpw, double xt, double yt) throws Exception {
+    void testMotion(long time, float x, float y, int dirDeg, float lpps, float rpps,
+                    int imu, int moveId, int targetDeg, int lt, int rt, int lpw, int rpw, float xt, float yt) throws Exception {
         WheellyMotionMessage msg0 = new WheellyMotionMessage(time, x, y, dirDeg, lpps, rpps,
                 imu, MotionStatusId.values()[moveId], targetDeg, lt, rt, lpw, rpw, xt, yt);
         RobotStatus robotStatus = new RobotStatus(DEFAULT_ROBOT_SPEC, 1, msg0,
@@ -294,11 +292,11 @@ class InferenceFileTest {
             RobotStatus result = step.v1().worldModel().robotStatus();
             WheellyMotionMessage msg = result.motionMessage();
             assertEquals(time, msg.time());
-            assertThat(msg.xPulses(), closeTo(x, 0.1));
-            assertThat(msg.yPulses(), closeTo(y, 0.1));
+            assertThat(msg.xPulses(), closeTo(x, 0.1f));
+            assertThat(msg.yPulses(), closeTo(y, 0.1f));
             assertEquals(dirDeg, msg.directionDeg());
-            assertThat(msg.leftPps(), closeTo(lpps, 0.1));
-            assertThat(msg.rightPps(), closeTo(rpps, 0.1));
+            assertThat(msg.leftPps(), closeTo(lpps, 0.1f));
+            assertThat(msg.rightPps(), closeTo(rpps, 0.1f));
             assertEquals(imu, msg.imuFailure());
             assertEquals(moveId, msg.status().ordinal());
             assertEquals(targetDeg, msg.targetDeg());
@@ -306,8 +304,8 @@ class InferenceFileTest {
             assertEquals(rt, msg.rightTargetPps());
             assertEquals(lpw, msg.leftPower());
             assertEquals(rpw, msg.rightPower());
-            assertThat(msg.xTarget(), closeTo(xt, 0.1));
-            assertThat(msg.yTarget(), closeTo(yt, 0.1));
+            assertThat(msg.xTarget(), closeTo(xt, 0.1f));
+            assertThat(msg.yTarget(), closeTo(yt, 0.1f));
         }
     }
 

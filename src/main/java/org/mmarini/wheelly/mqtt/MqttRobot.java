@@ -128,8 +128,8 @@ public class MqttRobot implements RobotApi {
                 .setMaxRotRange(spec.maxRotRange().toIntDeg())
                 .setMaxRotPps(spec.maxRotPps())
                 .setMaxSpeed(spec.maxSpeed())
-                .setHaltDistance((int) round(distance2Pulse(spec.targetRange())))
-                .setDecelerateDistance((int) (round(distance2Pulse(spec.decelerateDistance()))))
+                .setHaltDistance(round(distance2Pulse(spec.targetRange())))
+                .setDecelerateDistance(round(distance2Pulse(spec.decelerateDistance())))
                 .setMinHeadDir(-spec.headFOV().toIntDeg() / 2)
                 .setMaxHeadDir(spec.headFOV().toIntDeg() / 2)
                 .setSendInterval((int) spec.sendInterval())
@@ -222,7 +222,7 @@ public class MqttRobot implements RobotApi {
      *                    coordinates relative to the frame width
      * @return the corresponding domain {@link CameraEvent} instance
      */
-    private static CameraEvent fromProtoBuf(MarkerEvent protoMarker, long time, double widthRatio) {
+    private static CameraEvent fromProtoBuf(MarkerEvent protoMarker, long time, float widthRatio) {
         int[] points = protoMarker.getCoordsList().stream()
                 .mapToInt(x -> x)
                 .toArray();
@@ -588,7 +588,7 @@ public class MqttRobot implements RobotApi {
      * {@code false} if the client is disconnected or the command failed
      */
     @Override
-    public Single<Boolean> move(boolean frontMove, Point2D location) {
+    public Single<Boolean> move(boolean frontMove, Point2D.Float location) {
         if (!status.get().connected()) {
             return Single.just(false);
         }
@@ -850,7 +850,7 @@ public class MqttRobot implements RobotApi {
      * @return the simulation speed multiplier (always {@code 1.0} for real hardware)
      */
     @Override
-    public double simulationSpeed() {
+    public float simulationSpeed() {
         return 1;
     }
 
@@ -861,7 +861,7 @@ public class MqttRobot implements RobotApi {
      * @return the parsed {@link CameraEvent}, or {@code null} if Protobuf parsing fails
      */
     private CameraEvent toCameraMessage(MqttMessage mqttMessage) {
-        double widthRatio = 2 * tan(robotSpec.cameraFOV().toRad() / 2);
+        float widthRatio = 2 * (float) tan(robotSpec.cameraFOV().toRad() / 2);
         try {
             MarkerEvent protoMarker = MarkerEvent.parseFrom(mqttMessage.getPayload());
             return fromProtoBuf(protoMarker, robotTime(), widthRatio);
@@ -962,12 +962,12 @@ public class MqttRobot implements RobotApi {
      * {@code false} if the client is disconnected or the command timed out
      */
     @Override
-    public Single<Boolean> track(boolean frontTrack, Point2D target) {
+    public Single<Boolean> track(boolean frontTrack, Point2D.Float target) {
         if (!status.get().connected()) {
             return Single.just(false);
         }
         long id = generateId();
-        Point2D pulses = location2Pulses(target);
+        Point2D.Float pulses = location2Pulses(target);
         return executeRobotCommand(ProtoBufCommand.trackCommand(id, frontTrack, pulses), DEFAULT_COMMAND_TIMEOUT)
                 .filter(msg -> msg.getId() == id)
                 .map(x -> true)

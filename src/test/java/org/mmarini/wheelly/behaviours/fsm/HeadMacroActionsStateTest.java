@@ -49,7 +49,6 @@ import java.util.stream.Stream;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mmarini.Utils.toFloat;
 import static org.mmarini.wheelly.behaviours.HeadActionId.*;
 import static org.mmarini.wheelly.behaviours.fsm.MacroActionConfig.*;
 import static org.mmarini.wheelly.engines.AvoidingState.DEFAULT_SAFE_DISTANCE;
@@ -103,9 +102,9 @@ class HeadMacroActionsStateTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testCommitment(double x, double y, int robotDeg) {
+    void testCommitment(float x, float y, int robotDeg) {
         // Given robot location and direction
-        Point2D.Double robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
 
@@ -199,9 +198,9 @@ class HeadMacroActionsStateTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testContinue(double x, double y, int robotDeg) {
+    void testContinue(float x, float y, int robotDeg) {
         // Given robot location and direction
-        Point2D.Double robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
 
@@ -273,9 +272,9 @@ class HeadMacroActionsStateTest {
         // And unknown direction
         Angle markerDir = robotDir.add(Angle.fromDeg(obstacleDeg));
         // And head location
-        Point2D.Float headLoc = toFloat(DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir));
+        Point2D.Float headLoc = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
         // And unknown location
-        Point2D target = TOPOLOGY.outerSnap(markerDir.at(headLoc, obstacleDistance));
+        Point2D.Float target = TOPOLOGY.outerSnap(markerDir.at(headLoc, obstacleDistance));
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .mapLidarCells((p, lidar, contact) ->
@@ -341,15 +340,15 @@ class HeadMacroActionsStateTest {
             "0,0,0, 45, 1"
     })
     @MethodSource("dataLookAtTarget")
-    void testLookFaceMarker(double x, double y, int robotDeg, int markerDeg, float markerDistance) {
+    void testLookFaceMarker(float x, float y, int robotDeg, int markerDeg, float markerDistance) {
         // Give the robot at location and direction
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
         // And marker absolute direction
         Angle markerDir = Angle.fromDeg(markerDeg);
         Angle markerAbsDir = robotDir.add(markerDir);
         // And head location
-        Point2D.Float headLoc = toFloat(DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir));
+        Point2D.Float headLoc = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
         // And marker location
         Point2D.Float markerLocation = markerAbsDir.at(headLoc, markerDistance);
         builder.robotLocation(robotLocation)
@@ -412,9 +411,9 @@ class HeadMacroActionsStateTest {
             "0,0,0, 45, 1"
     })
     @MethodSource("dataLookAtTarget")
-    void testLookFaceNoneExplore(double x, double y, int robotDeg) {
+    void testLookFaceNoneExplore(float x, float y, int robotDeg) {
         // Give the robot at location and direction
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And head location
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
@@ -475,9 +474,9 @@ class HeadMacroActionsStateTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testLookFaceNoneMarker(double x, double y, int robotDeg) {
+    void testLookFaceNoneMarker(float x, float y, int robotDeg) {
         // Give the robot at location and direction
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
@@ -535,9 +534,9 @@ class HeadMacroActionsStateTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testLookFaceNoneObstacle(double x, double y, int robotDeg) {
+    void testLookFaceNoneObstacle(float x, float y, int robotDeg) {
         // Give the robot at location and direction
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And head location
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
@@ -604,7 +603,7 @@ class HeadMacroActionsStateTest {
         // And marker absolute direction
         Angle markerDir = robotDir.add(Angle.fromDeg(obstacleDeg));
         // And head location
-        Point2D.Float headLoc = toFloat(DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir));
+        Point2D.Float headLoc = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
         // And marker location
         Point2D.Float target = TOPOLOGY.outerSnap(markerDir.at(headLoc, obstacleDistance));
         builder.robotLocation(robotLocation)
@@ -665,7 +664,7 @@ class HeadMacroActionsStateTest {
         // And unknown direction
         Angle markerDir = robotDir.add(Angle.fromDeg(obstacleDeg));
         // And head location
-        Point2D.Float headLoc = toFloat(DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir));
+        Point2D.Float headLoc = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
         // And unknown location
         Point2D.Float target = TOPOLOGY.outerSnap(markerDir.at(headLoc, obstacleDistance));
         builder.robotLocation(robotLocation)
@@ -733,15 +732,15 @@ class HeadMacroActionsStateTest {
             "0,0,0, 45, 1"
     })
     @MethodSource("dataLookAtTarget")
-    void testLookRearMarker(double x, double y, int robotDeg, int markerDeg, float markerDistance) {
+    void testLookRearMarker(float x, float y, int robotDeg, int markerDeg, float markerDistance) {
         // Give the robot at location and direction
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
         // And marker absolute direction
         Angle markerDir = Angle.fromDeg(markerDeg);
         Angle markerAbsDir = robotDir.add(markerDir);
         // And head location
-        Point2D.Float headLoc = toFloat(DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir));
+        Point2D.Float headLoc = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
         // And marker location
         Point2D.Float markerLocation = markerAbsDir.at(headLoc, markerDistance);
         builder.robotLocation(robotLocation)
@@ -793,9 +792,9 @@ class HeadMacroActionsStateTest {
             "0,0,0, 45, 1"
     })
     @MethodSource("dataLookAtTarget")
-    void testLookRearNoneExplore(double x, double y, int robotDeg) {
+    void testLookRearNoneExplore(float x, float y, int robotDeg) {
         // Give the robot at location and direction
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And head location
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
@@ -857,9 +856,9 @@ class HeadMacroActionsStateTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testLookRearNoneMarker(double x, double y, int robotDeg) {
+    void testLookRearNoneMarker(float x, float y, int robotDeg) {
         // Give the robot at location and direction
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
@@ -917,9 +916,9 @@ class HeadMacroActionsStateTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testLookRearNoneObstacle(double x, double y, int robotDeg) {
+    void testLookRearNoneObstacle(float x, float y, int robotDeg) {
         // Give the robot at location and direction
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And head location
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
@@ -986,7 +985,7 @@ class HeadMacroActionsStateTest {
         // And marker absolute direction
         Angle markerDir = robotDir.add(Angle.fromDeg(obstacleDeg));
         // And head location
-        Point2D.Float headLoc = toFloat(DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir));
+        Point2D.Float headLoc = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
         // And marker location
         Point2D.Float target = TOPOLOGY.outerSnap(markerDir.at(headLoc, obstacleDistance));
         builder.robotLocation(robotLocation)
@@ -1040,9 +1039,9 @@ class HeadMacroActionsStateTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testLookStraight(double x, double y, int robotDeg) {
+    void testLookStraight(float x, float y, int robotDeg) {
         // Given robot location and direction
-        Point2D.Double robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
 
@@ -1105,7 +1104,7 @@ class HeadMacroActionsStateTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testPanScan(double x, double y, int robotDeg) {
+    void testPanScan(float x, float y, int robotDeg) {
         // Given robot location and direction
         MacroActionConfig config = new MacroActionConfig(
                 DEFAULT_COMMITMENT_DURATION, DEFAULT_MAX_SEARCH_TIME, DEFAULT_NUMBER_OF_SAMPLES, DEFAULT_MIN_GOALS,
@@ -1118,7 +1117,7 @@ class HeadMacroActionsStateTest {
                     onCompletions.add(ctx);
                     return def;
                 });
-        Point2D.Double robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
 

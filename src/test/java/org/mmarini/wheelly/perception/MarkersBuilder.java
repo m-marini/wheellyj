@@ -54,7 +54,7 @@ public class MarkersBuilder {
         return addMarkers(() -> List.of(marker));
     }
 
-    public MarkersBuilder addMarker(int id, Point2D location) {
+    public MarkersBuilder addMarker(int id, Point2D.Float location) {
         return addMarker(new FiducialMarker(id, location, 1, time, cleanTime));
     }
 

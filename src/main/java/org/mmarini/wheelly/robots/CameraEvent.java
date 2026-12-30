@@ -48,24 +48,24 @@ public record CameraEvent(
         long time,
         int markerId,
         int width, int height,
-        Point2D[] points,
+        Point2D.Float[] points,
         Angle direction) {
     public static final CameraEvent DEFAULT_EVENT = unknown(0);
 
-    public static CameraEvent create(long time, int markerId, int width, int height, double widthRatio, double... coords) {
+    public static CameraEvent create(long time, int markerId, int width, int height, float widthRatio, float... coords) {
         requireNonNull(coords);
         if (!(coords.length == 0 || coords.length == 8)) {
             throw new IllegalArgumentException("Require 0 or 8 coordinates: " + coords.length);
         }
-        Point2D[] points = null;
+        Point2D.Float[] points = null;
         Angle direction = Angle.DEG0;
         if (coords.length == 8) {
-            points = new Point2D[4];
-            double xTot = 0;
+            points = new Point2D.Float[4];
+            float xTot = 0;
             for (int i = 0; i < 4; i++) {
-                double x = coords[i * 2];
-                double y = coords[i * 2 + 1];
-                points[i] = new Point2D.Double(x, y);
+                float x = coords[i * 2];
+                float y = coords[i * 2 + 1];
+                points[i] = new Point2D.Float(x, y);
                 xTot += x;
             }
             direction = Angle.fromPoint(((xTot - width * 2) / 4) * widthRatio, width);
@@ -73,23 +73,23 @@ public record CameraEvent(
         return new CameraEvent(time, markerId, width, height, points, direction);
     }
 
-    public static CameraEvent create(long time, int markerId, int width, int height, double widthRatio, int... coords) {
+    public static CameraEvent create(long time, int markerId, int width, int height, float widthRatio, int... coords) {
         requireNonNull(coords);
         if (!(coords.length == 0 || coords.length == 8)) {
             throw new IllegalArgumentException("Require 0 or 8 coordinates: " + coords.length);
         }
-        Point2D[] points = null;
+        Point2D.Float[] points = null;
         Angle direction = Angle.DEG0;
         if (coords.length == 8) {
-            points = new Point2D[4];
+            points = new Point2D.Float[4];
             int xTot = 0;
             for (int i = 0; i < 4; i++) {
                 int x = coords[i * 2];
                 int y = coords[i * 2 + 1];
-                points[i] = new Point(x, y);
+                points[i] = new Point.Float(x, y);
                 xTot += x;
             }
-            direction = Angle.fromPoint(((xTot - width * 2) * widthRatio / 4d), width);
+            direction = Angle.fromPoint(((xTot - width * 2) * widthRatio / 4f), width);
         }
         return new CameraEvent(time, markerId, width, height, points, direction);
     }

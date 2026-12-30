@@ -56,7 +56,7 @@ public interface Explore {
      */
     static RewardFunction create(JsonNode root, Locator locator) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
-        double reward = locator.path("reward").getNode(root).asDouble(1d);
+        float reward = (float) locator.path("reward").getNode(root).asDouble(1d);
         return explore(reward);
     }
 
@@ -73,7 +73,7 @@ public interface Explore {
      * @param reward the reward value granted when at least one new grid cell is discovered
      * @return a {@link RewardFunction} rewarding map exploration
      */
-    static RewardFunction explore(double reward) {
+    static RewardFunction explore(float reward) {
         return (s0, a, s1) -> {
             OccupancyMap map0 = s0.worldModel().occupancyMap();
             OccupancyMap map1 = s0.worldModel().occupancyMap();

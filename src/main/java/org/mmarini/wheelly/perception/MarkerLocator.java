@@ -56,8 +56,8 @@ import static org.mmarini.wheelly.utils.AreaExpression.*;
  * @param markerSize          the marker size (m)
  * @param status              the marker locator status
  */
-public record MarkerLocator(double locationDecay, double cleanDecay, long correlationInterval, int minNumberEvents,
-                            double markerSize, AtomicReference<MarkerLocatorStatus> status) {
+public record MarkerLocator(float locationDecay, float cleanDecay, long correlationInterval, int minNumberEvents,
+                            float markerSize, AtomicReference<MarkerLocatorStatus> status) {
 
     public static final Angle CLEAR_REDUCTION_ANGLE = Angle.fromDeg(3);
 
@@ -70,7 +70,7 @@ public record MarkerLocator(double locationDecay, double cleanDecay, long correl
      * @param markerSize          the marker size (m)
      * @param minNumberEvents     the minimum number of unknown qr code events to update the marker map
      */
-    public static MarkerLocator create(double locationDecay, double cleanDecay, long correlationInterval, double markerSize, int minNumberEvents) {
+    public static MarkerLocator create(float locationDecay, float cleanDecay, long correlationInterval, float markerSize, int minNumberEvents) {
         return new MarkerLocator(locationDecay, cleanDecay, correlationInterval, minNumberEvents, markerSize,
                 new AtomicReference<>(new MarkerLocatorStatus(0, null)));
     }
@@ -82,10 +82,10 @@ public record MarkerLocator(double locationDecay, double cleanDecay, long correl
      * @param locator the locator of radar map definition
      */
     public static MarkerLocator create(JsonNode root, Locator locator) {
-        double decay = locator.path("markerDecay").getNode(root).asDouble();
-        double cleanDecay = locator.path("markerCleanDecay").getNode(root).asDouble();
+        float decay = (float) locator.path("markerDecay").getNode(root).asDouble();
+        float cleanDecay = (float) locator.path("markerCleanDecay").getNode(root).asDouble();
         long correlationInterval = locator.path("correlationInterval").getNode(root).asLong();
-        double markerSize = locator.path("markerSize").getNode(root).asDouble();
+        float markerSize = (float) locator.path("markerSize").getNode(root).asDouble();
         int minNumberEvents = locator.path("minNumberEvents").getNode(root).asInt(1);
         return create(decay, cleanDecay, correlationInterval, markerSize, minNumberEvents);
     }
@@ -99,7 +99,7 @@ public record MarkerLocator(double locationDecay, double cleanDecay, long correl
      * @param radius    the signal distance (m)
      * @param fov       the field of view
      */
-    private static Parser createCleaningArea(Point2D centre, Angle direction, double radius, Angle fov) {
+    private static Parser createCleaningArea(Point2D.Float centre, Angle direction, float radius, Angle fov) {
         return and(
                 circle(centre, radius),
                 angle(centre, direction, fov.div(2))
@@ -115,8 +115,8 @@ public record MarkerLocator(double locationDecay, double cleanDecay, long correl
      * @param minNumberEvents     the minimum number of unknown qr code events to update the marker map
      * @param markerSize          the marker size (m)
      */
-    public MarkerLocator(double locationDecay, double cleanDecay, long correlationInterval, int minNumberEvents,
-                         double markerSize) {
+    public MarkerLocator(float locationDecay, float cleanDecay, long correlationInterval, int minNumberEvents,
+                         float markerSize) {
         this(locationDecay, cleanDecay, correlationInterval, minNumberEvents,
                 markerSize, new AtomicReference<>(new MarkerLocatorStatus(0, null)));
     }
@@ -131,8 +131,8 @@ public record MarkerLocator(double locationDecay, double cleanDecay, long correl
      * @param markerSize          the marker size (m)
      * @param status              the marker locator status
      */
-    public MarkerLocator(double locationDecay, double cleanDecay, long correlationInterval, int minNumberEvents,
-                         double markerSize, AtomicReference<MarkerLocatorStatus> status) {
+    public MarkerLocator(float locationDecay, float cleanDecay, long correlationInterval, int minNumberEvents,
+                         float markerSize, AtomicReference<MarkerLocatorStatus> status) {
         this.locationDecay = locationDecay;
         this.cleanDecay = cleanDecay;
         this.correlationInterval = correlationInterval;
@@ -151,7 +151,7 @@ public record MarkerLocator(double locationDecay, double cleanDecay, long correl
      * @param time      the current time (ms)
      */
     private Map<Integer, FiducialMarker> filterCleaningArea(Map<Integer, FiducialMarker> map,
-                                                            Point2D centre, Angle direction, double distance,
+                                                            Point2D.Float centre, Angle direction, float distance,
                                                             Angle fov, long time) {
         List<FiducialMarker> markers = map.values().stream().toList();
         Parser parser = createCleaningArea(centre, direction, distance, fov);
@@ -160,11 +160,11 @@ public record MarkerLocator(double locationDecay, double cleanDecay, long correl
                     if (parser.test(marker.location())) {
                         // clean marker
                         long dt = time - marker.cleanTime();
-                        double alpha = min(dt / cleanDecay, 1);
+                        float alpha = min(dt / cleanDecay, 1);
                         // dt -> 0 => alpha -> 0, weight -> weight
                         // dt -> cleanDecay => alpha -> 1, weight -> -1
                         // weight -> (-1-weight) * alpha + weight;
-                        double weight = marker.weight();
+                        float weight = marker.weight();
                         weight = -(1 + weight) * alpha + weight;
                         return marker.setCleanTime(time).setWeight(weight);
                     }
@@ -193,13 +193,13 @@ public record MarkerLocator(double locationDecay, double cleanDecay, long correl
         long elaps = cameraTime - lidarTime;
         if (elaps >= 0 && elaps <= correlationInterval) {
             // Correlated messages
-            double distance = cameraEvent.markerDistance();
-            double maxDistance = robotSpec.maxRadarDistance();
+            float distance = cameraEvent.markerDistance();
+            float maxDistance = robotSpec.maxRadarDistance();
             Angle lidarFov = robotSpec.lidarFOV();
             Angle cameraFov = robotSpec.cameraFOV();
             Angle cameraAzimuth = cameraEvent.lidarYaw();
-            double clearDistance = (distance == 0 ? maxDistance : distance + markerSize / 2);
-            Point2D lidarLocation = robotSpec.frontLidarLocation(cameraEvent.robotLocation(), cameraEvent.robotDirection(), cameraEvent.headDirection());
+            float clearDistance = (distance == 0 ? maxDistance : distance + markerSize / 2);
+            Point2D.Float lidarLocation = robotSpec.frontLidarLocation(cameraEvent.robotLocation(), cameraEvent.robotDirection(), cameraEvent.headDirection());
 
             if (distance == 0) {
                 // obstacle is not present
@@ -217,7 +217,7 @@ public record MarkerLocator(double locationDecay, double cleanDecay, long correl
             ) {
                 // Marker recognised
                 Angle markerDirection = cameraEvent.markerYaw();
-                Point2D markerLocation = markerDirection.atDouble(lidarLocation, distance);
+                Point2D.Float markerLocation = markerDirection.at(lidarLocation, distance);
                 FiducialMarker mapMarker = map.get(cameraEvent.markerId());
                 Map<Integer, FiducialMarker> map1 = filterCleaningArea(map, lidarLocation, cameraAzimuth,
                         clearDistance, cleanFov, lidarTime);
@@ -227,11 +227,11 @@ public record MarkerLocator(double locationDecay, double cleanDecay, long correl
                     // Time interval between previous proxy markerTime
                     long dt = lidarTime - mapMarker.markerTime();
 
-                    double gamma = Math.expm1(-(double) dt / locationDecay) + 1;
-                    double notGamma = 1 - gamma;
-                    double x = mapMarker.location().getX() * gamma + markerLocation.getX() * notGamma;
-                    double y = mapMarker.location().getY() * gamma + markerLocation.getY() * notGamma;
-                    newMarker = mapMarker.setLocation(new Point2D.Double(x, y))
+                    float gamma = (float) Math.expm1(-dt / locationDecay) + 1;
+                    float notGamma = 1 - gamma;
+                    float x = mapMarker.location().x * gamma + markerLocation.x * notGamma;
+                    float y = mapMarker.location().y * gamma + markerLocation.y * notGamma;
+                    newMarker = mapMarker.setLocation(new Point2D.Float(x, y))
                             .setMarkerTime(lidarTime)
                             .setWeight(1);
                 } else {

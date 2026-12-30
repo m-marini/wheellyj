@@ -71,8 +71,8 @@ class SimRobotTest {
             List.of(MapBuilder.empty(SquareGridTopology.fromCentre(0, 0, 41, GRID_SIZE))),
             DEFAULT_ANTI_GIMBAL_RADIUS);
     public static final int NUM_CASES = 30;
-    public static final double MAX_DISTANCE = 1;
-    public static final Point2D.Double ORIGIN = new Point2D.Double();
+    public static final float MAX_DISTANCE = 1;
+    public static final Point2D.Float ORIGIN = new Point2D.Float();
     public static final long STATUS_TIMEOUT_INTERVAL = MESSAGE_INTERVAL + INTERVAL;
 
     /**
@@ -86,7 +86,7 @@ class SimRobotTest {
         return RandomArgumentsGenerator.create(SEED)
                 .uniform(0, 359) // int robotDeg
                 .uniform(0, 359) // int targetDeg
-                .uniform(DEFAULT_TARGET_RANGE + 30 * MM, MAX_DISTANCE, 9) // double targetDistance
+                .uniform(DEFAULT_TARGET_RANGE + 30 * MM, MAX_DISTANCE, 9) // float targetDistance
                 .build(NUM_CASES);
     }
 
@@ -186,12 +186,12 @@ class SimRobotTest {
     @MethodSource({
             "dataFar",
     })
-    void testBackward(int robotDeg, int targetAngle, double targetDistance) {
+    void testBackward(int robotDeg, int targetAngle, float targetDistance) {
         // Given a robot connected and robotConfigured
         Angle robotDirection = Angle.fromDeg(robotDeg);
         this.robot.robotDir(robotDirection);
-        Point2D target = Angle.fromDeg(targetAngle).add(robotDirection)
-                .atDouble(ORIGIN, targetDistance);
+        Point2D.Float target = Angle.fromDeg(targetAngle).add(robotDirection)
+                .at(ORIGIN, targetDistance);
         long rt = 10000;
         List<WheellyMotionMessage> motions = new ArrayList<>();
         robot.addOnMotion(motions::add);
@@ -226,7 +226,7 @@ class SimRobotTest {
     @Test
     void testBackwardTimeout() {
         // Given a robot connected and robotConfigured
-        Point2D target = new Point2D.Double(0, -3);
+        Point2D.Float target = new Point2D.Float(0, -3);
         List<WheellyMotionMessage> motions = new ArrayList<>();
         robot.addOnMotion(motions::add);
 
@@ -271,12 +271,12 @@ class SimRobotTest {
     @MethodSource({
             "dataFar",
     })
-    void testForward(int robotDeg, int targetAngle, double targetDistance) {
+    void testForward(int robotDeg, int targetAngle, float targetDistance) {
         // Given a robot connected and robotConfigured
         Angle robotDirection = Angle.fromDeg(robotDeg);
         this.robot.robotDir(robotDirection);
-        Point2D target = Angle.fromDeg(targetAngle).add(robotDirection)
-                .atDouble(ORIGIN, targetDistance);
+        Point2D.Float target = Angle.fromDeg(targetAngle).add(robotDirection)
+                .at(ORIGIN, targetDistance);
         List<WheellyMotionMessage> motions = new ArrayList<>();
         robot.addOnMotion(motions::add);
 
@@ -311,7 +311,7 @@ class SimRobotTest {
     @Test
     void testForwardTimeout() {
         // Given a robot connected and robotConfigured
-        Point2D target = new Point2D.Double(0, 3);
+        Point2D.Float target = new Point2D.Float(0, 3);
         List<WheellyMotionMessage> motions = new ArrayList<>();
         robot.addOnMotion(motions::add);
 
@@ -347,16 +347,16 @@ class SimRobotTest {
             "0,0, 0, 0, 0.5"
     })
     @MethodSource("dataFrontTrack")
-    void testFrontTrack(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
+    void testFrontTrack(float x, float y, int robotDeg, int targetDeg, float targetDistance) {
         // Given a robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And a robot heading
         Angle robotDir = Angle.fromDeg(robotDeg);
         // And a world target direction
         Angle targetDir = Angle.fromDeg(targetDeg).add(robotDir);
         // And a tracking target
-        Point2D headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
-        Point2D target = targetDir.atDouble(headPosition, targetDistance);
+        Point2D.Float headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
+        Point2D.Float target = targetDir.at(headPosition, targetDistance);
         // And a sim robot connected and robotConfigured
         robot.robotPos(x, y);
         robot.robotDir(robotDir);
@@ -386,16 +386,16 @@ class SimRobotTest {
             "0,0, 0, -90, 0.5"
     })
     @MethodSource("dataFrontTrackLeft")
-    void testFrontTrackLeft(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
+    void testFrontTrackLeft(float x, float y, int robotDeg, int targetDeg, float targetDistance) {
         // Given a robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And a robot heading
         Angle robotDir = Angle.fromDeg(robotDeg);
         // And a world target direction
         Angle targetDir = Angle.fromDeg(targetDeg).add(robotDir);
         // And a tracking target
-        Point2D headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
-        Point2D target = targetDir.atDouble(headPosition, targetDistance);
+        Point2D.Float headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
+        Point2D.Float target = targetDir.at(headPosition, targetDistance);
         // And a sim robot connected and robotConfigured
         robot.robotPos(x, y);
         robot.robotDir(robotDir);
@@ -425,16 +425,16 @@ class SimRobotTest {
             "0,0, 0, -180, 0.2"
     })
     @MethodSource("dataFrontTrackNear")
-    void testFrontTrackNear(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
+    void testFrontTrackNear(float x, float y, int robotDeg, int targetDeg, float targetDistance) {
         // Given a robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And a robot heading
         Angle robotDir = Angle.fromDeg(robotDeg);
         // And a world target direction
         Angle targetDir = Angle.fromDeg(targetDeg).add(robotDir);
         // And a tracking target
-        Point2D headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
-        Point2D target = targetDir.atDouble(headPosition, targetDistance);
+        Point2D.Float headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
+        Point2D.Float target = targetDir.at(headPosition, targetDistance);
         // And a sim robot connected and robotConfigured
         robot.robotPos(x, y);
         robot.robotDir(robotDir);
@@ -464,16 +464,16 @@ class SimRobotTest {
             "0,0, 0, 90, 0.5"
     })
     @MethodSource("dataFrontTrackRight")
-    void testFrontTrackRight(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
+    void testFrontTrackRight(float x, float y, int robotDeg, int targetDeg, float targetDistance) {
         // Given a robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And a robot heading
         Angle robotDir = Angle.fromDeg(robotDeg);
         // And a world target direction
         Angle targetDir = Angle.fromDeg(targetDeg).add(robotDir);
         // And a tracking target
-        Point2D headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
-        Point2D target = targetDir.atDouble(headPosition, targetDistance);
+        Point2D.Float headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
+        Point2D.Float target = targetDir.at(headPosition, targetDistance);
         // And a sim robot connected and robotConfigured
         robot.robotPos(x, y);
         robot.robotDir(robotDir);
@@ -507,7 +507,7 @@ class SimRobotTest {
 
         // When scan 90 DEG
         robot.syncConnect();
-        Point2D target = new Point2D.Double(1, 1);
+        Point2D.Float target = new Point2D.Float(1, 1);
         robot.track(true, target);
         waitForMessages(() -> robot.simulate(), lidars);
         WheellyLidarMessage lidar = lidars.getLast();
@@ -536,16 +536,16 @@ class SimRobotTest {
             "0,0, 0, -180, 0.5"
     })
     @MethodSource("dataRearTrack")
-    void testRearTrack(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
+    void testRearTrack(float x, float y, int robotDeg, int targetDeg, float targetDistance) {
         // Given a robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And a robot heading
         Angle robotDir = Angle.fromDeg(robotDeg);
         // And a world target direction
         Angle targetDir = Angle.fromDeg(targetDeg).add(robotDir);
         // And a tracking target
-        Point2D headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
-        Point2D target = targetDir.atDouble(headPosition, targetDistance);
+        Point2D.Float headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
+        Point2D.Float target = targetDir.at(headPosition, targetDistance);
         // And a sim robot connected and robotConfigured
         robot.robotPos(x, y);
         robot.robotDir(robotDir);
@@ -575,16 +575,16 @@ class SimRobotTest {
             "0,0, 0, -90, 0.5"
     })
     @MethodSource("dataRearTrackLeft")
-    void testRearTrackLeft(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
+    void testRearTrackLeft(float x, float y, int robotDeg, int targetDeg, float targetDistance) {
         // Given a robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And a robot heading
         Angle robotDir = Angle.fromDeg(robotDeg);
         // And a world target direction
         Angle targetDir = Angle.fromDeg(targetDeg).add(robotDir);
         // And a tracking target
-        Point2D headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
-        Point2D target = targetDir.atDouble(headPosition, targetDistance);
+        Point2D.Float headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
+        Point2D.Float target = targetDir.at(headPosition, targetDistance);
         // And a sim robot connected and robotConfigured
         robot.robotPos(x, y);
         robot.robotDir(robotDir);
@@ -614,16 +614,16 @@ class SimRobotTest {
             "0,0, 0, 0, 0.2"
     })
     @MethodSource("dataFrontTrackNear")
-    void testRearTrackNear(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
+    void testRearTrackNear(float x, float y, int robotDeg, int targetDeg, float targetDistance) {
         // Given a robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And a robot heading
         Angle robotDir = Angle.fromDeg(robotDeg);
         // And a world target direction
         Angle targetDir = Angle.fromDeg(targetDeg).add(robotDir);
         // And a tracking target
-        Point2D headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
-        Point2D target = targetDir.atDouble(headPosition, targetDistance);
+        Point2D.Float headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
+        Point2D.Float target = targetDir.at(headPosition, targetDistance);
         // And a sim robot connected and robotConfigured
         robot.robotPos(x, y);
         robot.robotDir(robotDir);
@@ -653,16 +653,16 @@ class SimRobotTest {
             "0,0, 0, 90, 0.5"
     })
     @MethodSource("dataRearTrackRight")
-    void testRearTrackRight(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
+    void testRearTrackRight(float x, float y, int robotDeg, int targetDeg, float targetDistance) {
         // Given a robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And a robot heading
         Angle robotDir = Angle.fromDeg(robotDeg);
         // And a world target direction
         Angle targetDir = Angle.fromDeg(targetDeg).add(robotDir);
         // And a tracking target
-        Point2D headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
-        Point2D target = targetDir.atDouble(headPosition, targetDistance);
+        Point2D.Float headPosition = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotDir);
+        Point2D.Float target = targetDir.at(headPosition, targetDistance);
         // And a sim robot connected and robotConfigured
         robot.robotPos(x, y);
         robot.robotDir(robotDir);
@@ -696,7 +696,7 @@ class SimRobotTest {
 
         // When scan 90 DEG
         robot.syncConnect();
-        Point2D target = new Point2D.Double(-1, -1);
+        Point2D.Float target = new Point2D.Float(-1, -1);
         robot.track(false, target);
         waitForMessages(() -> robot.simulate(), lidars);
         WheellyLidarMessage lidar = lidars.getLast();
@@ -726,9 +726,9 @@ class SimRobotTest {
             "0,0, -180, 30"
     })
     @MethodSource("dataRotate")
-    void testRotate(double x, double y, int robotDeg, int targetDeg) {
+    void testRotate(float x, float y, int robotDeg, int targetDeg) {
         // Given a robot direction
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
         // And a target direction
         Angle targetDir = Angle.fromDeg(targetDeg).add(robotDir);
@@ -892,11 +892,11 @@ class SimRobotTest {
     @MethodSource({
             "dataFar",
     })
-    void testSpeedBackward(int robotDeg, int targetAngle, double targetDistance) {
+    void testSpeedBackward(int robotDeg, int targetAngle, float targetDistance) {
         // Given a robot connected and robotConfigured
         Angle robotDirection = Angle.fromDeg(robotDeg);
         this.robot.robotDir(robotDirection);
-        Point2D target = robotDirection.opposite().atDouble(ORIGIN, MAX_DISTANCE);
+        Point2D.Float target = robotDirection.opposite().at(ORIGIN, MAX_DISTANCE);
 
         // When move to 0 DEG at max power
         long rt = 10000;
@@ -905,8 +905,8 @@ class SimRobotTest {
         robot.simulate();
 
         // Then the location should be the expected location
-        double expDistance = MAX_ACC / JBOX_SCALE / 2 * INTERVAL * INTERVAL * 1e-3 * 1e-3;
-        Point2D expLocation = robotDirection.opposite().atDouble(ORIGIN, expDistance);
+        float expDistance = MAX_ACC / JBOX_SCALE / 2 * INTERVAL * INTERVAL * 1e-3f * 1e-3f;
+        Point2D.Float expLocation = robotDirection.opposite().at(ORIGIN, expDistance);
 
         assertThat(robot.location(), pointCloseTo(expLocation, MM));
     }
@@ -915,11 +915,11 @@ class SimRobotTest {
     @MethodSource({
             "dataFar",
     })
-    void testSpeedForward(int robotDeg, int targetAngle, double targetDistance) {
+    void testSpeedForward(int robotDeg, int targetAngle, float targetDistance) {
         // Given a robot connected and robotConfigured
         Angle robotDirection = Angle.fromDeg(robotDeg);
         this.robot.robotDir(robotDirection);
-        Point2D target = robotDirection.atDouble(ORIGIN, MAX_DISTANCE);
+        Point2D.Float target = robotDirection.at(ORIGIN, MAX_DISTANCE);
 
         // When move to 0 DEG at max power
         long rt = 10000;
@@ -928,8 +928,8 @@ class SimRobotTest {
         robot.simulate();
 
         // Then the location should be the expected location
-        double expDistance = MAX_ACC / JBOX_SCALE / 2 * INTERVAL * INTERVAL * 1e-3 * 1e-3;
-        Point2D expLocation = robotDirection.atDouble(ORIGIN, expDistance);
+        float expDistance = MAX_ACC / JBOX_SCALE / 2 * INTERVAL * INTERVAL * 1e-3f * 1e-3f;
+        Point2D.Float expLocation = robotDirection.at(ORIGIN, expDistance);
 
         assertThat(robot.location(), pointCloseTo(expLocation, MM));
     }
@@ -937,13 +937,13 @@ class SimRobotTest {
     @Test
     void testSpeedRotate() {
         // Given a robot connected and robotConfigured
-        double force = MAX_ACC / JBOX_SCALE * ROBOT_MASS;
-        double torque = force * ROBOT_TRACK;
-        //double torque = MAX_TORQUE;
-        double inertia = ROBOT_MASS / 2 * ROBOT_RADIUS * ROBOT_RADIUS;
-        double angularAcc = torque / inertia;
-        double expectedDir = angularAcc * INTERVAL * INTERVAL * 1e-3 * 1e-3;
-        //double timeToTurnaround = (PI * 2) / (expectedDir / INTERVAL / 1e-3);
+        float force = MAX_ACC / JBOX_SCALE * ROBOT_MASS;
+        float torque = force * ROBOT_TRACK;
+        //float torque = MAX_TORQUE;
+        float inertia = ROBOT_MASS / 2 * ROBOT_RADIUS * ROBOT_RADIUS;
+        float angularAcc = torque / inertia;
+        float expectedDir = angularAcc * INTERVAL * INTERVAL * 1e-3f * 1e-3f;
+        //float timeToTurnaround = (PI * 2) / (expectedDir / INTERVAL / 1e-3);
 
         // When rotate to -180 DEG
         long rt = 10000;
@@ -952,7 +952,7 @@ class SimRobotTest {
         robot.simulate();
 
         // Then the robot direction should be the expected
-        double robotDirection = robot.direction().toRad();
-        assertThat(robotDirection, closeTo(expectedDir, expectedDir / 10));
+        float robotDirection = robot.direction().toRad();
+        assertThat((double) robotDirection, closeTo(expectedDir, expectedDir / 10));
     }
 }

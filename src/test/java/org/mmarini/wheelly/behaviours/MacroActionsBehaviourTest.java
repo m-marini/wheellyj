@@ -149,9 +149,9 @@ class MacroActionsBehaviourTest {
         // Given a map
         builder.applyMap(DIRECT_MARKER_MAP);
         // And the marker location
-        Point2D marker = new Point2D.Double(0, -2);
+        Point2D.Float marker = new Point2D.Float(0, -2);
         // And the target location
-        Point2D target = new Point2D.Double(0.8, -2.2);
+        Point2D.Float target = new Point2D.Float(0.8f, -2.2f);
         // robot target head
         Angle robotHead = Angle.direction(target, marker).add(HEAD_DIR);
 

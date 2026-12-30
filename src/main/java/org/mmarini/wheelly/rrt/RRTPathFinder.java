@@ -35,7 +35,6 @@ import java.util.*;
 
 import static java.lang.Math.sqrt;
 import static java.util.Objects.requireNonNull;
-import static org.mmarini.Utils.toFloat;
 import static org.mmarini.wheelly.perception.CellFilter.near;
 import static org.mmarini.wheelly.swing.BaseShape.ROBOT_RADIUS;
 
@@ -61,7 +60,7 @@ public class RRTPathFinder {
 
     public static RRTPathFinder createUnknownTargets(Config config, OccupancyMap map, CollisionMap checker, float safetyDistance,
                                                      Random random) {
-        Point2D.Float initial = toFloat(config.initial());
+        Point2D.Float initial = config.initial();
         CellFilter<OccupancyMap> f = CellFilter.unknownCell()
                 .and(
                         near(initial, ROBOT_RADIUS + map.topology().resolution())
@@ -210,7 +209,7 @@ public class RRTPathFinder {
      * @return the {@link Point2D} representing the starting coordinate of the path
      */
     public Point2D.Float initial() {
-        return toFloat(config.initial());
+        return config.initial();
     }
 
     /**
@@ -394,7 +393,7 @@ public class RRTPathFinder {
      * the shortest path found, or {@code null} if no goals have been reached
      */
     public List<Point2D.Float> path() {
-        Point2D.Float initial = toFloat(config.initial());
+        Point2D.Float initial = config.initial();
         return rrt.goals()
                 .stream()
                 .map(goal -> rrt.path(initial, goal))

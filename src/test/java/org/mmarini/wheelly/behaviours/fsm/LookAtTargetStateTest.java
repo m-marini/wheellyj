@@ -82,16 +82,16 @@ class LookAtTargetStateTest {
     @ParameterizedTest
     @CsvSource({"0,0,0, 45,1"})
     @MethodSource("dataLookAtTarget")
-    void testLookAtFrontTarget(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
+    void testLookAtFrontTarget(float x, float y, int robotDeg, int targetDeg, float targetDistance) {
         // Given ...
-        Point2D.Double robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
 
         Angle robotHead0 = Angle.fromDeg(robotDeg);
-        Point2D headLoc0 = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotHead0);
+        Point2D.Float headLoc0 = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotHead0);
         Angle targetHead0 = robotHead0.add(Angle.fromDeg(targetDeg));
-        Point2D target = targetHead0.atDouble(headLoc0, targetDistance);
+        Point2D.Float target = targetHead0.at(headLoc0, targetDistance);
 
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init
@@ -143,16 +143,16 @@ class LookAtTargetStateTest {
     @ParameterizedTest
     @CsvSource({"0,0,0, 45,1"})
     @MethodSource("dataLookAtTarget")
-    void testLookAtRearTarget(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
+    void testLookAtRearTarget(float x, float y, int robotDeg, int targetDeg, float targetDistance) {
         // Given ...
-        Point2D.Double robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
 
         Angle robotHead0 = Angle.fromDeg(robotDeg);
-        Point2D headLoc0 = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotHead0);
+        Point2D.Float headLoc0 = DEFAULT_ROBOT_SPEC.headLocation(robotLocation, robotHead0);
         Angle targetHead0 = robotHead0.add(Angle.fromDeg(targetDeg));
-        Point2D target = targetHead0.atDouble(headLoc0, targetDistance);
+        Point2D.Float target = targetHead0.at(headLoc0, targetDistance);
 
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init

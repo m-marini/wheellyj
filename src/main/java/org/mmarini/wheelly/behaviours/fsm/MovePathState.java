@@ -113,7 +113,7 @@ public class MovePathState extends AbstractContactEventState<MotionStatus> {
      * @param context the current operational context of the finite state machine
      * @param target  the {@link Point2D} co-ordinates of the target waypoint
      */
-    private void moveTo(FSMContext context, Point2D target) {
+    private void moveTo(FSMContext context, Point2D.Float target) {
         RobotStatus robotStatus = context.worldModel().robotStatus();
         Angle targetRelDir = Angle.direction(robotStatus.location(), target)
                 .sub(robotStatus.direction());

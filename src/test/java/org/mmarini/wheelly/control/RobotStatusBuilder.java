@@ -42,37 +42,37 @@ import static org.mmarini.wheelly.storage.serde.InferenceFileReader.DEFAULT_SUPP
 import static org.mmarini.wheelly.utils.Utils.m2mm;
 
 public class RobotStatusBuilder {
-    public static final double GRID_SIZE = 0.2;
+    public static final float GRID_SIZE = 0.2f;
 
     private long time;
     private int robotDirDeg;
     private int headAngle;
-    private double frontDistance;
-    private double rearDistance;
+    private float frontDistance;
+    private float rearDistance;
     private boolean canMoveForward;
     private boolean canMoveBackward;
     private boolean rearSensor;
     private boolean frontSensor;
-    private double leftPps;
-    private double rightPps;
-    private Point2D robotLocation;
+    private float leftPps;
+    private float rightPps;
+    private Point2D.Float robotLocation;
     private long lidarTime;
     private MotionStatusId motionStatus;
     private int targetDeg;
-    private Point2D target;
+    private Point2D.Float target;
     private HeadStatusId headStatus;
-    private Point2D headTarget;
+    private Point2D.Float headTarget;
     private int headTargetDeg;
     private int markerId;
 
     public RobotStatusBuilder() {
         this.canMoveBackward = this.canMoveForward = this.frontSensor = this.rearSensor = true;
         this.time = 1;
-        this.robotLocation = new Point2D.Double();
+        this.robotLocation = new Point2D.Float();
         this.markerId = UNKNOWN_MARKER;
         motionStatus = HALT;
         headStatus = FIX_DIRECTION;
-        this.target = this.headTarget = new Point2D.Double();
+        this.target = this.headTarget = new Point2D.Float();
     }
 
     public RobotStatusBuilder addTime(long deltaTime) {
@@ -80,18 +80,18 @@ public class RobotStatusBuilder {
         return this;
     }
 
-    public RobotStatusBuilder backward(double distance) {
-        robotLocation = robotDir().opposite().atDouble(robotLocation, distance);
+    public RobotStatusBuilder backward(float distance) {
+        robotLocation = robotDir().opposite().at(robotLocation, distance);
         return this;
     }
 
     public RobotStatus build() {
-        double xPulses = RobotSpec.distance2Pulse(robotLocation.getX());
-        double yPulses = RobotSpec.distance2Pulse(robotLocation.getY());
-        double xTarget = RobotSpec.distance2Pulse(target.getX());
-        double yTarget = RobotSpec.distance2Pulse(target.getY());
-        double xHeadTarget = RobotSpec.distance2Pulse(headTarget.getX());
-        double yHeadTarget = RobotSpec.distance2Pulse(headTarget.getY());
+        float xPulses = RobotSpec.distance2Pulse(robotLocation.x);
+        float yPulses = RobotSpec.distance2Pulse(robotLocation.y);
+        float xTarget = RobotSpec.distance2Pulse(target.x);
+        float yTarget = RobotSpec.distance2Pulse(target.y);
+        float xHeadTarget = RobotSpec.distance2Pulse(headTarget.x);
+        float yHeadTarget = RobotSpec.distance2Pulse(headTarget.y);
         WheellyMotionMessage motion = new WheellyMotionMessage(time,
                 xPulses,
                 yPulses,
@@ -121,12 +121,12 @@ public class RobotStatusBuilder {
         return this;
     }
 
-    public RobotStatusBuilder forward(double distance) {
-        robotLocation = robotDir().atDouble(robotLocation, distance);
+    public RobotStatusBuilder forward(float distance) {
+        robotLocation = robotDir().at(robotLocation, distance);
         return this;
     }
 
-    public RobotStatusBuilder frontDistance(double frontDistance) {
+    public RobotStatusBuilder frontDistance(float frontDistance) {
         this.frontDistance = frontDistance;
         this.lidarTime = time;
         return this;
@@ -149,8 +149,8 @@ public class RobotStatusBuilder {
      * the updated builder if the calculated distance is valid (non-negative),
      * otherwise returns the unmodified builder
      */
-    public RobotStatusBuilder frontDistance(Point2D location, double deltaDistance) {
-        double distance = DEFAULT_ROBOT_SPEC.frontLidarLocation(robotLocation, robotDir(), headAngle())
+    public RobotStatusBuilder frontDistance(Point2D.Float location, float deltaDistance) {
+        float distance = (float)DEFAULT_ROBOT_SPEC.frontLidarLocation(robotLocation, robotDir(), headAngle())
                 .distance(location) + deltaDistance;
         return distance >= 0
                 ? frontDistance(distance)
@@ -183,7 +183,7 @@ public class RobotStatusBuilder {
         return this;
     }
 
-    public RobotStatusBuilder headTarget(Point2D target) {
+    public RobotStatusBuilder headTarget(Point2D.Float target) {
         this.headTarget = target;
         return this;
     }
@@ -203,7 +203,7 @@ public class RobotStatusBuilder {
         return this;
     }
 
-    public RobotStatusBuilder rearDistance(double rearDistance) {
+    public RobotStatusBuilder rearDistance(float rearDistance) {
         this.rearDistance = rearDistance;
         this.lidarTime = time;
         return this;
@@ -223,16 +223,16 @@ public class RobotStatusBuilder {
         return this;
     }
 
-    public RobotStatusBuilder robotLocation(Point2D robotLocation) {
+    public RobotStatusBuilder robotLocation(Point2D.Float robotLocation) {
         this.robotLocation = robotLocation;
         return this;
     }
 
-    public Point2D robotLocation() {
+    public Point2D.Float robotLocation() {
         return this.robotLocation;
     }
 
-    public RobotStatusBuilder robotSpeed(double leftPps, double rightPps) {
+    public RobotStatusBuilder robotSpeed(float leftPps, float rightPps) {
         this.leftPps = leftPps;
         this.rightPps = rightPps;
         return this;
@@ -247,7 +247,7 @@ public class RobotStatusBuilder {
         return this;
     }
 
-    public RobotStatusBuilder target(Point2D target) {
+    public RobotStatusBuilder target(Point2D.Float target) {
         this.target = target;
         return this;
     }

@@ -50,7 +50,7 @@ public interface SensorLabel {
     float DEFAULT_VELOCITY_THRESHOLD = 0.01f;
     String SCHEMA_NAME = "https://mmarini.org/wheelly/objective-sensor-label-schema-0.1";
     int DEFAULT_SENSOR_RANGE = 0;
-    double DEFAULT_REWARD = 1d;
+    float DEFAULT_REWARD = 1;
     String MIN_DISTANCE_ID = "minDistance";
     String MAX_DISTANCE_ID = "maxDistance";
     String VELOCITY_THRESHOLD_ID = "velocityThreshold";
@@ -68,11 +68,11 @@ public interface SensorLabel {
      */
     static RewardFunction create(JsonNode root, Locator locator) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
-        double minDistance = locator.path(MIN_DISTANCE_ID).getNode(root).asDouble();
-        double maxDistance = locator.path(MAX_DISTANCE_ID).getNode(root).asDouble();
-        double velocityThreshold = locator.path(VELOCITY_THRESHOLD_ID).getNode(root).asDouble(DEFAULT_VELOCITY_THRESHOLD);
+        float minDistance = (float) locator.path(MIN_DISTANCE_ID).getNode(root).asDouble();
+        float maxDistance = (float) locator.path(MAX_DISTANCE_ID).getNode(root).asDouble();
+        float velocityThreshold = (float) locator.path(VELOCITY_THRESHOLD_ID).getNode(root).asDouble(DEFAULT_VELOCITY_THRESHOLD);
         Angle sensorRange = Angle.fromDeg(locator.path(SENSOR_RANGE_ID).getNode(root).asInt(DEFAULT_SENSOR_RANGE));
-        double reward = locator.path(REWARD_ID).getNode(root).asDouble(DEFAULT_REWARD);
+        float reward = (float) locator.path(REWARD_ID).getNode(root).asDouble(DEFAULT_REWARD);
         return label(minDistance, maxDistance, velocityThreshold, sensorRange, reward);
     }
 
@@ -88,14 +88,14 @@ public interface SensorLabel {
      * @param reward            the reward value assigned in case of a matched goal
      * @return the lambda expression implementing the {@link RewardFunction}
      */
-    static RewardFunction label(double minDistance, double maxDistance,
-                                double velocityThreshold,
+    static RewardFunction label(float minDistance, float maxDistance,
+                                float velocityThreshold,
                                 Angle sensorRange,
-                                double reward) {
+                                float reward) {
         return (s0, a, s1) -> {
             // the environment supports radar map
             RobotStatus robotStatus = s1.worldModel().robotStatus();
-            double frontDistance = robotStatus.frontDistance();
+            float frontDistance = robotStatus.frontDistance();
             Point2D robotLocation = robotStatus.location();
             // Get the nearest marker
             Optional<FiducialMarker> marker = s1.worldModel().markers().values().stream()

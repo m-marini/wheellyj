@@ -40,7 +40,7 @@ import java.awt.geom.Point2D;
  * @param distance  the front distance (m)
  * @param timestamp the timestamp (ms)
  */
-public record SensorSignal(Point2D location, Angle direction, double distance,
+public record SensorSignal(Point2D.Float location, Angle direction, float distance,
                            long timestamp
 ) {
 
@@ -54,8 +54,8 @@ public record SensorSignal(Point2D location, Angle direction, double distance,
     /**
      * Returns the front location or null if distance = 0
      */
-    public Point2D obstacleLocation() {
-        return distance > 0 ? direction.atDouble(location, distance) : null;
+    public Point2D.Float obstacleLocation() {
+        return distance > 0 ? direction.at(location, distance) : null;
     }
 
 }

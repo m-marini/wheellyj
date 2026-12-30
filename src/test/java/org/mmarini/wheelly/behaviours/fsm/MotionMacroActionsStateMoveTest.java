@@ -119,19 +119,19 @@ class MotionMacroActionsStateMoveTest {
 
     @ParameterizedTest
     @MethodSource("dataRobot")
-    void testDisengaged(double x, double y, int robotDeg) {
+    void testDisengaged(float x, float y, int robotDeg) {
         // Given a robot
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
-        double targetRange = builder.robotLocation(robotLocation)
+        float targetRange = builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .canMoveForward(false)
                 .buildWorldModel()
                 .robotStatus()
                 .robotSpec()
                 .targetRange();
-        Point2D target1 = robotDir.opposite().atDouble(robotLocation, targetRange + DEFAULT_SAFE_DISTANCE);
-        Point2D target2 = robotDir.opposite().atDouble(robotLocation, targetRange + DEFAULT_SAFE_DISTANCE + MOVE_DISTANCE);
+        Point2D.Float target1 = robotDir.opposite().at(robotLocation, targetRange + DEFAULT_SAFE_DISTANCE);
+        Point2D.Float target2 = robotDir.opposite().at(robotLocation, targetRange + DEFAULT_SAFE_DISTANCE + MOVE_DISTANCE);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init
                 .add(builder)
@@ -221,7 +221,7 @@ class MotionMacroActionsStateMoveTest {
         // Given the map
         builder.setRadarDimension(17)
                 .applyMap(EXPLORE_MAP);
-        Point2D target = new Point2D.Double(-1.2, 0);
+        Point2D.Float target = new Point2D.Float(-1.2f, 0);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init
                 .add(builder)
@@ -294,11 +294,11 @@ class MotionMacroActionsStateMoveTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testMicroBacward(double x, double y, int robotDeg) {
+    void testMicroBacward(float x, float y, int robotDeg) {
         // Given robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And location target point
-        Point2D target = Angle.fromDeg(robotDeg).opposite().atDouble(robotLocation, DEFAULT_MICRO_DISTANCE + DEFAULT_TARGET_RANGE);
+        Point2D.Float target = Angle.fromDeg(robotDeg).opposite().at(robotLocation, DEFAULT_MICRO_DISTANCE + DEFAULT_TARGET_RANGE);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
@@ -358,11 +358,11 @@ class MotionMacroActionsStateMoveTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testMicroForward(double x, double y, int robotDeg) {
+    void testMicroForward(float x, float y, int robotDeg) {
         // Given robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And location target point
-        Point2D target = Angle.fromDeg(robotDeg).atDouble(robotLocation, DEFAULT_MICRO_DISTANCE + DEFAULT_TARGET_RANGE);
+        Point2D.Float target = Angle.fromDeg(robotDeg).at(robotLocation, DEFAULT_MICRO_DISTANCE + DEFAULT_TARGET_RANGE);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
@@ -423,11 +423,11 @@ class MotionMacroActionsStateMoveTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testMicroForwardContact(double x, double y, int robotDeg) {
+    void testMicroForwardContact(float x, float y, int robotDeg) {
         // Given robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And location target point
-        Point2D target = Angle.fromDeg(robotDeg).atDouble(robotLocation, DEFAULT_MICRO_DISTANCE + DEFAULT_TARGET_RANGE);
+        Point2D.Float target = Angle.fromDeg(robotDeg).at(robotLocation, DEFAULT_MICRO_DISTANCE + DEFAULT_TARGET_RANGE);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
@@ -488,7 +488,7 @@ class MotionMacroActionsStateMoveTest {
         // Given the map
         builder.setRadarDimension(17)
                 .applyMap(MARKER_MAP);
-        Point2D target = new Point2D.Double(-0.4, 0);
+        Point2D.Float target = new Point2D.Float(-0.4f, 0);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init
                 .add(builder)
@@ -602,7 +602,7 @@ class MotionMacroActionsStateMoveTest {
         // Given the map
         builder.setRadarDimension(17)
                 .applyMap(OBSTACLE_MAP);
-        Point2D target = new Point2D.Double(-0.4, 0);
+        Point2D.Float target = new Point2D.Float(-0.4f, 0);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init
                 .add(builder)

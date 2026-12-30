@@ -56,7 +56,7 @@ import static java.util.Objects.requireNonNull;
  * @param vertices       the array of quad-tree or grid vertices used for spatial calculations
  * @param verticesByCell the mapping of cell indices to their corresponding vertex indices
  */
-public record GridTopology(Point2D center, int width, int height, double cellSize, QVect[] vertices,
+public record GridTopology(Point2D.Float center, int width, int height, float cellSize, QVect[] vertices,
                            int[][] verticesByCell) {
     /**
      * Creates a new {@code GridTopology} instance, automatically initialising its vertices
@@ -68,7 +68,7 @@ public record GridTopology(Point2D center, int width, int height, double cellSiz
      * @param gridSize the side length of each square cell
      * @return a newly initialised {@code GridTopology} instance
      */
-    public static GridTopology create(Point2D center, int width, int height, double gridSize) {
+    public static GridTopology create(Point2D.Float center, int width, int height, float gridSize) {
         QVect[] vertices = AreaExpression.createQVertices(center, width, height, gridSize);
         int[][] verticesByCell = AreaExpression.createVerticesIndices(width, height);
         return new GridTopology(center, width, height, gridSize, vertices, verticesByCell);
@@ -371,6 +371,6 @@ public record GridTopology(Point2D center, int width, int height, double cellSiz
     }
 
     public SquareGridTopology toSquareGridTopology() {
-        return  SquareGridTopology.fromCentre((float) center.getX(), (float) center.getY(), max(width, height), (float) cellSize);
+        return  SquareGridTopology.fromCentre(center.x, center.x, max(width, height), cellSize);
     }
 }

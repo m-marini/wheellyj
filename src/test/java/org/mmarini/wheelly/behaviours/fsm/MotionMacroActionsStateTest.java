@@ -84,9 +84,9 @@ class MotionMacroActionsStateTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testCommitment(double x, double y, int robotDeg) {
+    void testCommitment(float x, float y, int robotDeg) {
         // Given robot location and direction
-        Point2D.Double robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .moving(true)
@@ -185,9 +185,9 @@ class MotionMacroActionsStateTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testContinue(double x, double y, int robotDeg) {
+    void testContinue(float x, float y, int robotDeg) {
         // Given robot location and direction
-        Point2D.Double robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         builder.robotLocation(robotLocation)
                 .moving(true)
                 .robotDir(robotDeg);
@@ -252,9 +252,9 @@ class MotionMacroActionsStateTest {
     @CsvSource({
             "0,0,0"
     })
-    void testHalt(double x, double y, int robotDeg) {
+    void testHalt(float x, float y, int robotDeg) {
         // Given robot location and direction
-        Point2D.Double robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
 

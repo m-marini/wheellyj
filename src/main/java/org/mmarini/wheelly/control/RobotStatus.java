@@ -144,8 +144,8 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
      * @param worldPoint the target space coordinates to translate
      * @return a new {@link Point2D} mapped relative to the robot's immediate frame of reference
      */
-    public Point2D egocentric(Point2D worldPoint) {
-        return egocentricTransform().transform(worldPoint, null);
+    public Point2D.Float egocentric(Point2D.Float worldPoint) {
+        return (Point2D.Float) egocentricTransform().transform(worldPoint, null);
     }
 
     /**
@@ -154,9 +154,9 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
      * @return the local reference {@link AffineTransform} matrix
      */
     public AffineTransform egocentricTransform() {
-        AffineTransform transfom = AffineTransform.getRotateInstance(direction().toRad());
-        transfom.translate(-location().getX(), -location().getY());
-        return transfom;
+        AffineTransform transform = AffineTransform.getRotateInstance(direction().toRad());
+        transform.translate(-location().getX(), -location().getY());
+        return transform;
     }
 
     /**
@@ -164,7 +164,7 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
      *
      * @return the front obstruction proximity (m)
      */
-    public double frontDistance() {
+    public float frontDistance() {
         return mm2m(lidarMessage.frontDistance());
     }
 
@@ -173,7 +173,7 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
      *
      * @return the spatial {@link Point2D} coordinate of the front scanning mechanism
      */
-    public Point2D frontLidarLocation() {
+    public Point2D.Float frontLidarLocation() {
         return robotSpec.frontLidarLocation(lidarMessage.robotLocation(), lidarMessage.robotYaw(), lidarMessage.headDirection());
     }
 
@@ -184,14 +184,14 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
      * @return an {@link Optional} containing the estimated centre {@link Point2D},
      * or empty if the front trajectory path is clear
      */
-    public Optional<Point2D> frontObstacleCentre(double radius) {
-        double dist = frontDistance();
+    public Optional<Point2D> frontObstacleCentre(float radius) {
+        float dist = frontDistance();
         if (dist == 0) {
             return Optional.empty();
         }
-        double d = (dist + radius);
-        Point2D location = frontLidarLocation();
-        return Optional.of(headAbsDirection().atDouble(location, d));
+        float d = (dist + radius);
+        Point2D.Float location = frontLidarLocation();
+        return Optional.of(headAbsDirection().at(location, d));
     }
 
     /**
@@ -233,7 +233,7 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
      *
      * @return the pivot {@link Point2D} location
      */
-    public Point2D headLocation() {
+    public Point2D.Float headLocation() {
         return robotSpec.headLocation(lidarMessage.robotLocation(), lidarMessage.robotYaw());
     }
 
@@ -260,7 +260,7 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
      *
      * @return the current velocity value (pulses per second)
      */
-    public double leftPps() {
+    public float leftPps() {
         return motionMessage.leftPps();
     }
 
@@ -278,7 +278,7 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
      *
      * @return the dead-reckoning tracking position {@link Point2D} (m)
      */
-    public Point2D location() {
+    public Point2D.Float location() {
         return motionMessage.location();
     }
 
@@ -296,7 +296,7 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
      *
      * @return the rear obstruction proximity (m)
      */
-    public double rearDistance() {
+    public float rearDistance() {
         return mm2m(lidarMessage.rearDistance());
     }
 
@@ -305,7 +305,7 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
      *
      * @return the spatial {@link Point2D} coordinate of the rear scanning mechanism
      */
-    public Point2D rearLidarLocation() {
+    public Point2D.Float rearLidarLocation() {
         return robotSpec.rearLidarLocation(lidarMessage.robotLocation(), lidarMessage.robotYaw(), lidarMessage.headDirection());
     }
 
@@ -316,14 +316,14 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
      * @return an {@link Optional} containing the estimated centre {@link Point2D},
      * or empty if the rear trajectory path is clear
      */
-    public Optional<Point2D> rearObstacleCentre(double radius) {
-        double dist = rearDistance();
+    public Optional<Point2D> rearObstacleCentre(float radius) {
+        float dist = rearDistance();
         if (dist == 0) {
             return Optional.empty();
         }
-        double d = (dist + radius);
-        Point2D location = rearLidarLocation();
-        return Optional.of(headAbsDirection().opposite().atDouble(location, d));
+        float d = (dist + radius);
+        Point2D.Float location = rearLidarLocation();
+        return Optional.of(headAbsDirection().opposite().at(location, d));
     }
 
     /**
@@ -349,7 +349,7 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
      *
      * @return the current velocity value (pulses per second)
      */
-    public double rightPps() {
+    public float rightPps() {
         return motionMessage.rightPps();
     }
 
@@ -448,8 +448,8 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
      *
      * @return the decoded supply battery voltage value (V)
      */
-    public double supplyVoltage() {
-        return decodeVoltage.applyAsDouble(supplyMessage.supplySensor());
+    public float supplyVoltage() {
+        return (float) decodeVoltage.applyAsDouble(supplyMessage.supplySensor());
     }
 
     /**
@@ -458,8 +458,8 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
      * @param egocentricPoint the local vector to translate
      * @return a new {@link Point2D} mapped onto the absolute world reference frame
      */
-    public Point2D worldPoint(Point2D egocentricPoint) {
-        return worldTransform().transform(egocentricPoint, null);
+    public Point2D.Float worldPoint(Point2D.Float egocentricPoint) {
+        return (Point2D.Float) worldTransform().transform(egocentricPoint, null);
     }
 
     /**
@@ -468,9 +468,9 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
      * @return the absolute universal reference {@link AffineTransform} translation matrix
      */
     public AffineTransform worldTransform() {
-        AffineTransform transfom = AffineTransform.getTranslateInstance(location().getX(), location().getY());
-        transfom.rotate(-direction().toRad());
-        return transfom;
+        AffineTransform transform = AffineTransform.getTranslateInstance(location().getX(), location().getY());
+        transform.rotate(-direction().toRad());
+        return transform;
     }
 
     /**
@@ -478,7 +478,7 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
      *
      * @return the dead-reckoning tracking value mapped in encoder pulses
      */
-    public double xPulse() {
+    public float xPulse() {
         return motionMessage.xPulses();
     }
 
@@ -487,7 +487,7 @@ public record RobotStatus(RobotSpec robotSpec, long robotTime, WheellyMotionMess
      *
      * @return the dead-reckoning tracking value mapped in encoder pulses
      */
-    public double yPulse() {
+    public float yPulse() {
         return motionMessage.yPulses();
     }
 }

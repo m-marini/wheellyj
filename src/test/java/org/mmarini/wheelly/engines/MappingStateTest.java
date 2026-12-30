@@ -102,7 +102,7 @@ class MappingStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataBlocked")
-    void testBlocked(double robotX, double robotY, int robotDeg, int headDeg) {
+    void testBlocked(float robotX, float robotY, int robotDeg, int headDeg) {
         // Given a robot status with both sensors not clear
         ProcessorContextApi context = new ProcessorContextBuilder(robotX, robotY, robotDeg, headDeg)
                 .canMoveForward(false)
@@ -125,7 +125,7 @@ class MappingStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataBlocked")
-    void testMarkerFound(double robotX, double robotY, int robotDeg, int headDeg) {
+    void testMarkerFound(float robotX, float robotY, int robotDeg, int headDeg) {
         // Given a robot status with both sensors not clear
         ProcessorContextApi context = new ProcessorContextBuilder(robotX, robotY, robotDeg, headDeg)
                 .addMarker(MARKER0, new Point2D.Float())
@@ -145,7 +145,7 @@ class MappingStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataFrontScan")
-    void testScanInit(double robotX, double robotY, int robotDeg) {
+    void testScanInit(float robotX, float robotY, int robotDeg) {
         // Given a robot status with head toward the front
         ProcessorContextBuilder builder = new ProcessorContextBuilder(robotX, robotY, robotDeg, 0);
         ProcessorContextApi ctx0 = builder.build();
@@ -176,7 +176,7 @@ class MappingStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}")
     @MethodSource("dataFrontScan")
-    void testScanLeft(double robotX, double robotY, int robotDeg) {
+    void testScanLeft(float robotX, float robotY, int robotDeg) {
         ProcessorContextBuilder builder = new ProcessorContextBuilder(robotX, robotY, robotDeg, 0);
         ProcessorContextApi ctx0 = builder.build();
 
@@ -326,7 +326,7 @@ class MappingStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataFrontScan")
-    void testScanRight(double robotX, double robotY, int robotDeg) {
+    void testScanRight(float robotX, float robotY, int robotDeg) {
         ProcessorContextBuilder builder = new ProcessorContextBuilder(robotX, robotY, robotDeg, 0);
         ProcessorContextApi ctx0 = builder.build();
 
@@ -464,7 +464,7 @@ class MappingStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataFrontScan")
-    void testTurn1(double robotX, double robotY, int robotDeg) {
+    void testTurn1(float robotX, float robotY, int robotDeg) {
         // Given a robot status with head toward the front
         ProcessorContextBuilder builder = new ProcessorContextBuilder(robotX, robotY, robotDeg, 0);
         ProcessorContextApi ctx0 = builder.build();
@@ -510,7 +510,7 @@ class MappingStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataFrontScan")
-    void testTurn3(double robotX, double robotY, int robotDeg) {
+    void testTurn3(float robotX, float robotY, int robotDeg) {
         ProcessorContextBuilder builder = new ProcessorContextBuilder(robotX, robotY, robotDeg, 0);
         ProcessorContextApi ctx0 = builder.build();
 
@@ -543,7 +543,7 @@ class MappingStateTest {
         assertThat(state.targetRobotDir(), angleCloseTo(robotDeg));
 
         // When turning robot half way the completion
-        int halfWayDir = Angle.fromDeg(robotDeg - (double) DEFAULT_TURN_ANGLE / 2).toIntDeg();
+        int halfWayDir = Angle.fromDeg(robotDeg - (float) DEFAULT_TURN_ANGLE / 2).toIntDeg();
         //status = status.setDirection(halfWayDir);
         builder = nextBuilder(builder, result.command())
                 .robotDir(halfWayDir);

@@ -55,8 +55,8 @@ class DisengageStateTest {
     public static final int COMMITMENT_TIME = 1000;
     public static final int SEED = 1234;
     public static final int NUM_RANDOM_TEST_CASES = 30;
-    public static final double SAFETY_DISTANCE = 0.5;
-    static final double MOVE_DISTANCE = 0.3;
+    public static final float SAFETY_DISTANCE = 0.5f;
+    static final float MOVE_DISTANCE = 0.3f;
 
     static Stream<Arguments> dataRobot() {
         return RandomArgumentsGenerator.create(SEED)
@@ -83,11 +83,11 @@ class DisengageStateTest {
 
     @ParameterizedTest
     @MethodSource("dataRobot")
-    void testBlocked(double x, double y, int robotDeg) {
+    void testBlocked(float x, float y, int robotDeg) {
         // Given a robot
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
-        double targetRange = builder.robotLocation(robotLocation)
+        float targetRange = builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .canMoveForward(false)
                 .canMoveBackward(false)
@@ -95,8 +95,8 @@ class DisengageStateTest {
                 .robotStatus()
                 .robotSpec()
                 .targetRange();
-        Point2D target1 = robotDir.atDouble(robotLocation, targetRange + SAFETY_DISTANCE);
-        Point2D target2 = robotDir.atDouble(robotLocation, targetRange + SAFETY_DISTANCE + MOVE_DISTANCE);
+        Point2D.Float target1 = robotDir.at(robotLocation, targetRange + SAFETY_DISTANCE);
+        Point2D.Float target2 = robotDir.at(robotLocation, targetRange + SAFETY_DISTANCE + MOVE_DISTANCE);
         MockFSMContext[] ctx = MockFSMContext.builder()
                 // rear contact
                 .add(builder)
@@ -158,19 +158,19 @@ class DisengageStateTest {
 
     @ParameterizedTest
     @MethodSource("dataRobot")
-    void testFrontContact(double x, double y, int robotDeg) {
+    void testFrontContact(float x, float y, int robotDeg) {
         // Given a robot
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
-        double targetRange = builder.robotLocation(robotLocation)
+        float targetRange = builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .canMoveForward(false)
                 .buildWorldModel()
                 .robotStatus()
                 .robotSpec()
                 .targetRange();
-        Point2D target1 = robotDir.opposite().atDouble(robotLocation, targetRange + SAFETY_DISTANCE);
-        Point2D target2 = robotDir.opposite().atDouble(robotLocation, targetRange + SAFETY_DISTANCE + MOVE_DISTANCE);
+        Point2D.Float target1 = robotDir.opposite().at(robotLocation, targetRange + SAFETY_DISTANCE);
+        Point2D.Float target2 = robotDir.opposite().at(robotLocation, targetRange + SAFETY_DISTANCE + MOVE_DISTANCE);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init
                 .add(builder)
@@ -247,19 +247,19 @@ class DisengageStateTest {
 
     @ParameterizedTest
     @MethodSource("dataRobot")
-    void testRearContact(double x, double y, int robotDeg) {
+    void testRearContact(float x, float y, int robotDeg) {
         // Given a robot
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
-        double targetRange = builder.robotLocation(robotLocation)
+        float targetRange = builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
                 .canMoveBackward(false)
                 .buildWorldModel()
                 .robotStatus()
                 .robotSpec()
                 .targetRange();
-        Point2D target1 = robotDir.atDouble(robotLocation, targetRange + SAFETY_DISTANCE);
-        Point2D target2 = robotDir.atDouble(robotLocation, targetRange + SAFETY_DISTANCE + MOVE_DISTANCE);
+        Point2D.Float target1 = robotDir.at(robotLocation, targetRange + SAFETY_DISTANCE);
+        Point2D.Float target2 = robotDir.at(robotLocation, targetRange + SAFETY_DISTANCE + MOVE_DISTANCE);
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init
                 .add(builder)

@@ -35,15 +35,15 @@ import java.awt.geom.Point2D;
 import static java.lang.String.format;
 import static java.util.Objects.requireNonNull;
 
-public record MotionStatus(MotionStatusId status, Angle targetDir, Point2D target) {
-    static final Point2D ORIGIN = new Point2D.Double();
+public record MotionStatus(MotionStatusId status, Angle targetDir, Point2D.Float target) {
+    static final Point2D.Float ORIGIN = new Point2D.Float();
     static final MotionStatus HALT = new MotionStatus(MotionStatusId.HALT, Angle.DEG0, ORIGIN);
 
-    public static MotionStatus backward(Point2D target) {
+    public static MotionStatus backward(Point2D.Float target) {
         return new MotionStatus(MotionStatusId.BACKWARD, Angle.DEG0, target);
     }
 
-    public static MotionStatus forward(Point2D target) {
+    public static MotionStatus forward(Point2D.Float target) {
         return new MotionStatus(MotionStatusId.FORWARD, Angle.DEG0, target);
     }
 

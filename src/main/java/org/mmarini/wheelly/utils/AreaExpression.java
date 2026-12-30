@@ -89,7 +89,7 @@ public interface AreaExpression {
      * @param direction the direction
      * @param width     the width
      */
-    static AreaExpression angle(Point2D a, Angle direction, Angle width) {
+    static AreaExpression angle(Point2D.Float a, Angle direction, Angle width) {
         return and(rightHalfPlane(a, direction.sub(width)),
                 rightHalfPlane(a, direction.add(width).opposite()));
     }
@@ -102,12 +102,12 @@ public interface AreaExpression {
      * @param fov       the field of view
      * @param size      the size of lateral bend (m)
      */
-    static AreaExpression angle(Point2D center, Angle direction, Angle fov, double size) {
+    static AreaExpression angle(Point2D.Float center, Angle direction, Angle fov, float size) {
         Angle halfFov = fov.div(2);
         Angle rightDir = direction.sub(halfFov);
-        Point2D rightPoint = rightDir.add(Angle.DEG270).atDouble(center, size);
+        Point2D.Float rightPoint = rightDir.add(Angle.DEG270).at(center, size);
         Angle leftDir = direction.add(halfFov);
-        Point2D leftPoint = leftDir.add(Angle.DEG90).atDouble(center, size);
+        Point2D.Float leftPoint = leftDir.add(Angle.DEG90).at(center, size);
         return and(rightHalfPlane(rightPoint, rightDir),
                 rightHalfPlane(leftPoint, leftDir.opposite()));
     }
@@ -118,9 +118,9 @@ public interface AreaExpression {
      * @param center the circle centre
      * @param radius the circle radius (m)
      */
-    static AreaExpression circle(Point2D center, double radius) {
-        double xc = center.getX();
-        double yc = center.getY();
+    static AreaExpression circle(Point2D.Float center, float radius) {
+        float xc = center.x;
+        float yc = center.y;
         QVect matrix = QVect.create(radius * radius - xc * xc - yc * yc,
                 2 * xc, 2 * yc,
                 -1, -1
@@ -158,17 +158,17 @@ public interface AreaExpression {
      * @param height   the height
      * @param gridSize the grid size (m)
      */
-    static QVect[] createQVertices(Point2D centre, int width, int height, double gridSize) {
+    static QVect[] createQVertices(Point2D.Float centre, int width, int height, float gridSize) {
         width++;
         height++;
         QVect[] result = new QVect[width * height];
         int idx = 0;
-        double x0 = centre.getX() - gridSize * (width - 1) / 2;
-        double y0 = centre.getY() - gridSize * (height - 1) / 2;
+        float x0 = centre.x - gridSize * (width - 1) / 2;
+        float y0 = centre.y - gridSize * (height - 1) / 2;
         for (int i = 0; i < height; i++) {
-            double y = y0 + i * gridSize;
+            float y = y0 + i * gridSize;
             for (int j = 0; j < width; j++) {
-                double x = x0 + j * gridSize;
+                float x = x0 + j * gridSize;
                 result[idx] = from(x, y);
                 idx++;
             }
@@ -286,7 +286,7 @@ public interface AreaExpression {
      * @param minDistance the minimum distance (m)
      * @param maxDistance the maximum distance (m)
      */
-    static AreaExpression radialSensorArea(Point2D from, Angle direction, Angle fov, double minDistance, double maxDistance) {
+    static AreaExpression radialSensorArea(Point2D.Float from, Angle direction, Angle fov, float minDistance, float maxDistance) {
         return AreaExpression.and(
                 AreaExpression.angle(from, direction, fov.div(2)),
                 AreaExpression.circle(from, maxDistance),
@@ -304,7 +304,7 @@ public interface AreaExpression {
      * @param innerRadius the radius of sensitive inner area (m)
      * @param outerRadius the radius of sensitive outer area (m)
      */
-    static AreaExpression radialSensorArea(Point2D from, Angle direction, Angle fov, double size, double innerRadius, double outerRadius) {
+    static AreaExpression radialSensorArea(Point2D.Float from, Angle direction, Angle fov, float size, float innerRadius, float outerRadius) {
         return AreaExpression.and(
                 AreaExpression.angle(from, direction, fov, size),
                 AreaExpression.rightHalfPlane(from, direction.add(Angle.DEG270)),
@@ -320,16 +320,16 @@ public interface AreaExpression {
      * @param b         B point
      * @param halfWidth the half width (m)
      */
-    static AreaExpression rectangle(Point2D a, Point2D b, double halfWidth) {
+    static AreaExpression rectangle(Point2D.Float a, Point2D.Float b, float halfWidth) {
         Angle direction = Angle.direction(a, b);
         Angle left = direction.add(Angle.DEG270);
-        Point2D leftPoint = new Point2D.Double(
-                a.getX() + left.sin() * halfWidth,
-                a.getY() + left.cos() * halfWidth
+        Point2D.Float leftPoint = new Point2D.Float(
+                a.x+ left.sin() * halfWidth,
+                a.y + left.cos() * halfWidth
         );
-        Point2D rightPoint = new Point2D.Double(
-                a.getX() - left.sin() * halfWidth,
-                a.getY() - left.cos() * halfWidth
+        Point2D.Float rightPoint = new Point2D.Float(
+                a.x - left.sin() * halfWidth,
+                a.y - left.cos() * halfWidth
         );
         return and(
                 rightHalfPlane(leftPoint, direction),
@@ -344,7 +344,7 @@ public interface AreaExpression {
      * @param point     the point
      * @param direction the direction
      */
-    static AreaExpression.Leaf rightHalfPlane(Point2D point, Angle direction) {
+    static AreaExpression.Leaf rightHalfPlane(Point2D.Float point, Angle direction) {
         QVect matrix = QVect.line(point, direction);
         return ineq(matrix);
     }
@@ -356,7 +356,7 @@ public interface AreaExpression {
      * @param end2      the second segment end
      * @param halfWidth the segment half width (m)
      */
-    static AreaExpression roundSegment(Point2D end1, Point2D end2, double halfWidth) {
+    static AreaExpression roundSegment(Point2D.Float end1, Point2D.Float end2, float halfWidth) {
         return AreaExpression.or(
                 rectangle(end1, end2, halfWidth),
                 circle(end1, halfWidth),
@@ -371,19 +371,19 @@ public interface AreaExpression {
      * @param p0       the extreme
      * @param p1       the extreme
      */
-    static IntStream segment(GridTopology topology, Point2D p0, Point2D p1) {
+    static IntStream segment(GridTopology topology, Point2D.Float p0, Point2D.Float p1) {
         if (p0.equals(p1)) {
             int idx = topology.indexOf(p0);
             return idx >= 0 ? IntStream.of(idx) : IntStream.empty();
         }
-        double dx = p1.getX() - p0.getX();
-        double dy = p1.getY() - p0.getY();
+        float dx = p1.x- p0.x;
+        float dy = p1.y - p0.y;
         int w = topology.width();
         IntStream.Builder builder = IntStream.builder();
         if (abs(dx) >= abs(dy)) {
             // Scan horizontally along x
             if (dx < 0) {
-                Point2D tmp = p1;
+                Point2D.Float tmp = p1;
                 p1 = p0;
                 p0 = tmp;
                 dy = -dy;
@@ -394,31 +394,31 @@ public interface AreaExpression {
             }
             int i = idx % w;
             int j = idx / w;
-            double grid = topology.cellSize();
-            double ox = -w * grid / 2;
-            double oy = -topology.height() * grid / 2;
-            double x0 = p0.getX();
-            double y0 = p0.getY();
-            double x1 = p1.getX();
-            double y1 = p1.getY();
-            double m = (y1 - y0) / (x1 - x0);
-            double p = -x0 * m + y0;
+            float grid = topology.cellSize();
+            float ox = -w * grid / 2;
+            float oy = -topology.height() * grid / 2;
+            float x0 = p0.x;
+            float y0 = p0.y;
+            float x1 = p1.x;
+            float y1 = p1.y;
+            float m = (y1 - y0) / (x1 - x0);
+            float p = -x0 * m + y0;
             for (; ; ) {
                 i++;
                 // Compute x left edge
-                double x = i * grid + ox;
+                float x = i * grid + ox;
                 if (x > x1) {
                     break;
                 }
                 x = (i + 1) * grid + ox;
                 // Compute y intersection
-                double y = x * m + p;
+                float y = x * m + p;
                 if (topology.contains(j, i)) {
                     builder.add(i + j * w);
                 }
                 if (dy >= 0) {
                     // Compute upper y edge
-                    double yc = (j + 1) * grid + oy;
+                    float yc = (j + 1) * grid + oy;
                     if (y >= yc) {
                         // intersect in upper cell
                         j++;
@@ -428,7 +428,7 @@ public interface AreaExpression {
                     }
                 } else {
                     // Compute lower y edge
-                    double yc = j * grid + oy;
+                    float yc = j * grid + oy;
                     if (y <= yc) {
                         // intersect in upper cell
                         j--;
@@ -441,7 +441,7 @@ public interface AreaExpression {
         } else {
             // Scan vertically along y
             if (dy < 0) {
-                Point2D tmp = p1;
+                Point2D.Float tmp = p1;
                 p1 = p0;
                 p0 = tmp;
                 dx = -dx;
@@ -452,31 +452,31 @@ public interface AreaExpression {
             }
             int i = idx % w;
             int j = idx / w;
-            double grid = topology.cellSize();
-            double ox = -w * grid / 2;
-            double oy = -topology.height() * grid / 2;
-            double x0 = p0.getX();
-            double y0 = p0.getY();
-            double x1 = p1.getX();
-            double y1 = p1.getY();
-            double m = (x1 - x0) / (y1 - y0);
-            double p = -y0 * m + x0;
+            float grid = topology.cellSize();
+            float ox = -w * grid / 2;
+            float oy = -topology.height() * grid / 2;
+            float x0 = p0.x;
+            float y0 = p0.y;
+            float x1 = p1.x;
+            float y1 = p1.y;
+            float m = (x1 - x0) / (y1 - y0);
+            float p = -y0 * m + x0;
             for (; ; ) {
                 j++;
                 // Compute y upper edge
-                double y = j * grid + oy;
+                float y = j * grid + oy;
                 if (y > y1) {
                     break;
                 }
                 y = (j + 1) * grid + oy;
                 // Compute x intersection
-                double x = y * m + p;
+                float x = y * m + p;
                 if (topology.contains(j, i)) {
                     builder.add(i + j * w);
                 }
                 if (dx >= 0) {
                     // Compute left x edge
-                    double xc = (i + 1) * grid + ox;
+                    float xc = (i + 1) * grid + ox;
                     if (x >= xc) {
                         // intersect in upper cell
                         i++;
@@ -486,7 +486,7 @@ public interface AreaExpression {
                     }
                 } else {
                     // Compute right x edge
-                    double xc = i * grid + ox;
+                    float xc = i * grid + ox;
                     if (x <= xc) {
                         // intersect in upper cell
                         i--;
@@ -621,7 +621,7 @@ public interface AreaExpression {
          *
          * @param point the point
          */
-        public boolean test(Point2D point) {
+        public boolean test(Point2D.Float point) {
             return test(from(point));
         }
     }

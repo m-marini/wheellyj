@@ -277,9 +277,9 @@ class MovePathStateTest {
     @ParameterizedTest
     @CsvSource({"0,0,0"})
     @MethodSource("dataRobot")
-    void testEmptyPath(double x, double y, int robotDeg) {
+    void testEmptyPath(float x, float y, int robotDeg) {
         // Given o robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And empty path
         Single<List<Point2D.Float>> singlePath = Single.just(List.<Point2D.Float>of())
                 .subscribeOn(Schedulers.io());
@@ -413,7 +413,7 @@ class MovePathStateTest {
                 // move to 2nd point
                 .add(builder.robotDir(heading1.toIntDeg())
                         .addTime(1)
-                        .forward(DISTANCE1 - 0.5)
+                        .forward(DISTANCE1 - 0.5f)
                         .canMoveForward(false))
                 // after complete
                 .add(builder.addTime(1))
@@ -466,9 +466,9 @@ class MovePathStateTest {
     @ParameterizedTest
     @CsvSource({"0,0,0"})
     @MethodSource("dataRobot")
-    void testPathError(double x, double y, int robotDeg) {
+    void testPathError(float x, float y, int robotDeg) {
         // Given o robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And empty path
         Single<List<Point2D.Float>> pathSupplier = Single.<List<Point2D.Float>>error(new IOException("Simulated error"))
                 .subscribeOn(Schedulers.io());

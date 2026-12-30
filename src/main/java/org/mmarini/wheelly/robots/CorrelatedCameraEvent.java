@@ -86,7 +86,7 @@ public record CorrelatedCameraEvent(CameraEvent cameraEvent, WheellyLidarMessage
     /**
      * Returns the marker distance or 0 if unable to locate the distance (m)
      */
-    public double markerDistance() {
+    public float markerDistance() {
         return mm2m(lidar.frontDistance());
     }
 

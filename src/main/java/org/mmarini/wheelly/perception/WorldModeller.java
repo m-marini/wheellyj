@@ -47,7 +47,6 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 import static java.util.Objects.requireNonNull;
-import static org.mmarini.Utils.toFloat;
 
 /**
  * Models the world by interpreting incoming sensor and event flows, maintaining the global
@@ -277,7 +276,7 @@ public class WorldModeller implements Perceptor {
         // Create the robot-relative radar map
         OccupancyMap map = model.occupancyMap();
         OccupancyMap egoMap = mapper.egocentricMap(map,
-                toFloat(robotStatus.location()), robotStatus.direction(),
+                robotStatus.location(), robotStatus.direction(),
                 egocentricTopology);
         CollisionMap collisionMap = CollisionMap.create(map);
         return model.egocentricMap(egoMap).collisionMap(collisionMap);
@@ -321,16 +320,16 @@ public class WorldModeller implements Perceptor {
      * @return a new {@link OccupancyMap} incorporating both the LiDAR and contact sensor updates
      */
     private OccupancyMap updatedOccupancyMap(OccupancyMap map, RobotStatus status) {
-        float frontDistance = (float) status.frontDistance();
+        float frontDistance = status.frontDistance();
         boolean frontSignal = frontDistance > 0 && frontDistance < status.robotSpec().maxRadarDistance();
-        float rearDistance = (float) status.rearDistance();
+        float rearDistance = status.rearDistance();
         boolean rearSignal = rearDistance > 0 && rearDistance < status.robotSpec().maxRadarDistance();
 
         OccupancyMap updatedMap = mapper.updateLidars(map, status.headAbsDirection(),
-                toFloat(status.frontLidarLocation()), frontDistance, frontSignal,
-                toFloat(status.rearLidarLocation()), rearDistance, rearSignal);
-        float contactDistance = (float) status.robotSpec().contactRadius();
-        updatedMap = mapper.updateContacts(updatedMap, toFloat(status.location()), status.direction(), contactDistance,
+                status.frontLidarLocation(), frontDistance, frontSignal,
+                status.rearLidarLocation(), rearDistance, rearSignal);
+        float contactDistance = status.robotSpec().contactRadius();
+        updatedMap = mapper.updateContacts(updatedMap, status.location(), status.direction(), contactDistance,
                 status.canMoveForward(), status.canMoveBackward());
         return updatedMap;
     }

@@ -104,16 +104,16 @@ public class RobotCheckUp {
     public static final long HALT_TIMEOUT = 500;
     public static final Angle ROTATION_TOLERANCE = Angle.fromDeg(6);
     public static final int TEST_SPEED = RobotSpec.MAX_PPS / 2;
-    public static final double MOVEMENT_DISTANCE = 0.6;
+    public static final float MOVEMENT_DISTANCE = 0.6f;
     public static final long MOVEMENT_DURATION = round(MOVEMENT_DISTANCE / DISTANCE_PER_PULSE / TEST_SPEED * 1000) + EXTENSION_DURATION;
-    public static final double DISTANCE_TOLERANCE = 0.25;
-    public static final double THRESHOLD_DISTANCE = 0.2;
+    public static final float DISTANCE_TOLERANCE = 0.25f;
+    public static final float THRESHOLD_DISTANCE = 0.2f;
     private static final Logger logger = LoggerFactory.getLogger(RobotCheckUp.class);
-    private static final Point2D CENTRE_TARGET = new Point2D.Double();
-    private static final Point2D NORTH_TARGET = new Point2D.Double(0, MOVEMENT_DISTANCE);
-    private static final Point2D EAST_TARGET = new Point2D.Double(MOVEMENT_DISTANCE, 0);
-    private static final Point2D SOUTH_TARGET = new Point2D.Double(0, -MOVEMENT_DISTANCE);
-    private static final Point2D WEST_TARGET = new Point2D.Double(-MOVEMENT_DISTANCE, 0);
+    private static final Point2D.Float CENTRE_TARGET = new Point2D.Float();
+    private static final Point2D.Float NORTH_TARGET = new Point2D.Float(0, MOVEMENT_DISTANCE);
+    private static final Point2D.Float EAST_TARGET = new Point2D.Float(MOVEMENT_DISTANCE, 0);
+    private static final Point2D.Float SOUTH_TARGET = new Point2D.Float(0, -MOVEMENT_DISTANCE);
+    private static final Point2D.Float WEST_TARGET = new Point2D.Float(-MOVEMENT_DISTANCE, 0);
 
     /**
      * Returns the command line arguments parser
@@ -213,8 +213,8 @@ public class RobotCheckUp {
             private long measureStart;
             private int sampleCount;
             private long scannerMoveTime;
-            private double totFrontDistance;
-            private double totRearDistance;
+            private float totFrontDistance;
+            private float totRearDistance;
 
             @Override
             public List<ScannerResult> apply(RobotStatus status) {
@@ -257,12 +257,12 @@ public class RobotCheckUp {
                         scannerMoveTime = time - measureStart;
                     }
                     // add distance accumulator and increase the measure counter
-                    double sensorFrontDistance = status.frontDistance();
+                    float sensorFrontDistance = status.frontDistance();
                     if (sensorFrontDistance > 0) {
                         totFrontDistance += sensorFrontDistance;
                         measureFrontCount++;
                     }
-                    double sensorRearDistance = status.rearDistance();
+                    float sensorRearDistance = status.rearDistance();
                     if (sensorRearDistance > 0) {
                         totRearDistance += sensorRearDistance;
                         measureRearCount++;
@@ -589,13 +589,13 @@ public class RobotCheckUp {
      * Runs the check-up
      */
     private void startScanCheckup() {
-        double headRangeRad = robot.robotSpec().headFOV().toDeg() / 2;
+        float headRangeRad = robot.robotSpec().headFOV().toDeg() / 2;
         checkupProcess = createCheckUpProcess(
                 // Scan from left to right for the head field of view
                 createCheckUpScanner(
                         IntStream.range(0, SCANNER_CHECK_NUMBER)
                                 .mapToObj(i ->
-                                        Angle.fromDeg((int) round(headRangeRad * 2 * i / (SCANNER_CHECK_NUMBER - 1) - headRangeRad))
+                                        Angle.fromDeg(round(headRangeRad * 2 * i / (SCANNER_CHECK_NUMBER - 1) - headRangeRad))
                                 ).toArray(Angle[]::new))
         );
     }
@@ -703,14 +703,14 @@ public class RobotCheckUp {
                     .max()
                     .orElse(0);
 
-            double minFrontDistance = Double.MAX_VALUE;
+            float minFrontDistance = Float.MAX_VALUE;
             Angle minFrontDistanceDirection = DEG0;
-            double maxFrontDistance = 0;
+            float maxFrontDistance = 0;
             Angle maxFrontDistanceDirection = DEG0;
             boolean validFrontSamples = false;
-            double minRearDistance = Double.MAX_VALUE;
+            float minRearDistance = Float.MAX_VALUE;
             Angle minRearDistanceDirection = DEG0;
-            double maxRearDistance = 0;
+            float maxRearDistance = 0;
             Angle maxRearDistanceDirection = DEG0;
             boolean validRearSamples = false;
             for (int i = 1; i < scannerResults.size(); i++) {
@@ -751,8 +751,8 @@ public class RobotCheckUp {
                     .filter(Predicate.not(RotateResult::valid))
                     .count();
             Angle maxDirectionError = DEG0;
-            double maxLocationError = 0;
-            double maxRotationSpeed = 0;
+            float maxLocationError = 0;
+            float maxRotationSpeed = 0;
             for (RotateResult r : rotateResults) {
                 if (r.imuFailure == 0) {
                     if (r.directionError.sub(maxDirectionError).positive()) {
@@ -770,7 +770,7 @@ public class RobotCheckUp {
             long numMovementFailure = moveResults.stream()
                     .filter(Predicate.not(MovementResult::valid))
                     .count();
-            double maxMoveDistanceError = 0;
+            float maxMoveDistanceError = 0;
             for (MovementResult r : moveResults) {
                 if (r.imuFailure == 0) {
                     if (r.distanceError > maxMoveDistanceError) {
@@ -847,7 +847,7 @@ public class RobotCheckUp {
         }
     }
 
-    record MovementResult(Point2D target, boolean forwardDirection, long testDuration, double distanceError,
+    record MovementResult(Point2D target, boolean forwardDirection, long testDuration, float distanceError,
                           int imuFailure) {
         public boolean valid() {
             return distanceError <= DISTANCE_TOLERANCE
@@ -858,9 +858,9 @@ public class RobotCheckUp {
     /**
      * Rotation result
      */
-    record RotateResult(long testDuration, Angle targetDir, Angle directionError, double locationError,
+    record RotateResult(long testDuration, Angle targetDir, Angle directionError, float locationError,
                         Angle rotationAngle, int imuFailure) {
-        public double speed() {
+        public float speed() {
             return abs(rotationAngle.toDeg()) / testDuration * 1000;
         }
 
@@ -876,8 +876,8 @@ public class RobotCheckUp {
      * Scanner result
      */
     record ScannerResult(Angle direction, long testDuration, boolean valid, long moveTime,
-                         double averageFrontDistance,
-                         double averageRearDistance, int imuFailure) {
+                         float averageFrontDistance,
+                         float averageRearDistance, int imuFailure) {
     }
 
     class CompositeCheckupProcess implements Function<RobotStatus, FinalResult> {
@@ -902,7 +902,7 @@ public class RobotCheckUp {
          *
          * @param target the target location
          */
-        public CompositeCheckupProcess addBackwardTest(Point2D target) {
+        public CompositeCheckupProcess addBackwardTest(Point2D.Float target) {
             checkList.add(new Predicate<>() {
                 private long moveStart;
                 private Point2D startLocation;
@@ -921,7 +921,7 @@ public class RobotCheckUp {
                     }
                     // Check for maximum distance travelled or test timeout or obstacle found
                     Point2D pos = status.location();
-                    double distance = pos.distance(target);
+                    float distance = (float) pos.distance(target);
                     if (distance <= THRESHOLD_DISTANCE
                             || time >= moveStart + MOVEMENT_DURATION
                             || !(status.canMoveForward() || status.canMoveBackward())) {
@@ -951,10 +951,10 @@ public class RobotCheckUp {
          *
          * @param target the target location
          */
-        public CompositeCheckupProcess addForwardTest(Point2D target) {
+        public CompositeCheckupProcess addForwardTest(Point2D.Float target) {
             checkList.add(new Predicate<>() {
                 private long moveStart;
-                private Point2D startLocation;
+                private Point2D.Float startLocation;
 
                 @Override
                 public boolean test(RobotStatus status) {
@@ -970,7 +970,7 @@ public class RobotCheckUp {
                     }
                     // Check for maximum distance travelled or test timeout or obstacle found
                     Point2D pos = status.location();
-                    double distance = pos.distance(target);
+                    float distance = (float) pos.distance(target);
                     if (distance <= THRESHOLD_DISTANCE
                             || time >= moveStart + MOVEMENT_DURATION
                             || !(status.canMoveForward() || status.canMoveBackward())) {
@@ -1025,7 +1025,7 @@ public class RobotCheckUp {
                         Angle directionError = dir.sub(direction);
                         Angle rotationAngle = dir.sub(startAngle);
                         // Computes distance error
-                        double distanceError = status.location().distance(startLocation);
+                        float distanceError = (float) status.location().distance(startLocation);
                         // Create the test result
                         rotateResults.add(new RotateResult(time - rotationStart, direction, directionError, distanceError, rotationAngle, status.imuFailure()));
                         // Stop robot
@@ -1048,7 +1048,7 @@ public class RobotCheckUp {
                     }
                     Angle directionError = dir.sub(direction);
                     Angle rotationAngle = dir.sub(startAngle);
-                    double distanceError = status.location().distance(startLocation);
+                    float distanceError = (float) status.location().distance(startLocation);
                     // Check for direction
                     if (directionError.isFront(robot.robotSpec().directionRange())) {
                         // Rotation completed: generate the test result

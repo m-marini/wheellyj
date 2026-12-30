@@ -41,9 +41,9 @@ public class ProcessorContextBuilder extends WorldModelBuilder<ProcessorContextB
                 .setRadarResolution(RADAR_RESOLUTION);
     }
 
-    public ProcessorContextBuilder(double robotX, double robotY, int robotDeg, int headDeg) {
+    public ProcessorContextBuilder(float robotX, float robotY, int robotDeg, int headDeg) {
         this();
-        robotLocation(new Point2D.Double(robotX, robotY))
+        robotLocation(new Point2D.Float(robotX, robotY))
                 .robotDir(robotDeg)
                 .headAngle(headDeg);
     }
@@ -53,7 +53,7 @@ public class ProcessorContextBuilder extends WorldModelBuilder<ProcessorContextB
         return new MockProcessorContext(buildWorldModel());
     }
 
-    public ProcessorContextBuilder robotLocation(double robotX, double robotY) {
-        return robotLocation(new Point2D.Double(robotX, robotY));
+    public ProcessorContextBuilder robotLocation(float robotX, float robotY) {
+        return robotLocation(new Point2D.Float(robotX, robotY));
     }
 }

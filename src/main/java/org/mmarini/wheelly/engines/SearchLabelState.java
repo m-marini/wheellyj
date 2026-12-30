@@ -29,7 +29,6 @@
 package org.mmarini.wheelly.engines;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import org.mmarini.Utils;
 import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.perception.CollisionMap;
 import org.mmarini.wheelly.perception.FiducialMarker;
@@ -45,7 +44,6 @@ import java.awt.geom.Point2D;
 import java.util.Random;
 import java.util.function.Function;
 
-import static org.mmarini.Utils.toFloat;
 import static org.mmarini.wheelly.rrt.RRTPathFinder.FREE_PROB;
 import static org.mmarini.wheelly.rrt.RRTPathFinder.NEAREST_TARGET_PROB;
 
@@ -121,10 +119,9 @@ public class SearchLabelState extends AbstractSearchAndMoveState {
             WorldModel worldModel = context.worldModel();
             OccupancyMap map = worldModel.occupancyMap();
             RobotStatus status = worldModel.robotStatus();
-            Point2D.Float robotLocation = toFloat(status.location());
+            Point2D.Float robotLocation = status.location();
             Point2D.Float[] markers = worldModel.markers().values().stream()
                     .map(FiducialMarker::location)
-                    .map(Utils::toFloat)
                     .toArray(Point2D.Float[]::new);
             RRTPathFinder.Config config1 = new RRTPathFinder.Config(growthDistance, NEAREST_TARGET_PROB, FREE_PROB, robotLocation);
             CollisionMap checker = worldModel.collisionMap();

@@ -296,7 +296,7 @@ class LabelStuckStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataBlocked")
-    void testBlocked(double robotX, double robotY, int robotDeg, int headDeg) {
+    void testBlocked(float robotX, float robotY, int robotDeg, int headDeg) {
         // Given a robot status with both sensors not clear
         ProcessorContextApi context = new ProcessorContextBuilder(robotX, robotY, robotDeg, headDeg)
                 .frontSensor(false)
@@ -319,7 +319,7 @@ class LabelStuckStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG, marker {4} DEG {5} m")
     @MethodSource("dataFrontMarker")
-    void testFrontMarker(double robotX, double robotY, int robotDeg, int headDeg, int markerDeg, double markerDistance) {
+    void testFrontMarker(float robotX, float robotY, int robotDeg, int headDeg, int markerDeg, float markerDistance) {
         // Given a robot status with front marker
         ProcessorContextApi context = new ProcessorContextBuilder(robotX, robotY, robotDeg, headDeg)
                 .addMarker(MARKER0, markerDeg, markerDistance)
@@ -345,7 +345,7 @@ class LabelStuckStateTest {
     @ParameterizedTest(name = "[{index}] R=@({0}, {1}) R{2}, H={3} DEG, M={4} DEG, {5} m, dD={6}m")
     @MethodSource({"dataFrontMarkerUncorrelatedFar",
             "dataFrontMarkerUncorrelatedNear"})
-    void testFrontMarkerUncorrelated(double robotX, double robotY, int robotDeg, int headDeg, int markerDeg, double markerDistance, double deltaFrontDistance) {
+    void testFrontMarkerUncorrelated(float robotX, float robotY, int robotDeg, int headDeg, int markerDeg, float markerDistance, float deltaFrontDistance) {
         // Given a robot status with front marker
 
         // When init state
@@ -369,7 +369,7 @@ class LabelStuckStateTest {
             "dataFrontLeftMarker",
             "dataRearLeftMarker",
             "dataRearRightMarker"})
-    void testLateralMarker(double robotX, double robotY, int robotDeg, int headDeg, int markerDeg, double markerDistance) {
+    void testLateralMarker(float robotX, float robotY, int robotDeg, int headDeg, int markerDeg, float markerDistance) {
         // Given a robot status with front marker
         ProcessorContextApi context = new ProcessorContextBuilder(robotX, robotY, robotDeg, headDeg)
                 .addMarker(MARKER0, markerDeg, markerDistance)
@@ -398,7 +398,7 @@ class LabelStuckStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG, marker {4} DEG D{5}")
     @MethodSource("dataTargetNotInRange")
-    void testMarkerNotInRange(double robotX, double robotY, int robotDeg, int headDeg, int markerDeg, double markerDistance) {
+    void testMarkerNotInRange(float robotX, float robotY, int robotDeg, int headDeg, int markerDeg, float markerDistance) {
         // Given a robot status with front marker
         ProcessorContextApi context = new ProcessorContextBuilder(robotX, robotY, robotDeg, headDeg)
                 .addMarker(MARKER0, markerDeg, markerDistance)
@@ -419,7 +419,7 @@ class LabelStuckStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataBlocked")
-    void testNoTarget(double robotX, double robotY, int robotDeg, int headDeg) {
+    void testNoTarget(float robotX, float robotY, int robotDeg, int headDeg) {
         // Given a robot status with robot location, direction head direction, marker direction relative the robot,
         // marker distance relative the robot
         ProcessorContextApi context = new ProcessorContextBuilder(robotX, robotY, robotDeg, headDeg)
@@ -444,8 +444,8 @@ class LabelStuckStateTest {
             "dataTooCloseRearLeftMarker",
             "dataTooCloseRearRightMarker",
     })
-    void testTooCloseMarker(double robotX, double robotY, int robotDeg, int headDeg,
-                            int markerDeg, double markerDistance) {
+    void testTooCloseMarker(float robotX, float robotY, int robotDeg, int headDeg,
+                            int markerDeg, float markerDistance) {
         // Given a robot status with robot location, direction head direction, marker direction relative the robot,
         // marker distance relative the robot
         ProcessorContextApi context = new ProcessorContextBuilder(robotX, robotY, robotDeg, headDeg)
@@ -467,7 +467,7 @@ class LabelStuckStateTest {
         // And the scan direction should be toward marker clamped by head fov
         assertThat(result.command().headStatus().direction(), angleCloseTo(headMarkerAngle(context)));
         // and the target-marker direction should be the same of robot marker
-        Point2D markerLocation = context.worldModel().markers().get(MARKER0).location();
+        Point2D.Float markerLocation = context.worldModel().markers().get(MARKER0).location();
         int targetMarkerDir = Angle.direction(result.command().motionStatus().target(), markerLocation).toIntDeg();
         assertEquals(targetMarkerDir, robotMarkerDir(context));
     }
@@ -479,7 +479,7 @@ class LabelStuckStateTest {
             "dataTooFarRearLeftMarker",
             "dataTooFarRearRightMarker"
     })
-    void testTooFarMarker(double robotX, double robotY, int robotDeg, int headDeg, int markerDeg, double markerDistance) {
+    void testTooFarMarker(float robotX, float robotY, int robotDeg, int headDeg, int markerDeg, float markerDistance) {
         // Given a robot status with both sensors not clear
         ProcessorContextApi context = new ProcessorContextBuilder(robotX, robotY, robotDeg, headDeg)
                 .addMarker(MARKER0, markerDeg, markerDistance)
@@ -500,7 +500,7 @@ class LabelStuckStateTest {
         // And the scan direction should be toward marker
         assertThat(result.command().headStatus().direction(), angleCloseTo(headMarkerAngle(context)));
         // and the target-marker direction should be the same of robot marker
-        Point2D markerLocation = context.worldModel().markers().get(MARKER0).location();
+        Point2D.Float markerLocation = context.worldModel().markers().get(MARKER0).location();
         int targetMarkerDir = Angle.direction(result.command().motionStatus().target(), markerLocation).toIntDeg();
         assertEquals(targetMarkerDir, robotMarkerDir(context));
     }

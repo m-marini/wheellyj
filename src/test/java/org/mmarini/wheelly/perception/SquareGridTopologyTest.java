@@ -36,8 +36,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import java.awt.geom.Point2D;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.closeTo;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mmarini.Matchers.closeTo;
 import static org.mmarini.Matchers.pointCloseTo;
 import static org.mmarini.wheelly.utils.Utils.MM;
 
@@ -204,10 +204,10 @@ class SquareGridTopologyTest {
             "1,0, 4, 0.7,-0.3",
             "0,1, 4, -0.3,0.7",
     })
-    void testFromCenter(float x, float y, int dimension, double x0, double y0) {
+    void testFromCenter(float x, float y, int dimension, float x0, float y0) {
         topology = SquareGridTopology.fromCentre(x, y, dimension, RESOLUTION);
-        assertThat((double) topology.x0(), closeTo(x0, MM));
-        assertThat((double) topology.y0(), closeTo(y0, MM));
+        assertThat(topology.x0(), closeTo(x0, MM));
+        assertThat(topology.y0(), closeTo(y0, MM));
     }
 
     @ParameterizedTest
@@ -237,7 +237,7 @@ class SquareGridTopologyTest {
             "0,-1, -0.6,-0.4",
             "-1,-1, -0.6,-0.6",
     })
-    void testLocation(int row, int col, double x, double y) {
+    void testLocation(int row, int col, float x, float y) {
         Point2D.Float p = topology.location(row, col);
         assertThat(p, pointCloseTo(x, y, MM));
     }

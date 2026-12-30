@@ -96,7 +96,7 @@ class OccupancyMapTest {
             "-0.2, -0.4,  -0.4, -0.2",
             "0.2, 0.4,  0.4, 0.4"
     })
-    void testFindNearest(float x, float y, double ex, double ey) {
+    void testFindNearest(float x, float y, float ex, float ey) {
         float ox = -0.4f;
         float oy = -0.2f;
         float ox1 = 0.4f;

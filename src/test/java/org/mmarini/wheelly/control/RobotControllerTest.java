@@ -98,11 +98,11 @@ class RobotControllerTest {
 
     @ParameterizedTest
     @MethodSource("dataMove")
-    void testBackward(int headDeg, int targetDeg, double targetDistance) {
+    void testBackward(int headDeg, int targetDeg, float targetDistance) {
 
         // Given a mock robot
         // and a controller
-        Point2D target = Angle.fromDeg(targetDeg).atDouble(new Point2D.Double(), targetDistance);
+        Point2D.Float target = Angle.fromDeg(targetDeg).at(new Point2D.Float(), targetDistance);
 
         PublishProcessor<RobotStatus> events = PublishProcessor.create();
         controller.addOnRobotStatus(events::onNext);
@@ -132,7 +132,7 @@ class RobotControllerTest {
         assertThat(states.getLast().robotTime(), greaterThanOrEqualTo(TEST_DURATION));
         assertEquals(headDeg, states.getLast().headDirection().toIntDeg());
         assertTrue(states.getLast().halt());
-        assertThat(states.getLast().location(), pointCloseTo(target, DEFAULT_TARGET_RANGE * Math.sqrt(2) + 1e-3));
+        assertThat(states.getLast().location(), pointCloseTo(target, DEFAULT_TARGET_RANGE * (float)Math.sqrt(2) + 1e-3f));
         assertThat(states.getLast().direction().opposite(), angleCloseTo(targetDeg, 10));
     }
 
@@ -166,11 +166,11 @@ class RobotControllerTest {
 
     @ParameterizedTest
     @MethodSource("dataMove")
-    void testForward(int headDeg, int targetDeg, double targetDistance) {
+    void testForward(int headDeg, int targetDeg, float targetDistance) {
 
         // Given a mock robot
         // and a controller
-        Point2D target = Angle.fromDeg(targetDeg).atDouble(new Point2D.Double(), targetDistance);
+        Point2D.Float target = Angle.fromDeg(targetDeg).at(new Point2D.Float(), targetDistance);
         PublishProcessor<RobotStatus> events = PublishProcessor.create();
         controller.addOnRobotStatus(events::onNext);
         // When start the controller
@@ -197,7 +197,7 @@ class RobotControllerTest {
         assertThat(states.getLast().robotTime(), greaterThanOrEqualTo(TEST_DURATION));
         assertEquals(headDeg, states.getLast().headDirection().toIntDeg());
         assertTrue(states.getLast().halt());
-        assertThat(states.getLast().location(), pointCloseTo(target, DEFAULT_TARGET_RANGE + 1e3));
+        assertThat(states.getLast().location(), pointCloseTo(target, DEFAULT_TARGET_RANGE + 1e3f));
         assertThat(states.getLast().direction(), angleCloseTo(targetDeg, 10));
     }
 
@@ -234,7 +234,7 @@ class RobotControllerTest {
 
     @ParameterizedTest
     @MethodSource("dataMove")
-    void testRotate(int headDeg, int targetDeg, double targetDistance) {
+    void testRotate(int headDeg, int targetDeg, float targetDistance) {
 
         // Given a mock robot
         PublishProcessor<RobotStatus> events = PublishProcessor.create();

@@ -28,17 +28,11 @@
 
 package org.mmarini.wheelly.robots;
 
-import io.reactivex.rxjava3.schedulers.Timed;
 import org.mmarini.wheelly.utils.Angle;
 
 import java.awt.geom.Point2D;
 import java.util.Objects;
-import java.util.concurrent.TimeUnit;
 
-import static java.lang.Double.parseDouble;
-import static java.lang.Integer.parseInt;
-import static java.lang.Long.parseLong;
-import static java.lang.String.format;
 import static java.util.Objects.requireNonNull;
 import static org.mmarini.wheelly.robots.RobotSpec.pulses2Location;
 
@@ -68,106 +62,18 @@ import static org.mmarini.wheelly.robots.RobotSpec.pulses2Location;
  * @param location       the mapped 2D coordinate point representing the robot position
  * @param target         the mapped 2D coordinate point representing the target position
  */
-public record WheellyMotionMessage(long time, double xPulses, double yPulses,
-                                   int directionDeg, double leftPps, double rightPps, int imuFailure,
+public record WheellyMotionMessage(long time, float xPulses, float yPulses,
+                                   int directionDeg, float leftPps, float rightPps, int imuFailure,
                                    MotionStatusId status,
                                    int targetDeg, int leftTargetPps, int rightTargetPps, int leftPower, int rightPower,
-                                   double xTarget, double yTarget, Angle direction,
-                                   Angle targetDir, Point2D location, Point2D target)
+                                   float xTarget, float yTarget, Angle direction,
+                                   Angle targetDir, Point2D.Float location, Point2D.Float target)
         implements WheellyMessage {
-    /**
-     * The mandatory number of expected parameters within a valid split status string.
-     */
-    public static final int NO_STATUS_PARAMS = 17;
     /**
      * A default telemetry message template initialised with zero values.
      */
     public static final WheellyMotionMessage DEFAULT_MESSAGE = new WheellyMotionMessage(0, 0, 0,
             0, 0, 0, 0, MotionStatusId.HALT, 0, 0, 0, 0, 0, 0, 0);
-
-    /**
-     * Creates a {@link WheellyMotionMessage} instance from a raw timed text string line
-     * by applying a fixed relative local time offset.
-     *
-     * @param line       the timed text line containing space-separated parameters
-     * @param timeOffset the relative time offset in milliseconds to be subtracted from the event time
-     * @return the initialised motion message instance
-     * @throws IllegalArgumentException if the split parameter count does not match {@link #NO_STATUS_PARAMS}
-     */
-    public static WheellyMotionMessage create(Timed<String> line, long timeOffset) {
-        long time = line.time(TimeUnit.MILLISECONDS);
-        String[] params = line.value().split(" ");
-        if (params.length != NO_STATUS_PARAMS) {
-            throw new IllegalArgumentException(format("Wrong motion message \"%s\" (#params=%d)", line.value(), params.length));
-        }
-
-        double x = parseDouble(params[2]);
-        double y = parseDouble(params[3]);
-        int robotDeg = parseInt(params[4]);
-
-        double left = parseDouble(params[5]);
-        double right = parseDouble(params[6]);
-
-        int imuFailure = Integer.parseInt(params[7]);
-        MotionStatusId status = MotionStatusId.values()[Integer.parseInt(params[8])];
-        int targetDeg = Integer.parseInt(params[9]);
-        int leftTargetPps = Integer.parseInt(params[11]);
-        int rightTargetPps = Integer.parseInt(params[12]);
-        int leftPower = Integer.parseInt(params[13]);
-        int rightPower = Integer.parseInt(params[14]);
-
-        double xTarget = parseDouble(params[15]);
-        double yTarget = parseDouble(params[16]);
-
-        long simTime = time - timeOffset;
-        return new WheellyMotionMessage(simTime, x, y,
-                robotDeg, left,
-                right, imuFailure,
-                status, targetDeg, leftTargetPps, rightTargetPps, leftPower, rightPower, xTarget, yTarget);
-    }
-
-    /**
-     * Creates a {@link WheellyMotionMessage} instance from a raw timed status string line,
-     * converting the remote timestamp using a clock converter.
-     *
-     * @param line           the timed status string wrapper received from the robot
-     * @param clockConverter the converter utilised to translate remote time into local simulation time
-     * @return the initialised motion message instance
-     * @throws IllegalArgumentException if the split parameter count does not match {@link #NO_STATUS_PARAMS}
-     */
-    public static WheellyMotionMessage create(Timed<String> line, ClockConverter clockConverter) {
-        String[] params = line.value().split(" ");
-        if (params.length != NO_STATUS_PARAMS) {
-            throw new IllegalArgumentException(format("Wrong motion message \"%s\" (#params=%d)", line.value(), params.length));
-        }
-
-        long remoteTime = parseLong(params[1]);
-        double x = parseDouble(params[2]);
-        double y = parseDouble(params[3]);
-        int robotDeg = parseInt(params[4]);
-
-        double left = parseDouble(params[5]);
-        double right = parseDouble(params[6]);
-
-        int imuFailure = Integer.parseInt(params[7]);
-        MotionStatusId status = MotionStatusId.values()[Integer.parseInt(params[8])];
-        int targetDeg = Integer.parseInt(params[9]);
-        int leftTargetPps = Integer.parseInt(params[11]);
-        int rightTargetPps = Integer.parseInt(params[12]);
-        int leftPower = Integer.parseInt(params[13]);
-        int rightPower = Integer.parseInt(params[14]);
-
-        double xTarget = parseDouble(params[15]);
-        double yTarget = parseDouble(params[16]);
-
-        long simTime = clockConverter.fromRemote(remoteTime);
-        return new WheellyMotionMessage(simTime, x,
-                y,
-                robotDeg, left,
-                right, imuFailure,
-                status, targetDeg, leftTargetPps, rightTargetPps, leftPower, rightPower,
-                xTarget, yTarget);
-    }
 
     /**
      * Initialises a {@link WheellyMotionMessage} with a reduced set of parameters,
@@ -190,9 +96,10 @@ public record WheellyMotionMessage(long time, double xPulses, double yPulses,
      * @param xTarget        the target position coordinates along the X axis measured in pulses
      * @param yTarget        the target position coordinates along the Y axis measured in pulses
      */
-    public WheellyMotionMessage(long time, double xPulses, double yPulses, int directionDeg,
-                                double leftPps, double rightPps, int imuFailure, MotionStatusId status,
-                                int targetDeg, int leftTargetPps, int rightTargetPps, int leftPower, int rightPower, double xTarget, double yTarget) {
+    public WheellyMotionMessage(long time, float xPulses, float yPulses, int directionDeg,
+                                float leftPps, float rightPps, int imuFailure, MotionStatusId status,
+                                int targetDeg, int leftTargetPps, int rightTargetPps, int leftPower, int rightPower,
+                                float xTarget, float yTarget) {
         this(time, xPulses, yPulses,
                 directionDeg, leftPps, rightPps, imuFailure, status, targetDeg, leftTargetPps, rightTargetPps,
                 leftPower, rightPower,
@@ -243,11 +150,12 @@ public record WheellyMotionMessage(long time, double xPulses, double yPulses,
      * @return a {@link WheellyMotionMessage} instance with the updated pulses,
      * or this instance if the pulses are unchanged
      */
-    public WheellyMotionMessage pulses(double xPulses, double yPulses) {
+    public WheellyMotionMessage pulses(float xPulses, float yPulses) {
         return xPulses != this.xPulses || yPulses != this.yPulses
                 ? new WheellyMotionMessage(time, xPulses, yPulses, directionDeg, leftPps, rightPps,
                 imuFailure, status, targetDeg, leftTargetPps, rightTargetPps,
-                leftPower, rightPower, xTarget, yTarget, direction, targetDir, pulses2Location(xPulses, yPulses), target)
+                leftPower, rightPower, xTarget, yTarget, direction, targetDir,
+                pulses2Location(xPulses, yPulses), target)
                 : this;
     }
 

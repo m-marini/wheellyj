@@ -38,11 +38,11 @@ import static java.lang.Math.*;
  * @param sin the x coordinate
  * @param cos the y coordinate
  */
-public record Angle(double sin, double cos) {
+public record Angle(float sin, float cos) {
     public static final Angle DEG0 = new Angle(0, 1);
     public static final Angle DEG90 = new Angle(1, 0);
-    public static final Angle DEG180 = new Angle(-0D, -1);
-    public static final Angle DEG270 = new Angle(-1, -0D);
+    public static final Angle DEG180 = new Angle(-0f, -1);
+    public static final Angle DEG270 = new Angle(-1, -0f);
 
     /**
      * Returns the direction from the given point to the other
@@ -50,8 +50,8 @@ public record Angle(double sin, double cos) {
      * @param from the departure point
      * @param to   the destination point
      */
-    public static Angle direction(Point2D from, Point2D to) {
-        return fromPoint(to.getX() - from.getX(), to.getY() - from.getY());
+    public static Angle direction(Point2D.Float from, Point2D.Float to) {
+        return fromPoint(to.x - from.x, to.y - from.y);
     }
 
     /**
@@ -59,8 +59,8 @@ public record Angle(double sin, double cos) {
      *
      * @param deg the degrees
      */
-    public static Angle fromDeg(double deg) {
-        return fromRad(toRadians(deg));
+    public static Angle fromDeg(float deg) {
+        return fromRad(deg * (float) PI / 180);
     }
 
     /**
@@ -69,13 +69,13 @@ public record Angle(double sin, double cos) {
      * @param x the abscissa
      * @param y the ordinate
      */
-    public static Angle fromPoint(double x, double y) {
+    public static Angle fromPoint(float x, float y) {
         if ((x == -0D)) {
             return y >= 0D ? DEG0 : DEG180;
         } else if ((y == -0D)) {
             return x >= 0D ? DEG90 : DEG270;
         } else {
-            double length = sqrt(x * x + y * y);
+            float length = (float) sqrt(x * x + y * y);
             return new Angle(x / length, y / length);
         }
     }
@@ -85,8 +85,8 @@ public record Angle(double sin, double cos) {
      *
      * @param vector the vector
      */
-    public static Angle fromPoint(Point2D vector) {
-        return fromPoint(vector.getX(), vector.getY());
+    public static Angle fromPoint(Point2D.Float vector) {
+        return fromPoint(vector.x, vector.y);
     }
 
     /**
@@ -94,7 +94,7 @@ public record Angle(double sin, double cos) {
      *
      * @param radians the radians
      */
-    public static Angle fromRad(double radians) {
+    public static Angle fromRad(float radians) {
         if (radians == -0D) {
             return DEG0;
         } else if (radians == -PI || radians == PI) {
@@ -104,7 +104,7 @@ public record Angle(double sin, double cos) {
         } else if (radians == -PI / 2) {
             return DEG270;
         } else {
-            return new Angle(Math.sin(radians), Math.cos(radians));
+            return new Angle((float) Math.sin(radians), (float) Math.cos(radians));
         }
     }
 
@@ -130,7 +130,7 @@ public record Angle(double sin, double cos) {
      *
      * @param other the other angle DEG
      */
-    public Angle add(double other) {
+    public Angle add(float other) {
         return add(fromRad(other));
     }
 
@@ -140,26 +140,14 @@ public record Angle(double sin, double cos) {
      *
      * @param other the other angle DEG
      */
-    public Angle addDeg(double other) {
+    public Angle addDeg(float other) {
         return add(fromDeg(other));
     }
 
     public Point2D.Float at(Point2D.Float centre, float distance) {
         return new Point2D.Float(
-                centre.x + distance * (float) sin,
-                centre.y + distance * (float) cos);
-    }
-
-    /**
-     * Returns the point at the given distance from centre to the direction
-     *
-     * @param centre   the centre
-     * @param distance the distance
-     */
-    public Point2D atDouble(Point2D centre, double distance) {
-        return new Point2D.Double(
-                centre.getX() + distance * sin,
-                centre.getY() + distance * cos);
+                centre.x + distance * sin,
+                centre.y + distance * cos);
     }
 
     /**
@@ -167,7 +155,7 @@ public record Angle(double sin, double cos) {
      *
      * @param scale scale factor
      */
-    public Angle div(double scale) {
+    public Angle div(float scale) {
         return Angle.fromRad(toRad() / scale);
     }
 
@@ -225,7 +213,7 @@ public record Angle(double sin, double cos) {
      * @param other the other complex
      * @param range the range interval RAD
      */
-    public boolean isCloseTo(Angle other, double range) {
+    public boolean isCloseTo(Angle other, float range) {
         return sub(other).isFront(range);
     }
 
@@ -234,8 +222,8 @@ public record Angle(double sin, double cos) {
      *
      * @param range range (RAD)
      */
-    public boolean isFront(double range) {
-        double abs = Math.abs(toRad());
+    public boolean isFront(float range) {
+        float abs = Math.abs(toRad());
         return abs <= range;
     }
 
@@ -285,7 +273,7 @@ public record Angle(double sin, double cos) {
      *
      * @param range range DEG
      */
-    public boolean isLeft(double range) {
+    public boolean isLeft(float range) {
         return isCloseTo(DEG270, range);
     }
 
@@ -310,7 +298,7 @@ public record Angle(double sin, double cos) {
      *
      * @param range range rad
      */
-    public boolean isRear(double range) {
+    public boolean isRear(float range) {
         return isCloseTo(DEG180, range);
     }
 
@@ -335,7 +323,7 @@ public record Angle(double sin, double cos) {
      *
      * @param range range DEG
      */
-    public boolean isRight(double range) {
+    public boolean isRight(float range) {
         return isCloseTo(DEG90, range);
     }
 
@@ -344,7 +332,7 @@ public record Angle(double sin, double cos) {
      *
      * @param scale the scale factor
      */
-    public Angle mul(double scale) {
+    public Angle mul(float scale) {
         return fromRad(toRad() * scale);
     }
 
@@ -390,7 +378,7 @@ public record Angle(double sin, double cos) {
      *
      * @param other the subtracted angle RAD
      */
-    public Angle sub(double other) {
+    public Angle sub(float other) {
         return sub(fromRad(other));
     }
 
@@ -399,40 +387,40 @@ public record Angle(double sin, double cos) {
      *
      * @param other the subtracted angle DEG
      */
-    public Angle subDeg(double other) {
+    public Angle subDeg(float other) {
         return sub(fromDeg(other));
     }
 
     /**
      * Returns the tangent of the angle (x/y)
      */
-    public double tan() {
+    public float tan() {
         return sin / cos;
     }
 
     /**
      * Returns the degrees
      */
-    public double toDeg() {
-        return toDegrees(toRad());
+    public float toDeg() {
+        return toRad() * 180 / (float) PI;
     }
 
     /**
      * Returns the integer angle degrees (DEG)
      */
     public int toIntDeg() {
-        int deg = (int) round(toDeg());
+        int deg = round(toDeg());
         return deg < 180 ? deg : deg - 360;
     }
 
     /**
      * Returns the radians
      */
-    public double toRad() {
-        if (sin == 0D) {
-            return cos >= 0 ? 0 : -PI;
+    public float toRad() {
+        if (sin == 0f) {
+            return cos >= 0 ? 0 : (float) -PI;
         } else {
-            return atan2(sin, cos);
+            return (float) atan2(sin, cos);
         }
     }
 

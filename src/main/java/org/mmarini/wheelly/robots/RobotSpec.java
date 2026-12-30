@@ -59,34 +59,34 @@ import static java.util.Objects.requireNonNull;
  * @param sendInterval       the send status interval (ms)
  * @param scanInterval       the scan interval (ms)
  */
-public record RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactRadius,
-                        Angle cameraFOV, Point2D headLocation, double frontLidarDistance,
-                        double rearLidarDistance, double cameraDistance,
-                        Angle headFOV, double targetRange, Angle directionRange,
+public record RobotSpec(float maxRadarDistance, Angle lidarFOV, float contactRadius,
+                        Angle cameraFOV, Point2D headLocation, float frontLidarDistance,
+                        float rearLidarDistance, float cameraDistance,
+                        Angle headFOV, float targetRange, Angle directionRange,
                         Angle maxRotRange,
                         int maxRotPps,
                         int maxSpeed,
-                        double decelerateDistance,
+                        float decelerateDistance,
                         long sendInterval,
                         long scanInterval) {
 
-    public static final double MAX_RADAR_DISTANCE = 2.0;
+    public static final float MAX_RADAR_DISTANCE = 2.0f;
     public static final int DEFAULT_LIDAR_FOV_DEG = 25;
-    public static final double DEFAULT_CONTACT_RADIUS = 180e-3;
+    public static final float DEFAULT_CONTACT_RADIUS = 180e-3f;
     public static final int DEFAULT_CAMERA_FOV_DEG = 60;
-    public static final double DEFAULT_HEAD_X = 0;
-    public static final double DEFAULT_HEAD_Y = 30e-3;
-    public static final double DEFAULT_FRONT_LIDAR_DISTANCE = 15e-3;
-    public static final double DEFAULT_REAR_LIDAR_DISTANCE = 15e-3;
-    public static final double DEFAULT_CAMERA_DISTANCE = 15e-3;
+    public static final float DEFAULT_HEAD_X = 0;
+    public static final float DEFAULT_HEAD_Y = 30e-3f;
+    public static final float DEFAULT_FRONT_LIDAR_DISTANCE = 15e-3f;
+    public static final float DEFAULT_REAR_LIDAR_DISTANCE = 15e-3f;
+    public static final float DEFAULT_CAMERA_DISTANCE = 15e-3f;
     public static final int DEFAULT_HEAD_FOV_DEG = 130;
     public static final int DEFAULT_DIRECTION_RANGE = 5;
-    public static final double DEFAULT_TARGET_RANGE = 0.1;
+    public static final float DEFAULT_TARGET_RANGE = 0.1f;
     public static final int DEFAULT_MAX_ROT_RANGE = 30;
     public static final int DEFAULT_MAX_ROT_PPS = 20;
     public static final int DEFAULT_SEND_INTERVAL = 500;
     public static final int DEFAULT_SCAN_INTERVAL = 500;
-    public static final double DEFAULT_DECELERATE_DISTANCE = 0.4;
+    public static final float DEFAULT_DECELERATE_DISTANCE = 0.4f;
 
     /**
      * Number of pulses per wheel root
@@ -95,11 +95,11 @@ public record RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactR
     /**
      * Wheel diameter (m)
      */
-    public static final double WHEEL_DIAMETER = 67e-3;
+    public static final float WHEEL_DIAMETER = 67e-3f;
     /**
      * Distance per pulse (m)
      */
-    public static final double DISTANCE_PER_PULSE = WHEEL_DIAMETER * PI / PULSES_PER_ROOT;
+    public static final float DISTANCE_PER_PULSE = WHEEL_DIAMETER * (float) PI / PULSES_PER_ROOT;
     /**
      * Unknown qr code
      */
@@ -115,12 +115,12 @@ public record RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactR
     /**
      * Robot track, distance between wheels (m)
      */
-    public static final double ROBOT_TRACK = 136e-3;
+    public static final float ROBOT_TRACK = 136e-3f;
 
     /**
      * Robot mass (Kg)
      */
-    public static final double ROBOT_MASS = 0.785;
+    public static final float ROBOT_MASS = 0.785f;
 
     public static final int DEFAULT_MAX_SPEED = 40;
     /**
@@ -167,11 +167,13 @@ public record RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactR
      * @param sendInterval       the send status interval (ms)
      * @param scanInterval       the scan interval (ms)
      */
-    public static RobotSpec create(double maxRadarDistance, int lidarFOVDeg, double contactRadius, int cameraFOVDeg,
-                                   double headX, double headY, double frontLidarDistance, double rearLidarDistance,
-                                   double cameraDistance, int headFOVDeg, double targetRange, int directionRangeDeg, int maxRotRange, int maxRotPps, int maxSpeed, double decelerateDistance, long sendInterval, long scanInterval) {
+    public static RobotSpec create(float maxRadarDistance, int lidarFOVDeg, float contactRadius, int cameraFOVDeg,
+                                   float headX, float headY, float frontLidarDistance, float rearLidarDistance,
+                                   float cameraDistance, int headFOVDeg, float targetRange, int directionRangeDeg,
+                                   int maxRotRange, int maxRotPps, int maxSpeed, float decelerateDistance,
+                                   long sendInterval, long scanInterval) {
         return new RobotSpec(maxRadarDistance, Angle.fromDeg(lidarFOVDeg), contactRadius, Angle.fromDeg(cameraFOVDeg),
-                new Point2D.Double(headX, headY), frontLidarDistance, rearLidarDistance, cameraDistance,
+                new Point2D.Float(headX, headY), frontLidarDistance, rearLidarDistance, cameraDistance,
                 Angle.fromDeg(headFOVDeg), targetRange, Angle.fromDeg(directionRangeDeg),
                 Angle.fromDeg(maxRotRange), maxRotPps, maxSpeed, decelerateDistance, sendInterval, scanInterval);
     }
@@ -181,7 +183,7 @@ public record RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactR
      *
      * @param distance the distance (m)
      */
-    public static double distance2Pulse(double distance) {
+    public static float distance2Pulse(float distance) {
         return distance / DISTANCE_PER_PULSE;
     }
 
@@ -193,21 +195,21 @@ public record RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactR
      */
     public static RobotSpec fromJson(JsonNode root, Locator locator) {
         int lidarFOV = locator.path("lidarFOV").getNode(root).asInt(DEFAULT_LIDAR_FOV_DEG);
-        double maxRadarDistance = locator.path("maxRadarDistance").getNode(root).asDouble();
+        float maxRadarDistance = (float) locator.path("maxRadarDistance").getNode(root).asDouble();
         int cameraFOV = locator.path("cameraFOV").getNode(root).asInt();
-        double contactRadius = locator.path("contactRadius").getNode(root).asDouble();
+        float contactRadius = (float) locator.path("contactRadius").getNode(root).asDouble();
         int headFOV = locator.path("headFOV").getNode(root).asInt(DEFAULT_HEAD_FOV_DEG);
-        double headX = locator.path("headX").getNode(root).asDouble(DEFAULT_HEAD_X);
-        double headY = locator.path("headY").getNode(root).asDouble(DEFAULT_HEAD_Y);
-        double frontLidarDistance = locator.path("frontLidarDistance").getNode(root).asDouble(DEFAULT_FRONT_LIDAR_DISTANCE);
-        double rearLidarDistance = locator.path("rearLidarDistance").getNode(root).asDouble(DEFAULT_REAR_LIDAR_DISTANCE);
-        double cameraDistance = locator.path("cameraDistance").getNode(root).asDouble(DEFAULT_CAMERA_DISTANCE);
-        double targetRange = locator.path("targetRange").getNode(root).asDouble(DEFAULT_TARGET_RANGE);
+        float headX = (float) locator.path("headX").getNode(root).asDouble(DEFAULT_HEAD_X);
+        float headY = (float) locator.path("headY").getNode(root).asDouble(DEFAULT_HEAD_Y);
+        float frontLidarDistance = (float) locator.path("frontLidarDistance").getNode(root).asDouble(DEFAULT_FRONT_LIDAR_DISTANCE);
+        float rearLidarDistance = (float) locator.path("rearLidarDistance").getNode(root).asDouble(DEFAULT_REAR_LIDAR_DISTANCE);
+        float cameraDistance = (float) locator.path("cameraDistance").getNode(root).asDouble(DEFAULT_CAMERA_DISTANCE);
+        float targetRange = (float) locator.path("targetRange").getNode(root).asDouble(DEFAULT_TARGET_RANGE);
         int directionRange = locator.path("directionRange").getNode(root).asInt(DEFAULT_DIRECTION_RANGE);
         int maxRotRange = locator.path("maxRotRange").getNode(root).asInt(DEFAULT_MAX_ROT_RANGE);
         int maxRotPps = locator.path("maxRotPps").getNode(root).asInt(DEFAULT_MAX_ROT_PPS);
         int maxSpeed = locator.path("maxSpeed").getNode(root).asInt(MAX_PPS);
-        double decelerateDistance = locator.path("decelerateDistance").getNode(root).asDouble(DEFAULT_DECELERATE_DISTANCE);
+        float decelerateDistance = (float) locator.path("decelerateDistance").getNode(root).asDouble(DEFAULT_DECELERATE_DISTANCE);
         long sendInterval = locator.path("sendInterval").getNode(root).asLong(DEFAULT_SEND_INTERVAL);
         long scanInterval = locator.path("scanInterval").getNode(root).asLong(DEFAULT_SEND_INTERVAL);
         return create(maxRadarDistance, lidarFOV, contactRadius, cameraFOV,
@@ -222,8 +224,8 @@ public record RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactR
      * @param x the abscissa (m)
      * @param y the ordinate (m)
      */
-    public static Point2D location2Pulses(double x, double y) {
-        return new Point2D.Double(distance2Pulse(x), distance2Pulse(y));
+    public static Point2D.Float location2Pulses(float x, float y) {
+        return new Point2D.Float(distance2Pulse(x), distance2Pulse(y));
     }
 
     /**
@@ -231,8 +233,8 @@ public record RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactR
      *
      * @param location the location (m)
      */
-    public static Point2D location2Pulses(Point2D location) {
-        return location2Pulses(location.getX(), location.getY());
+    public static Point2D.Float location2Pulses(Point2D.Float location) {
+        return location2Pulses(location.x, location.y);
     }
 
     /**
@@ -240,7 +242,7 @@ public record RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactR
      *
      * @param pulses the number of pulses
      */
-    public static double pulse2Distance(double pulses) {
+    public static float pulse2Distance(float pulses) {
         return pulses * DISTANCE_PER_PULSE;
     }
 
@@ -250,8 +252,8 @@ public record RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactR
      * @param xPulses the x pulse coordinate
      * @param yPulses the y pulse coordinate
      */
-    public static Point2D pulses2Location(double xPulses, double yPulses) {
-        return new Point2D.Double(pulse2Distance(xPulses), pulse2Distance(yPulses));
+    public static Point2D.Float pulses2Location(float xPulses, float yPulses) {
+        return new Point2D.Float(pulse2Distance(xPulses), pulse2Distance(yPulses));
     }
 
     /**
@@ -275,7 +277,7 @@ public record RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactR
      * @param sendInterval       the send status interval (ms)
      * @param scanInterval       the scan interval (ms)
      */
-    public RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactRadius, Angle cameraFOV, Point2D headLocation, double frontLidarDistance, double rearLidarDistance, double cameraDistance, Angle headFOV, double targetRange, Angle directionRange, Angle maxRotRange, int maxRotPps, int maxSpeed, double decelerateDistance, long sendInterval, long scanInterval) {
+    public RobotSpec(float maxRadarDistance, Angle lidarFOV, float contactRadius, Angle cameraFOV, Point2D headLocation, float frontLidarDistance, float rearLidarDistance, float cameraDistance, Angle headFOV, float targetRange, Angle directionRange, Angle maxRotRange, int maxRotPps, int maxSpeed, float decelerateDistance, long sendInterval, long scanInterval) {
         this.maxRadarDistance = maxRadarDistance;
         this.lidarFOV = requireNonNull(lidarFOV);
         this.contactRadius = contactRadius;
@@ -361,9 +363,9 @@ public record RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactR
      * @param robotDir      the robot direction
      * @param sensorDir     the relative sensor direction
      */
-    public Point2D cameraLocation(Point2D robotLocation, Angle robotDir, Angle sensorDir) {
-        return applyCameraView(new AffineTransform(), robotLocation, robotDir, sensorDir)
-                .transform(new Point2D.Double(), null);
+    public Point2D.Float cameraLocation(Point2D robotLocation, Angle robotDir, Angle sensorDir) {
+        return (Point2D.Float) applyCameraView(new AffineTransform(), robotLocation, robotDir, sensorDir)
+                .transform(new Point2D.Float(), null);
     }
 
     /**
@@ -373,8 +375,9 @@ public record RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactR
      * @param robotDir      the robot direction
      * @param sensorDir     the relative sensor direction
      */
-    public Point2D frontLidarLocation(Point2D robotLocation, Angle robotDir, Angle sensorDir) {
-        return applyFrontLidarView(new AffineTransform(), robotLocation, robotDir, sensorDir).transform(new Point2D.Double(), null);
+    public Point2D.Float frontLidarLocation(Point2D robotLocation, Angle robotDir, Angle sensorDir) {
+        return (Point2D.Float) applyFrontLidarView(new AffineTransform(), robotLocation, robotDir, sensorDir)
+                .transform(new Point2D.Float(), null);
     }
 
     /**
@@ -383,8 +386,9 @@ public record RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactR
      * @param robotLocation the robot location
      * @param robotDir      the robot direction
      */
-    public Point2D headLocation(Point2D robotLocation, Angle robotDir) {
-        return applyHeadView(new AffineTransform(), robotLocation, robotDir).transform(new Point2D.Double(), null);
+    public Point2D.Float headLocation(Point2D robotLocation, Angle robotDir) {
+        return (Point2D.Float) applyHeadView(new AffineTransform(), robotLocation,
+                robotDir).transform(new Point2D.Float(), null);
     }
 
     /**
@@ -394,7 +398,8 @@ public record RobotSpec(double maxRadarDistance, Angle lidarFOV, double contactR
      * @param robotDir      the robot direction
      * @param sensorDir     the relative sensor direction
      */
-    public Point2D rearLidarLocation(Point2D robotLocation, Angle robotDir, Angle sensorDir) {
-        return applyRearLidarView(new AffineTransform(), robotLocation, robotDir, sensorDir).transform(new Point2D.Double(), null);
+    public Point2D.Float rearLidarLocation(Point2D robotLocation, Angle robotDir, Angle sensorDir) {
+        return (Point2D.Float) applyRearLidarView(new AffineTransform(), robotLocation, robotDir, sensorDir)
+                .transform(new Point2D.Float(), null);
     }
 }

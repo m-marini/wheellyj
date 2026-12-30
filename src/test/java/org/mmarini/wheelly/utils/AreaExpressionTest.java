@@ -60,12 +60,12 @@ class AreaExpressionTest {
 
     public static final int HEIGHT = 8;
     public static final int WIDTH = 8;
-    public static final double GRID_SIZE = 1;
-    public static final GridTopology GRID_TOPOLOGY = GridTopology.create(new Point2D.Double(), WIDTH, HEIGHT, GRID_SIZE);
+    public static final float GRID_SIZE = 1;
+    public static final GridTopology GRID_TOPOLOGY = GridTopology.create(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
     public static final int SEED = 1234;
-    public static final double MAX_RADIAL_DISTANCE = 1.0;
+    public static final float MAX_RADIAL_DISTANCE = 1.0f;
     // distance between the centre and the sized centre
-    static final double CENTRES_DISTANCE = DEFAULT_OBSTACLE_RADIUS / sin(toRadians((double) DEFAULT_LIDAR_FOV_DEG / 2));
+    static final float CENTRES_DISTANCE = DEFAULT_OBSTACLE_RADIUS / (float) sin(toRadians((float) DEFAULT_LIDAR_FOV_DEG / 2));
     /**
      * <pre>
      *  C      B
@@ -88,9 +88,9 @@ class AreaExpressionTest {
      *  AC = sqrt(OA^2 + OC^2 + 2 OA OC cos(alpha))
      * </pre>
      */
-    static final double MAX_RADIAL_DISTANCE1 = sqrt(MAX_RADAR_DISTANCE * MAX_RADIAL_DISTANCE
+    static final float MAX_RADIAL_DISTANCE1 = (float) sqrt(MAX_RADAR_DISTANCE * MAX_RADIAL_DISTANCE
             + CENTRES_DISTANCE * CENTRES_DISTANCE
-            + 2 * CENTRES_DISTANCE * MAX_RADAR_DISTANCE * cos((double) DEFAULT_LIDAR_FOV_DEG / 2));
+            + 2 * CENTRES_DISTANCE * MAX_RADAR_DISTANCE * cos((float) DEFAULT_LIDAR_FOV_DEG / 2));
 
     public static Stream<Arguments> andNotTestDataset() throws IOException {
         return jsonFileArguments("/org/mmarini/wheelly/apis/AreaExpressionTest/andNotTest.yml")
@@ -229,14 +229,14 @@ class AreaExpressionTest {
     @ParameterizedTest(name = "[{index}] center({2},{3}) radius {4} center({5},{6}) radius {7} m index={0}")
     @MethodSource("andNotTestDataset")
     void andNotTest(int index, boolean expected,
-                    double x0, double y0, double radius0,
-                    double x1, double y1, double radius1) {
+                    float x0, float y0, float radius0,
+                    float x1, float y1, float radius1) {
         // Given a right half-plane expression
         AreaExpression exp = and(
-                circle(new Point2D.Double(x0, y0), radius0),
-                not(circle(new Point2D.Double(x1, y1), radius1)));
-        GridTopology.create(new Point2D.Double(), WIDTH, HEIGHT, GRID_SIZE);
-        QVect[] vertices = createQVertices(new Point2D.Double(), WIDTH, HEIGHT, GRID_SIZE);
+                circle(new Point2D.Float(x0, y0), radius0),
+                not(circle(new Point2D.Float(x1, y1), radius1)));
+        GridTopology.create(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
+        QVect[] vertices = createQVertices(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
         int[][] verticesByCell = createVerticesIndices(WIDTH, HEIGHT);
 
         // When ...
@@ -250,14 +250,14 @@ class AreaExpressionTest {
     @ParameterizedTest(name = "[{index}] center({2},{3}) radius {4} center({5},{6}) radius {7} m cell={0}")
     @MethodSource("andTestDataset")
     void andTest(int index, boolean expected,
-                 double x0, double y0, double radius0,
-                 double x1, double y1, double radius1) {
+                 float x0, float y0, float radius0,
+                 float x1, float y1, float radius1) {
         // Given a right half-plane expression
         AreaExpression exp = and(
-                circle(new Point2D.Double(x0, y0), radius0),
-                circle(new Point2D.Double(x1, y1), radius1));
-        GridTopology.create(new Point2D.Double(), WIDTH, HEIGHT, GRID_SIZE);
-        QVect[] vertices = createQVertices(new Point2D.Double(), WIDTH, HEIGHT, GRID_SIZE);
+                circle(new Point2D.Float(x0, y0), radius0),
+                circle(new Point2D.Float(x1, y1), radius1));
+        GridTopology.create(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
+        QVect[] vertices = createQVertices(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
         int[][] verticesByCell = createVerticesIndices(WIDTH, HEIGHT);
 
         // When ...
@@ -271,15 +271,15 @@ class AreaExpressionTest {
     @ParameterizedTest(name = "[{index}] from({2},{3}) to {4} DEG width {5} DEG cell={0}")
     @MethodSource("angleTestDataset")
     void angleTest(int index, boolean expected,
-                   double x0, double y0,
-                   double direction, double width) {
+                   float x0, float y0,
+                   float direction, float width) {
         // Given a right half-plane expression
         AreaExpression exp = angle(
-                new Point2D.Double(x0, y0),
+                new Point2D.Float(x0, y0),
                 Angle.fromDeg(direction),
                 Angle.fromDeg(width));
-        GridTopology.create(new Point2D.Double(), WIDTH, HEIGHT, GRID_SIZE);
-        QVect[] vertices = createQVertices(new Point2D.Double(), WIDTH, HEIGHT, GRID_SIZE);
+        GridTopology.create(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
+        QVect[] vertices = createQVertices(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
         int[][] verticesByCell = createVerticesIndices(WIDTH, HEIGHT);
 
         // When ...
@@ -292,11 +292,11 @@ class AreaExpressionTest {
 
     @ParameterizedTest(name = "[{index}] center({2},{3}) radius {4} DEG cell={0}")
     @MethodSource("circleTestDataset")
-    void circleTest(int index, boolean expected, double x0, double y0, double radius) {
+    void circleTest(int index, boolean expected, float x0, float y0, float radius) {
         // Given a right half-plane expression
-        AreaExpression exp = circle(new Point2D.Double(x0, y0), radius);
-        GridTopology.create(new Point2D.Double(), WIDTH, HEIGHT, GRID_SIZE);
-        QVect[] vertices = createQVertices(new Point2D.Double(), WIDTH, HEIGHT, GRID_SIZE);
+        AreaExpression exp = circle(new Point2D.Float(x0, y0), radius);
+        GridTopology.create(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
+        QVect[] vertices = createQVertices(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
         int[][] verticesByCell = createVerticesIndices(WIDTH, HEIGHT);
 
         // When ...
@@ -310,7 +310,7 @@ class AreaExpressionTest {
     @Test
     void createCellIndices() {
         // Given a grid topology
-        GridTopology.create(new Point2D.Double(), WIDTH, HEIGHT, GRID_SIZE);
+        GridTopology.create(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
 
         // When create vertices indices
         int[][] vertices = createVerticesIndices(WIDTH, HEIGHT);
@@ -328,15 +328,15 @@ class AreaExpressionTest {
     void createQVerticesText() {
         // Given a grid topology
         // When create vertices
-        QVect[] vertices = createQVertices(new Point2D.Double(), WIDTH, HEIGHT, GRID_SIZE);
+        QVect[] vertices = createQVertices(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
 
         // Then should return exact number of vertices
         assertEquals((WIDTH + 1) * (HEIGHT + 1), vertices.length);
 
         // And samples values
-        assertThat(vertices[0].toPoint(), pointCloseTo(-4, -4, 1e-3));
-        assertThat(vertices[40].toPoint(), pointCloseTo(0, 0, 1e-3));
-        assertThat(vertices[80].toPoint(), pointCloseTo(4, 4, 1e-3));
+        assertThat(vertices[0].toPoint(), pointCloseTo(-4, -4, 1e-3f));
+        assertThat(vertices[40].toPoint(), pointCloseTo(0, 0, 1e-3f));
+        assertThat(vertices[80].toPoint(), pointCloseTo(4, 4, 1e-3f));
     }
 
     @Test
@@ -360,11 +360,11 @@ class AreaExpressionTest {
     @ParameterizedTest(name = "[{index}] center({2},{3}) radius {4} DEG index={0}")
     @MethodSource("notTestDataset")
     void notTest(int index, boolean expected,
-                 double x0, double y0, double radius0) {
+                 float x0, float y0, float radius0) {
         // Given a right half-plane expression
-        AreaExpression exp = not(circle(new Point2D.Double(x0, y0), radius0));
-        GridTopology.create(new Point2D.Double(), WIDTH, HEIGHT, GRID_SIZE);
-        QVect[] vertices = createQVertices(new Point2D.Double(), WIDTH, HEIGHT, GRID_SIZE);
+        AreaExpression exp = not(circle(new Point2D.Float(x0, y0), radius0));
+        GridTopology.create(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
+        QVect[] vertices = createQVertices(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
         int[][] verticesByCell = createVerticesIndices(WIDTH, HEIGHT);
 
         // When ...
@@ -378,14 +378,14 @@ class AreaExpressionTest {
     @ParameterizedTest(name = "[{index}] center({2},{3}) radius {4} center({5},{6}) radius {7} m cell={0}")
     @MethodSource("orTestDataset")
     void orTest(int index, boolean expected,
-                double x0, double y0, double radius0,
-                double x1, double y1, double radius1) {
+                float x0, float y0, float radius0,
+                float x1, float y1, float radius1) {
         // Given a right half-plane expression
         AreaExpression exp = or(
-                circle(new Point2D.Double(x0, y0), radius0),
-                circle(new Point2D.Double(x1, y1), radius1));
-        GridTopology.create(new Point2D.Double(), WIDTH, HEIGHT, GRID_SIZE);
-        QVect[] vertices = createQVertices(new Point2D.Double(), WIDTH, HEIGHT, GRID_SIZE);
+                circle(new Point2D.Float(x0, y0), radius0),
+                circle(new Point2D.Float(x1, y1), radius1));
+        GridTopology.create(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
+        QVect[] vertices = createQVertices(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
         int[][] verticesByCell = createVerticesIndices(WIDTH, HEIGHT);
 
         // When ...
@@ -399,14 +399,14 @@ class AreaExpressionTest {
     @ParameterizedTest(name = "[{index}] from({2},{3}) to({4},{5}) width {6} m cell={0}")
     @MethodSource("rectangleTestDataset")
     void rectangleTest(int index, boolean expected,
-                       double x0, double y0,
-                       double x1, double y1, double width) {
+                       float x0, float y0,
+                       float x1, float y1, float width) {
         // Given a right half-plane expression
         AreaExpression exp = rectangle(
-                new Point2D.Double(x0, y0),
-                new Point2D.Double(x1, y1),
+                new Point2D.Float(x0, y0),
+                new Point2D.Float(x1, y1),
                 width);
-        QVect[] vertices = createQVertices(new Point2D.Double(), WIDTH, HEIGHT, GRID_SIZE);
+        QVect[] vertices = createQVertices(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
         int[][] verticesByCell = createVerticesIndices(WIDTH, HEIGHT);
 
         // When ...
@@ -419,10 +419,10 @@ class AreaExpressionTest {
 
     @ParameterizedTest(name = "[{index}] from({2},{3}) to {4} DEG cell={0}")
     @MethodSource("rightHalfPlaneTestDataset")
-    void rightHalfPlaneTest1(int index, boolean expected, double x0, double y0, int direction) {
+    void rightHalfPlaneTest1(int index, boolean expected, float x0, float y0, int direction) {
         // Given a right half-plane expression
-        AreaExpression exp = AreaExpression.rightHalfPlane(new Point2D.Double(x0, y0), Angle.fromDeg(direction));
-        QVect[] vertices = createQVertices(new Point2D.Double(), WIDTH, HEIGHT, GRID_SIZE);
+        AreaExpression exp = AreaExpression.rightHalfPlane(new Point2D.Float(x0, y0), Angle.fromDeg(direction));
+        QVect[] vertices = createQVertices(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
         int[][] verticesByCell = createVerticesIndices(WIDTH, HEIGHT);
 
         // When ...
@@ -435,16 +435,16 @@ class AreaExpressionTest {
 
     @ParameterizedTest(name = "[{index}] O({0},{1}) R{2}, P {3} DEG, D {4} m")
     @MethodSource("dataRadialInner")
-    void testRadialInner(double x, double y, int dirDeg, int ptDir, double ptDist) {
-        Point2D.Double centre = new Point2D.Double(x, y);
+    void testRadialInner(float x, float y, int dirDeg, int ptDir, float ptDist) {
+        Point2D.Float centre = new Point2D.Float(x, y);
         Angle dir = Angle.fromDeg(dirDeg);
         AreaExpression exp = radialSensorArea(centre,
                 dir, Angle.fromDeg(DEFAULT_LIDAR_FOV_DEG),
                 DEFAULT_OBSTACLE_RADIUS, ROBOT_RADIUS, MAX_RADAR_DISTANCE);
-        // sized center
-        Point2D p0 = dir.opposite().atDouble(centre, CENTRES_DISTANCE);
+        // sized centre
+        Point2D.Float p0 = dir.opposite().at(centre, CENTRES_DISTANCE);
         // target point
-        Point2D p = dir.add(Angle.fromDeg(ptDir)).atDouble(p0, ptDist + CENTRES_DISTANCE);
+        Point2D.Float p = dir.add(Angle.fromDeg(ptDir)).at(p0, ptDist + CENTRES_DISTANCE);
         assertTrue(exp.createParser().test(p));
     }
 
@@ -454,17 +454,17 @@ class AreaExpressionTest {
             "dataRadialFar",
             "dataRadialBehind",
     })
-    void testRadialOuter(double x, double y, int dirDeg, int ptDir, double ptDist) {
-        Point2D.Double centre = new Point2D.Double(x, y);
+    void testRadialOuter(float x, float y, int dirDeg, int ptDir, float ptDist) {
+        Point2D.Float centre = new Point2D.Float(x, y);
         Angle dir = Angle.fromDeg(dirDeg);
         AreaExpression exp = radialSensorArea(centre,
                 dir, Angle.fromDeg(DEFAULT_LIDAR_FOV_DEG),
                 DEFAULT_OBSTACLE_RADIUS,
                 DEFAULT_OBSTACLE_RADIUS, MAX_RADAR_DISTANCE);
-        // sized center
-        Point2D p0 = dir.opposite().atDouble(centre, CENTRES_DISTANCE);
+        // sized centre
+        Point2D.Float p0 = dir.opposite().at(centre, CENTRES_DISTANCE);
         // target point
-        Point2D p = dir.add(Angle.fromDeg(ptDir)).atDouble(p0, ptDist + CENTRES_DISTANCE);
+        Point2D.Float p = dir.add(Angle.fromDeg(ptDir)).at(p0, ptDist + CENTRES_DISTANCE);
 
         assertFalse(exp.createParser().test(p));
     }
@@ -486,11 +486,11 @@ class AreaExpressionTest {
             "-2.5,-1.5,  -3.5,0.5,    17,25,24,32,-1,-1,-1,-1,-1",
             "-3.5,0.5,   -2.5,-1.5,   17,25,24,32,-1,-1,-1,-1,-1",
     })
-    void testSegment(double x0, double y0, double x1, double y1, int c0, int c1, int c2, int c3, int c4, int c5, int c6, int c7, int c8) {
+    void testSegment(float x0, float y0, float x1, float y1, int c0, int c1, int c2, int c3, int c4, int c5, int c6, int c7, int c8) {
         // Given a grid topology
         // and the extremes of a segment
-        Point2D p0 = new Point2D.Double(x0, y0);
-        Point2D p1 = new Point2D.Double(x1, y1);
+        Point2D.Float p0 = new Point2D.Float(x0, y0);
+        Point2D.Float p1 = new Point2D.Float(x1, y1);
 
         // When computes the intersection cells
         int[] cells = AreaExpression.segment(GRID_TOPOLOGY, p0, p1).toArray();

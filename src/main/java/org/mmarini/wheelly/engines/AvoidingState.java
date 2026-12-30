@@ -42,7 +42,6 @@ import org.slf4j.LoggerFactory;
 
 import java.awt.geom.Point2D;
 
-import static org.mmarini.Utils.toFloat;
 import static org.mmarini.wheelly.engines.StateResult.*;
 import static org.mmarini.wheelly.utils.Utils.MM;
 
@@ -116,7 +115,7 @@ public class AvoidingState extends TimeOutState {
      * @param ctx the processor context
      */
     private Point2D.Float computeContactSafePoint(ProcessorContextApi ctx) {
-        float targetRange = (float) ctx.worldModel().robotStatus().robotSpec().targetRange();
+        float targetRange = ctx.worldModel().robotStatus().robotSpec().targetRange();
         return (forwardEscape ? contactDirection : contactDirection.opposite())
                 .at(contactPoint, safeDistance + targetRange);
     }
@@ -129,7 +128,7 @@ public class AvoidingState extends TimeOutState {
     private Point2D.Float computeRadarSafePoint(ProcessorContextApi ctx) {
         WorldModel worldModel = ctx.worldModel();
         OccupancyMap map = worldModel.occupancyMap();
-        Point2D.Float robotLocation = toFloat(worldModel.robotStatus().location());
+        Point2D.Float robotLocation = worldModel.robotStatus().location();
         double minDistance = safeDistance + worldModel.robotStatus().robotSpec().targetRange();
         CellFilter<OccupancyMap> filter = (map1, i) -> {
             // check for distance between minDistance and maxDistance
@@ -152,7 +151,7 @@ public class AvoidingState extends TimeOutState {
         super.entry(context);
         RobotStatus status = context.worldModel().robotStatus();
         context.target(null);
-        contactPoint = toFloat(status.location());
+        contactPoint = status.location();
         contactDirection = status.direction();
         forwardEscape = status.canMoveForward();
         avoidingByRadar = false;
@@ -178,7 +177,7 @@ public class AvoidingState extends TimeOutState {
         }
         // if exists any contacts compute and go to safe point
         RobotStatus status = ctx.worldModel().robotStatus();
-        Point2D.Float robotLocation = toFloat(status.location());
+        Point2D.Float robotLocation = status.location();
         if (!status.canMoveBackward() || !status.canMoveForward()) {
             contactPoint = robotLocation;
             contactDirection = status.direction();

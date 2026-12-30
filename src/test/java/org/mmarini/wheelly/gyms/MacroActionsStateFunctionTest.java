@@ -116,8 +116,8 @@ class MacroActionsStateFunctionTest {
 
     public static Stream<Arguments> dataRobotSignal() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-DEFAULT_ROBOT_SPEC.maxSpeed(), (double) DEFAULT_ROBOT_SPEC.maxSpeed())
-                .uniform(-DEFAULT_ROBOT_SPEC.maxSpeed(), (double) DEFAULT_ROBOT_SPEC.maxSpeed())
+                .uniform(-DEFAULT_ROBOT_SPEC.maxSpeed(), (float) DEFAULT_ROBOT_SPEC.maxSpeed())
+                .uniform(-DEFAULT_ROBOT_SPEC.maxSpeed(), (float) DEFAULT_ROBOT_SPEC.maxSpeed())
                 .uniform(-180, 179)
                 .uniform(0, MotionStatusId.values().length - 1)
                 .uniform(-180, 179)
@@ -211,10 +211,10 @@ class MacroActionsStateFunctionTest {
             "0,0, 0, 0, 0,0, 0, 0, 0,0"
     })
     @MethodSource("dataHeadSignal")
-    void testHeadSignal(double x, double y, int robotDeg, int headDeg, int frontDistance, int rearDistance,
-                        int status, int targetDeg, double xTarget, double yTarget) {
-        Point2D robotLocation = new Point2D.Double(x, y);
-        Point2D target = new Point2D.Double(xTarget, yTarget);
+    void testHeadSignal(float x, float y, int robotDeg, int headDeg, int frontDistance, int rearDistance,
+                        int status, int targetDeg, float xTarget, float yTarget) {
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
+        Point2D.Float target = new Point2D.Float(xTarget, yTarget);
         WorldModel model = builder
                 .robotLocation(robotLocation)
                 .robotDir(robotDeg)
@@ -222,8 +222,8 @@ class MacroActionsStateFunctionTest {
                 .robotHeadStatus(HeadStatusId.values()[status])
                 .robotHeadTargetDeg(targetDeg)
                 .robotHeadTarget(target)
-                .frontDistance(frontDistance * 0.01)
-                .rearDistance(rearDistance * 0.01)
+                .frontDistance(frontDistance * 0.01f)
+                .rearDistance(rearDistance * 0.01f)
                 .buildWorldModel();
         BehaviourState state = new MacroActionsState(model, HALT_ACTION, true, true, LOOK_STRAIGHT_ACTION,
                 true, true,
@@ -239,16 +239,16 @@ class MacroActionsStateFunctionTest {
         INDArray signal = signals.get(HEAD_SIGNAL_ID);
         // And
         INDArray expected = Nd4j.zeros(2, 10);
-        double sinHead = sin(toRadians(headDeg));
-        double maxDistance = DEFAULT_ROBOT_SPEC.maxRadarDistance();
-        double front = clamp(frontDistance * 0.01 / maxDistance, 0, 1);
-        double rear = clamp(rearDistance * 0.01 / maxDistance, 0, 1);
-        Point2D egoTarget = model.robotStatus().egocentric(target);
-        double xEgoTarget = clamp(egoTarget.getX() / maxDistance, -1, 1);
-        double yEgoTarget = clamp(egoTarget.getY() / maxDistance, -1, 1);
+        float sinHead = (float) sin(toRadians(headDeg));
+        float maxDistance = DEFAULT_ROBOT_SPEC.maxRadarDistance();
+        float front = clamp(frontDistance * 0.01f / maxDistance, 0, 1);
+        float rear = clamp(rearDistance * 0.01f / maxDistance, 0, 1);
+        Point2D.Float egoTarget = model.robotStatus().egocentric(target);
+        float xEgoTarget = clamp(egoTarget.x / maxDistance, -1, 1);
+        float yEgoTarget = clamp(egoTarget.y / maxDistance, -1, 1);
         Angle egoTargetDir = Angle.fromDeg(targetDeg - robotDeg);
-        double sinTarget = egoTargetDir.sin();
-        double cosTarget = egoTargetDir.cos();
+        float sinTarget = egoTargetDir.sin();
+        float cosTarget = egoTargetDir.cos();
         for (int i = 0; i < 2; i++) {
             expected.putScalar(i, 0, sinHead);
             expected.putScalar(i, 1, front);
@@ -574,7 +574,7 @@ class MacroActionsStateFunctionTest {
             "0,0, 0, 0, 0, 0,0"
     })
     @MethodSource("dataRobotSignal")
-    void testRobotSignal(double leftPps, double rightPps, int robotDeg, int status, int targetDeg, double xTarget, double yTarget) {
+    void testRobotSignal(float leftPps, float rightPps, int robotDeg, int status, int targetDeg, float xTarget, float yTarget) {
         // And a world model
         switch (MotionStatusId.values()[status]) {
             case HALT -> builder.halt();
@@ -582,7 +582,7 @@ class MacroActionsStateFunctionTest {
             case BACKWARD -> builder.moving(false);
             case ROTATE -> builder.rotating();
         }
-        Point2D target = new Point2D.Double(xTarget, yTarget);
+        Point2D.Float target = new Point2D.Float(xTarget, yTarget);
         builder.robotSpeed(leftPps, rightPps)
                 .robotDir(robotDeg)
                 .robotTargetDeg(targetDeg)
@@ -594,14 +594,14 @@ class MacroActionsStateFunctionTest {
                 () -> 0);
         // And expected signal
         INDArray expected = Nd4j.zeros(2, ROBOT_SIGNAL_SIZE);
-        double linSpeed = (leftPps + rightPps) / 2 / DEFAULT_ROBOT_SPEC.maxSpeed();
-        double rotSpeed = (leftPps - rightPps) / 2 / DEFAULT_ROBOT_SPEC.maxSpeed();
+        float linSpeed = (leftPps + rightPps) / 2 / DEFAULT_ROBOT_SPEC.maxSpeed();
+        float rotSpeed = (leftPps - rightPps) / 2 / DEFAULT_ROBOT_SPEC.maxSpeed();
         Angle targetDir = Angle.fromDeg(targetDeg - robotDeg);
-        double sinTarget = targetDir.sin();
-        double cosTarget = targetDir.cos();
-        Point2D egoTarget = model.robotStatus().egocentric(target);
-        double egoTargetX = clamp(egoTarget.getX() / DEFAULT_ROBOT_SPEC.maxRadarDistance(), -1, 1);
-        double egoTargetY = clamp(egoTarget.getY() / DEFAULT_ROBOT_SPEC.maxRadarDistance(), -1, 1);
+        float sinTarget = targetDir.sin();
+        float cosTarget = targetDir.cos();
+        Point2D.Float egoTarget = model.robotStatus().egocentric(target);
+        float egoTargetX = clamp(egoTarget.x / DEFAULT_ROBOT_SPEC.maxRadarDistance(), -1, 1);
+        float egoTargetY = clamp(egoTarget.y / DEFAULT_ROBOT_SPEC.maxRadarDistance(), -1, 1);
         for (int i = 0; i < 2; i++) {
             expected.putScalar(i, 0, linSpeed);
             expected.putScalar(i, 1, rotSpeed);

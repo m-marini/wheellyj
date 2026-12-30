@@ -59,12 +59,12 @@ import static org.mmarini.wheelly.robots.RobotSpec.pulses2Location;
  */
 public record WheellyLidarMessage(long time,
                                   int headDirectionDeg, int frontDistance, int rearDistance,
-                                  double xPulses, double yPulses, int robotYawDeg, int headTargetDeg,
+                                  float xPulses, float yPulses, int robotYawDeg, int headTargetDeg,
                                   HeadStatusId trackingState,
-                                  double xTarget,
-                                  double yTarget, Angle headDirection,
-                                  Angle robotYaw, Angle headTarget, Point2D robotLocation,
-                                  Point2D target) implements WheellyMessage {
+                                  float xTarget,
+                                  float yTarget, Angle headDirection,
+                                  Angle robotYaw, Angle headTarget, Point2D.Float robotLocation,
+                                  Point2D.Float target) implements WheellyMessage {
     /**
      * A default lidar telemetry template initialised with baseline values.
      */
@@ -90,9 +90,9 @@ public record WheellyLidarMessage(long time,
      * @param yTarget          the targeted sensor position coordinates along the Y axis measured in pulses
      */
     public WheellyLidarMessage(long time, int frontDistance, int rearDistance,
-                               double xPulses, double yPulses, int robotYawDeg,
+                               float xPulses, float yPulses, int robotYawDeg,
                                int headDirectionDeg, HeadStatusId trackingState,
-                               int headTargetDeg, double xTarget, double yTarget) {
+                               int headTargetDeg, float xTarget, float yTarget) {
         this(time, headDirectionDeg, frontDistance, rearDistance, xPulses, yPulses, robotYawDeg, headTargetDeg,
                 trackingState, xTarget, yTarget, Angle.fromDeg(headDirectionDeg),
                 Angle.fromDeg(robotYawDeg), Angle.fromDeg(headTargetDeg),
@@ -171,11 +171,11 @@ public record WheellyLidarMessage(long time,
      * @return a {@link WheellyLidarMessage} instance with the updated position parameters,
      * or this instance if the location is unchanged
      */
-    public WheellyLidarMessage robotLocation(Point2D robotLocation) {
-        Point2D locationPulses = location2Pulses(robotLocation);
+    public WheellyLidarMessage robotLocation(Point2D.Float robotLocation) {
+        Point2D.Float locationPulses = location2Pulses(robotLocation);
         return !(locationPulses.getX() == xPulses && locationPulses.getY() == yPulses)
                 ? new WheellyLidarMessage(time, headDirectionDeg, frontDistance, rearDistance,
-                locationPulses.getX(), locationPulses.getY(), robotYawDeg, headTargetDeg, trackingState,
+                locationPulses.x, locationPulses.y, robotYawDeg, headTargetDeg, trackingState,
                 xTarget, yTarget, headDirection, robotYaw, headTarget, robotLocation, target)
                 : this;
 

@@ -39,7 +39,7 @@ import java.awt.geom.Point2D;
 import java.util.Map;
 
 public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
-    public static final double MARKER_SIZE = 0.3;
+    public static final float MARKER_SIZE = 0.3f;
     public static final String ROBOT_ID = "^";
 
     private final OccupancyMapBuilder mapBuilder;
@@ -89,9 +89,9 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
      * @param markerDistance the radial distance from the robot to the physical marker
      * @return a reference to this builder instance to enable fluent method chaining
      */
-    public T addMarker(int id, double markerDeg, double markerDistance) {
+    public T addMarker(int id, float markerDeg, float markerDistance) {
         Angle robotMarkerDir = Angle.fromDeg(markerDeg).add(robotDir());
-        Point2D markerLocation = robotMarkerDir.atDouble(robotLocation(), markerDistance);
+        Point2D.Float markerLocation = robotMarkerDir.at(robotLocation(), markerDistance);
         markersBuilder.addMarker(id, markerLocation);
         return self();
     }
@@ -109,7 +109,7 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
         return self();
     }
 
-    public T backward(double distance) {
+    public T backward(float distance) {
         robotStatusBuilder.backward(distance);
         return self();
     }
@@ -146,12 +146,12 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
         return self();
     }
 
-    public T forward(double distance) {
+    public T forward(float distance) {
         robotStatusBuilder.forward(distance);
         return self();
     }
 
-    public T frontDistance(double frontDistance) {
+    public T frontDistance(float frontDistance) {
         this.robotStatusBuilder.frontDistance(frontDistance);
         return self();
     }
@@ -172,7 +172,7 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
      *                           calculated front distance
      * @return a reference to this builder instance to enable fluent method chaining
      */
-    public T frontDistanceAtMarker(int id, double deltaFrontDistance) {
+    public T frontDistanceAtMarker(int id, float deltaFrontDistance) {
         FiducialMarker marker = markersBuilder.build().get(id);
         if (marker != null) {
             robotStatusBuilder.frontDistance(marker.location(), deltaFrontDistance);
@@ -216,7 +216,7 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
         return self();
     }
 
-    public T rearDistance(double rearDistance) {
+    public T rearDistance(float rearDistance) {
         this.robotStatusBuilder.rearDistance(rearDistance);
         return self();
     }
@@ -244,7 +244,7 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
         return self();
     }
 
-    public T robotHeadTarget(Point2D target) {
+    public T robotHeadTarget(Point2D.Float target) {
         robotStatusBuilder.headTarget(target);
         return self();
     }
@@ -254,11 +254,11 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
         return self();
     }
 
-    public Point2D robotLocation() {
+    public Point2D.Float robotLocation() {
         return this.robotStatusBuilder.robotLocation();
     }
 
-    public T robotLocation(Point2D robotLocation) {
+    public T robotLocation(Point2D.Float robotLocation) {
         this.robotStatusBuilder.robotLocation(robotLocation);
         return self();
     }
@@ -272,12 +272,12 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
         return self();
     }
 
-    public T robotSpeed(double leftPps, double rightPps) {
+    public T robotSpeed(float leftPps, float rightPps) {
         this.robotStatusBuilder.robotSpeed(leftPps, rightPps);
         return self();
     }
 
-    public T robotTarget(Point2D target) {
+    public T robotTarget(Point2D.Float target) {
         robotStatusBuilder.target(target);
         return self();
     }

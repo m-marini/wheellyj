@@ -148,9 +148,9 @@ public class MovePathState extends TimeOutState {
         }
         WorldModel worldModel = context.worldModel();
         RobotStatus robotStatus = worldModel.robotStatus();
-        Point2D robotLocation = robotStatus.location();
-        Point2D target = path.get(targetIndex);
-        double distance = robotLocation.distance(target);
+        Point2D.Float robotLocation = robotStatus.location();
+        Point2D.Float target = path.get(targetIndex);
+        float distance = (float) robotLocation.distance(target);
         logger.atDebug().log("Target distance {}", distance);
         if (distance <= robotStatus.robotSpec().targetRange() + DISTANCE_PER_PULSE) {
             // Target reached goto next trajectory target
@@ -173,7 +173,7 @@ public class MovePathState extends TimeOutState {
             logger.atDebug().log("Completed");
             return completed();
         }
-        Point2D target = path.get(targetIndex);
+        Point2D.Float target = path.get(targetIndex);
         logger.atDebug().log("Move to {}", target);
         return new StateResult(NONE_EXIT, RobotCommand.forward(target));
     }

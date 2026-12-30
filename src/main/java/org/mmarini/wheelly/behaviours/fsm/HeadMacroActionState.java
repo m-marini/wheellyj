@@ -40,7 +40,6 @@ import java.awt.geom.Point2D;
 import java.util.Comparator;
 
 import static java.util.Objects.requireNonNull;
-import static org.mmarini.Utils.toFloat;
 import static org.mmarini.wheelly.behaviours.HeadActionId.*;
 import static org.mmarini.wheelly.perception.CellFilter.occupiedCell;
 import static org.mmarini.wheelly.perception.CellFilter.unknownCell;
@@ -62,9 +61,9 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
      * @param context the environmental context
      * @return the {@link Point2D} co-ordinates of the nearest unknown cell, or {@code null} if none found
      */
-    private static Point2D findExploration(FSMContext context) {
+    private static Point2D.Float findExploration(FSMContext context) {
         OccupancyMap map = context.worldModel().occupancyMap();
-        Point2D.Float robotLocation = toFloat(context.worldModel().robotStatus().location());
+        Point2D.Float robotLocation = context.worldModel().robotStatus().location();
         return map.findNearestCell(robotLocation, unknownCell());
 /*
         WorldModel worldModel = context.worldModel();
@@ -86,8 +85,8 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
      * @param context the environmental context
      * @return the {@link Point2D} co-ordinates of the nearest marker, or {@code null} if none found
      */
-    static Point2D findMarker(FSMContext context) {
-        Point2D robotLocation = context.worldModel().robotStatus().location();
+    static Point2D.Float findMarker(FSMContext context) {
+        Point2D.Float robotLocation = context.worldModel().robotStatus().location();
         return context.worldModel().markers()
                 .values()
                 .stream()
@@ -104,7 +103,7 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
      */
     private static Point2D.Float findObstacle(FSMContext context) {
         OccupancyMap map = context.worldModel().occupancyMap();
-        Point2D.Float robotLocation = toFloat(context.worldModel().robotStatus().location());
+        Point2D.Float robotLocation = context.worldModel().robotStatus().location();
         return map.findNearestCell(robotLocation, occupiedCell());
     }
 
@@ -240,7 +239,7 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
      * @param frontFacing {@code true} to orient the head forward, {@code false} for backward
      * @param action      the {@link HeadActionId} to assign to the current operation
      */
-    private void initLookTarget(FSMContext context, Point2D target, boolean frontFacing, HeadActionId action) {
+    private void initLookTarget(FSMContext context, Point2D.Float target, boolean frontFacing, HeadActionId action) {
         if (target == null) {
             initLookAtStraightState(context);
         } else {

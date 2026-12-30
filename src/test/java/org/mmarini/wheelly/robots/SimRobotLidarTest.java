@@ -45,7 +45,6 @@ import java.util.stream.Stream;
 import static java.lang.Math.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mmarini.Utils.toFloat;
 import static org.mmarini.wheelly.TestFunctions.waitForMessages;
 import static org.mmarini.wheelly.robots.Obstacle.DEFAULT_OBSTACLE_RADIUS;
 import static org.mmarini.wheelly.robots.RobotSpec.*;
@@ -56,9 +55,9 @@ import static org.mmarini.wheelly.utils.Utils.*;
 public class SimRobotLidarTest {
 
     public static final long SEED = 1234;
-    public static final double MIN_OBSTACLE_DISTANCE = DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS + MM;
-    public static final double MAX_OBSTACLE_DISTANCE = MAX_RADAR_DISTANCE - DEFAULT_OBSTACLE_RADIUS - DEFAULT_HEAD_Y - DEFAULT_FRONT_LIDAR_DISTANCE;
-    public static final double CENTRES_DISTANCE = MIN_OBSTACLE_DISTANCE / sin(toRadians((double) DEFAULT_LIDAR_FOV_DEG / 2));
+    public static final float MIN_OBSTACLE_DISTANCE = DEFAULT_OBSTACLE_RADIUS + ROBOT_RADIUS + MM;
+    public static final float MAX_OBSTACLE_DISTANCE = MAX_RADAR_DISTANCE - DEFAULT_OBSTACLE_RADIUS - DEFAULT_HEAD_Y - DEFAULT_FRONT_LIDAR_DISTANCE;
+    public static final float CENTRES_DISTANCE = MIN_OBSTACLE_DISTANCE / (float) sin(toRadians((float) DEFAULT_LIDAR_FOV_DEG / 2));
     public static final long CHANGE_MAP_PERIOD = 600000;
     public static final int NUM_RANDOM_TEST_CASES = 30;
     public static final int LIDAR_INTERVAL = 5;
@@ -75,7 +74,7 @@ public class SimRobotLidarTest {
     }
 
     public static Stream<Arguments> dataLidarFarOuterObstacle() {
-        int outerAngleDeg = (int) (round(2 * toDegrees(asin(DEFAULT_OBSTACLE_RADIUS / MAX_OBSTACLE_DISTANCE)) + (double) DEFAULT_LIDAR_FOV_DEG / 2) + 1);
+        int outerAngleDeg = (int) (round(2 * toDegrees(asin(DEFAULT_OBSTACLE_RADIUS / MAX_OBSTACLE_DISTANCE)) + (float) DEFAULT_LIDAR_FOV_DEG / 2) + 1);
         return RandomArgumentsGenerator.create(SEED)
                 .uniform(-5.0, 5.0, 17) // x
                 .uniform(-5.0, 5.0, 17) // x
@@ -98,8 +97,8 @@ public class SimRobotLidarTest {
     }
 
     public static Stream<Arguments> dataLidarNearOuterObstacle() {
-        double d = MIN_OBSTACLE_DISTANCE + CENTRES_DISTANCE;
-        int outerAngleDeg = (int) (round(2 * toDegrees(asin(DEFAULT_OBSTACLE_RADIUS / d)) + (double) DEFAULT_LIDAR_FOV_DEG / 2) + 1);
+        float d = MIN_OBSTACLE_DISTANCE + CENTRES_DISTANCE;
+        int outerAngleDeg = (int) (round(2 * toDegrees(asin(DEFAULT_OBSTACLE_RADIUS / d)) + (float) DEFAULT_LIDAR_FOV_DEG / 2) + 1);
         return RandomArgumentsGenerator.create(SEED)
                 .uniform(-5.0, 5.0, 17) // x
                 .uniform(-5.0, 5.0, 17) // x
@@ -120,7 +119,7 @@ public class SimRobotLidarTest {
      * @param obsDistance the distance (m)
      */
     void createFrontObstacle(int obsDirDeg, float obsDistance) {
-        Point2D.Float lidar = toFloat(robot.frontLidarLocation());
+        Point2D.Float lidar = robot.frontLidarLocation();
         Angle headDir = robot.headAbsDirection();
         Angle obsDir = headDir.add(Angle.fromDeg(obsDirDeg));
         Point2D.Float obsLoc = obsDir.at(lidar, obsDistance + DEFAULT_OBSTACLE_RADIUS);
@@ -135,7 +134,7 @@ public class SimRobotLidarTest {
      * @param obsDistance the distance (m)
      */
     void createRearObstacle(int obsDirDeg, float obsDistance) {
-        Point2D.Float lidar = toFloat(robot.rearLidarLocation());
+        Point2D.Float lidar = robot.rearLidarLocation();
         Angle headDir = robot.headAbsDirection();
         Angle obsDir = headDir.opposite().add(Angle.fromDeg(obsDirDeg));
         Point2D.Float obsLoc = obsDir.at(lidar, obsDistance + DEFAULT_OBSTACLE_RADIUS);
@@ -143,7 +142,7 @@ public class SimRobotLidarTest {
         robot.obstacleMap(List.of(obstacle));
     }
 
-    void createRobot(double xRobot, double yRobot, int robotDirDeg, int headDirDeg) {
+    void createRobot(float xRobot, float yRobot, int robotDirDeg, int headDirDeg) {
 
         robot = new SimRobot(new SimRobot.SimRobotConfig(
                 DEFAULT_ROBOT_SPEC, 10, 0, DEFAULT_MOTION_INTERVAL, LIDAR_INTERVAL, DEFAULT_CAMERA_INTERVAL,
@@ -165,12 +164,12 @@ public class SimRobotLidarTest {
 
     @ParameterizedTest(name = "[{index}] @({0},{1}) R{2} Head {3} DEG obs {4} DEG D{5}")
     @MethodSource("dataLidarInnerObstacle")
-    void testFrontLidarInnerObstacle(double xRobot, double yRobot, int robotDir, int headDir, int obsDir,
+    void testFrontLidarInnerObstacle(float xRobot, float yRobot, int robotDir, int headDir, int obsDir,
                                      int obsDistance) {
         // Given a robot location and direction and sensor direction
         // And front obstacle distance and direction
         createRobot(xRobot, yRobot, robotDir, headDir);
-        createFrontObstacle(obsDir, (float) mm2m(obsDistance));
+        createFrontObstacle(obsDir, mm2m(obsDistance));
 
         // When connect and wait lidar message
         robot.syncConnect();
@@ -191,12 +190,12 @@ public class SimRobotLidarTest {
             "dataLidarFarOuterObstacle",
             "dataLidarFarObstacle"
     })
-    void testFrontLidarOuterObstacle(double xRobot, double yRobot, int robotDir, int headDir, int obsDir,
-                                     double obsDistance) {
+    void testFrontLidarOuterObstacle(float xRobot, float yRobot, int robotDir, int headDir, int obsDir,
+                                     float obsDistance) {
         // Given a robot location and direction and sensor direction
         // And front obstacle distance and direction
         createRobot(xRobot, yRobot, robotDir, headDir);
-        createFrontObstacle(obsDir, (float) obsDistance);
+        createFrontObstacle(obsDir, obsDistance);
 
         // When connect and wait lidar message
         robot.syncConnect();
@@ -213,12 +212,12 @@ public class SimRobotLidarTest {
 
     @ParameterizedTest(name = "[{index}] @({0},{1}) R{2} Head {3} DEG obs {4} DEG {5} cm")
     @MethodSource("dataLidarInnerObstacle")
-    void testRearLidarInnerObstacle(double xRobot, double yRobot, int robotDir, int headDir, int obsDir,
+    void testRearLidarInnerObstacle(float xRobot, float yRobot, int robotDir, int headDir, int obsDir,
                                     int obsDistance) {
         // Given a robot location and direction and sensor direction
         // And front obstacle distance and direction
         createRobot(xRobot, yRobot, robotDir, headDir);
-        createRearObstacle(obsDir, (float) mm2m(obsDistance));
+        createRearObstacle(obsDir, mm2m(obsDistance));
 
         // When connect
         robot.syncConnect();
@@ -240,12 +239,12 @@ public class SimRobotLidarTest {
             "dataLidarFarOuterObstacle",
             "dataLidarFarObstacle"
     })
-    void testRearLidarOuterObstacle(double xRobot, double yRobot, int robotDir, int headDir, int obsDir,
-                                    double obsDistance) {
+    void testRearLidarOuterObstacle(float xRobot, float yRobot, int robotDir, int headDir, int obsDir,
+                                    float obsDistance) {
         // Given a robot location and direction and sensor direction
         // And front obstacle distance and direction
         createRobot(xRobot, yRobot, robotDir, headDir);
-        createRearObstacle(obsDir, (float) obsDistance);
+        createRearObstacle(obsDir, obsDistance);
 
         // When connect and wait for simulated 500 ms
         robot.syncConnect();
