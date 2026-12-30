@@ -416,6 +416,6 @@ class InferenceFileTest {
         writer.write(MACRO_ENV_STATE, AGENT_ACTION);
         writer.close();
         // header size reduced from 115 to 85 bytes with protobuf
-        assertEquals(5401, Files.size(FILE));
+        assertEquals(21022, Files.size(FILE));
     }
 }

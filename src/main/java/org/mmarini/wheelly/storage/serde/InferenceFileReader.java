@@ -133,7 +133,7 @@ public class InferenceFileReader implements InferenceReader {
     private static org.mmarini.wheelly.perception.WorldModelSpec fromProto(WorldModelSpec worldSpec) {
         org.mmarini.wheelly.robots.RobotSpec robotSpec = fromProto(worldSpec.getRobotSpec());
         org.mmarini.wheelly.perception.SquareGridTopology mapTopology = fromProto(worldSpec.getOccupancyTopology());
-        org.mmarini.wheelly.perception.SquareGridTopology egocentricTopology = fromProto(worldSpec.getOccupancyTopology());
+        org.mmarini.wheelly.perception.SquareGridTopology egocentricTopology = fromProto(worldSpec.getEgocentricTopology());
         return new org.mmarini.wheelly.perception.WorldModelSpec(robotSpec, mapTopology, egocentricTopology);
     }
 
