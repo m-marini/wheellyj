@@ -76,9 +76,9 @@ public abstract class AbstractSearchAndMoveState extends TimeOutState {
     public static final String MIN_GOALS_ID = "minGoals";
     public static final String SAFETY_DISTANCE_ID = "safetyDistance";
     public static final String SEED_ID = "seed";
-    public static final double DEFAULT_GROWTH_DISTANCE = 0.5;
+    public static final float DEFAULT_GROWTH_DISTANCE = 0.5f;
     public static final long DEFAULT_MAX_SEARCH_TIME = 3600000;
-    public static final double DEFAULT_SAFETY_DISTANCE = 0.3;
+    public static final float DEFAULT_SAFETY_DISTANCE = 0.3f;
     private static final Logger logger = LoggerFactory.getLogger(AbstractSearchAndMoveState.class);
     private final int maxIterations;
     private final int minGoals;
@@ -86,7 +86,7 @@ public abstract class AbstractSearchAndMoveState extends TimeOutState {
     private final Function<ProcessorContextApi, RRTPathFinder> pathFinderSupplier;
     private final AtomicReference<Object> searchStatus;
     private int targetIndex;
-    private List<Point2D> path;
+    private List<Point2D.Float> path;
 
     /**
      * Create the abstract node
@@ -124,7 +124,7 @@ public abstract class AbstractSearchAndMoveState extends TimeOutState {
         // Run the search process
         Maybe.fromSupplier(() -> {
                     logger.atDebug().log("Searching ...");
-                    List<Point2D> path = searchPath(pathFinder);
+                    List<Point2D.Float> path = searchPath(pathFinder);
                     logger.atDebug().log("Search completed");
                     return path;
                 })
@@ -167,10 +167,10 @@ public abstract class AbstractSearchAndMoveState extends TimeOutState {
      * @param context the context
      */
     private StateResult move(ProcessorContextApi context) {
-        Point2D target = path.get(targetIndex);
+        Point2D.Float target = path.get(targetIndex);
         WorldModel worldModel = context.worldModel();
         RobotStatus robotStatus = worldModel.robotStatus();
-        Point2D robotLocation = robotStatus.location();
+        Point2D.Float robotLocation = robotStatus.location();
         double distance = robotLocation.distance(target);
         return distance <= robotStatus.robotSpec().targetRange()
                 // Target reached
@@ -197,7 +197,7 @@ public abstract class AbstractSearchAndMoveState extends TimeOutState {
     /**
      * Returns the path
      */
-    List<Point2D> path() {
+    List<Point2D.Float> path() {
         return path;
     }
 
@@ -206,7 +206,7 @@ public abstract class AbstractSearchAndMoveState extends TimeOutState {
      *
      * @param pathFinder the pathfinder
      */
-    protected List<Point2D> searchPath(RRTPathFinder pathFinder) {
+    protected List<Point2D.Float> searchPath(RRTPathFinder pathFinder) {
         if (pathFinder == null) {
             return null;
         }
@@ -223,7 +223,7 @@ public abstract class AbstractSearchAndMoveState extends TimeOutState {
             logger.atDebug().log("No path found");
             return null;
         }
-        List<Point2D> path = pathFinder.path();
+        List<Point2D.Float> path = pathFinder.path();
         logger.atDebug().log("Path found");
         return path;
     }

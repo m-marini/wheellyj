@@ -29,13 +29,18 @@
 package org.mmarini.wheelly.perception;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.awt.geom.Point2D;
 
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mmarini.Matchers.pointCloseTo;
+import static org.mmarini.wheelly.utils.Utils.MM;
 
 class OccupancyMapTest {
-    private static final GridTopology TOPOLOGY = GridTopology.create(new Point2D.Double(), 3, 3, 0.2);
+    private static final SquareGridTopology TOPOLOGY = SquareGridTopology.fromCentre(0, 0, 3, 0.2f);
 
     @Test
     void testCreate() {
@@ -44,31 +49,67 @@ class OccupancyMapTest {
                 0, 0, 0,
                 1, 1, 1,
         };
-        OccupancyMap map = new OccupancyMap(TOPOLOGY, logOdds);
+        OccupancyMap map = new OccupancyMap(TOPOLOGY, logOdds, logOdds);
         assertNotNull(map);
-        assertEquals(logOdds, map.logOdds());
-        float y_1 = 1.0f / (1.0f + (float) Math.E);
-        float y1 = 1.0f / (1.0f + 1f / (float) Math.E);
-        assertArrayEquals(new float[]{
-                y_1, y_1, y_1,
-                0.5f, 0.5f, 0.5f,
-                y1, y1, y1
-        }, map.prob());
+        assertEquals(logOdds, map.lidarLogOdds());
+    }
+
+    @Test
+    void testCreateOccupiedGrid() {
+        SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 5, 0.2f);
+        OccupancyMap map = OccupancyMap.create(topology);
+        map.lidarLogOdds()[2] = 3.5f;
+        map.lidarLogOdds()[11] = 3.5f;
+
+        boolean[] occ = map.createOccupiedGrid();
+        assertArrayEquals(new boolean[]{
+                false, false, true, false, false,
+                false, false, false, false, false,
+                false, true, false, false, false,
+                false, false, false, false, false,
+                false, false, false, false, false,
+        }, occ);
     }
 
     @Test
     void testEmpty() {
-        OccupancyMap map = OccupancyMap.empty(TOPOLOGY);
+        OccupancyMap map = OccupancyMap.create(TOPOLOGY);
         assertNotNull(map);
         assertArrayEquals(new float[]{
                 0, 0, 0,
                 0, 0, 0,
                 0, 0, 0
-        }, map.logOdds());
+        }, map.lidarLogOdds());
         assertArrayEquals(new float[]{
-                0.5f, 0.5f, 0.5f,
-                0.5f, 0.5f, 0.5f,
-                0.5f, 0.5f, 0.5f
-        }, map.prob());
+                0, 0, 0,
+                0, 0, 0,
+                0, 0, 0
+        }, map.contactsLogOdds());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "0,0,      -0.4,-0.2",
+            "0.2,0.2,  0.4,0.4",
+            "0.4,0.4,  0.4,0.4",
+            "-0.4, 0.0,  -0.4, -0.2",
+            "-0.2, -0.4,  -0.4, -0.2",
+            "0.2, 0.4,  0.4, 0.4"
+    })
+    void testFindNearest(float x, float y, float ex, float ey) {
+        float ox = -0.4f;
+        float oy = -0.2f;
+        float ox1 = 0.4f;
+        float oy1 = 0.4f;
+        SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 5, 0.2f);
+        OccupancyMap map = OccupancyMap.create(topology);
+        map.lidarLogOdds()[topology.indexOf(ox, oy)] = 3.5f;
+        map.lidarLogOdds()[topology.indexOf(ox1, oy1)] = 3.5f;
+
+        CellFilter<OccupancyMap> filter = (m, i) ->
+                m.lidarLogOdds()[i] > OccupancyMap.LOG_ODD_THRESHOLD;
+        Point2D.Float target = map.findNearestCell(new Point2D.Float(x, y), filter);
+
+        assertThat(target, pointCloseTo(ex, ey, MM));
     }
 }

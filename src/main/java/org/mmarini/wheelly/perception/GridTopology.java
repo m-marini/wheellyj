@@ -55,7 +55,7 @@ import static java.util.Objects.requireNonNull;
  * @param vertices       the array of quad-tree or grid vertices used for spatial calculations
  * @param verticesByCell the mapping of cell indices to their corresponding vertex indices
  */
-public record GridTopology(Point2D center, int width, int height, double cellSize, QVect[] vertices,
+public record GridTopology(Point2D.Float center, int width, int height, float cellSize, QVect[] vertices,
                            int[][] verticesByCell) {
     /**
      * Creates a new {@code GridTopology} instance, automatically initialising its vertices
@@ -67,7 +67,7 @@ public record GridTopology(Point2D center, int width, int height, double cellSiz
      * @param gridSize the side length of each square cell
      * @return a newly initialised {@code GridTopology} instance
      */
-    public static GridTopology create(Point2D center, int width, int height, double gridSize) {
+    public static GridTopology create(Point2D.Float center, int width, int height, float gridSize) {
         QVect[] vertices = AreaExpression.createQVertices(center, width, height, gridSize);
         int[][] verticesByCell = AreaExpression.createVerticesIndices(width, height);
         return new GridTopology(center, width, height, gridSize, vertices, verticesByCell);
@@ -130,30 +130,11 @@ public record GridTopology(Point2D center, int width, int height, double cellSiz
     }
 
     /**
-     * Traces a straight line between two grid cells specified by their linear indices using
-     * Bresenham's line algorithm, passing each intersected cell index within the grid boundaries
-     * to the specified consumer.
-     * <p>
-     * Both indices are converted into {@code (row, column)} coordinates assuming row-major ordering
-     * ({@code row = index / width}, {@code column = index % width}) before delegating to
-     * {@link #bresenham(int, int, int, int, IntConsumer)}.
-     * </p>
-     *
-     * @param i0       the starting linear cell index (inclusive)
-     * @param i1       the ending linear cell index (inclusive)
-     * @param consumer the {@link IntConsumer} accepting the linear cell index for each valid cell along the line
-     * @throws NullPointerException if {@code consumer} is null and at least one valid cell is visited
-     */
-    public void bresenham(int i0, int i1, IntConsumer consumer) {
-        bresenham(i0 / width, i0 % width, i1 / width, i1 % width, consumer);
-    }
-
-    /**
      * Traces a straight line between two 2D world points using Bresenham's line algorithm,
      * passing the linear index of each intersected cell within the grid boundaries to the specified consumer.
      * <p>
      * Both endpoints are first snapped to their nearest unbounded {@code [row, column]} grid indices
-     * via {@link #snapToGridIndex(double, double)} before delegating to
+     * via {@link #snapToGridIndex(Point2D)} before delegating to
      * {@link #bresenham(int, int, int, int, IntConsumer)}. This allows lines starting or ending
      * outside the grid to be accurately clipped to the grid boundaries.
      * </p>
@@ -286,7 +267,7 @@ public record GridTopology(Point2D center, int width, int height, double cellSiz
      * @param index the linear cell index
      * @return the {@link Point2D} centre of the cell, or {@code null} if the index is out of bounds
      */
-    public Point2D location(int index) {
+    public Point2D.Float location(int index) {
         if (!(index >= 0 && index < width * height)) {
             return null;
         } else {
@@ -304,7 +285,7 @@ public record GridTopology(Point2D center, int width, int height, double cellSiz
      * @return the {@link Point2D} centre of the specified grid cell
      * @throws ArrayIndexOutOfBoundsException if {@code indices} contains fewer than two elements
      */
-    public Point2D location(int[] indices) {
+    public Point2D.Float location(int[] indices) {
         return location(indices[0], indices[1]);
     }
 
@@ -318,10 +299,19 @@ public record GridTopology(Point2D center, int width, int height, double cellSiz
      * @param j the column index (x-axis)
      * @return the {@link Point2D} centre of the specified grid cell
      */
-    public Point2D location(int i, int j) {
-        return new Point2D.Double(
-                (2 * j - width + 1) * cellSize / 2 + center.getX(),
-                (2 * i - height + 1) * cellSize / 2 + center.getY());
+    public Point2D.Float location(int i, int j) {
+        return new Point2D.Float(
+                (2 * j - width + 1) * cellSize / 2 + center.x,
+                (2 * i - height + 1) * cellSize / 2 + center.y);
+    }
+
+    /**
+     * Returns the total number of cells in the grid.
+     *
+     * @return the product of {@code width} and {@code height}
+     */
+    public int numCells() {
+        return width * height;
     }
 
     /**
@@ -378,4 +368,5 @@ public record GridTopology(Point2D center, int width, int height, double cellSiz
     public int[] snapToGridIndex(Point2D location) {
         return snapToGridIndex(location.getX(), location.getY());
     }
+
 }

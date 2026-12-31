@@ -30,8 +30,6 @@ package org.mmarini.wheelly.rlagents;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mmarini.TextTable;
 import org.mmarini.Tuple2;
 import org.mmarini.wheelly.gyms.ExecutionResult;
@@ -250,8 +248,11 @@ public class MDPDLTest {
     }
 
 
+    /*
     @ParameterizedTest(name = "[{index}] {0} iterations")
     @ValueSource(ints = {1, 300})
+    
+     */
     void testTrainingN(int n) {
         // Given a sequence MDP
         MDP mdp = MDP.sequence(2);

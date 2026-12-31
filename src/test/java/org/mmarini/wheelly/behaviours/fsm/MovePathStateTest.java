@@ -59,29 +59,29 @@ import static org.mmarini.wheelly.utils.Utils.MM;
 class MovePathStateTest {
     public static final int SEED = 1234;
     public static final int NUM_RANDOM_TEST_CASES = 30;
-    public static final double DISTANCE0 = 1.;
+    public static final float DISTANCE0 = 1;
     public static final Angle DIR_DEG_0 = Angle.fromDeg(45);
     public static final Angle DIR_DEG_1 = Angle.fromDeg(-135);
     public static final int BUILDING_TIME = 10;
     public static final int CONTINGENCY_TIME = 20;
-    private static final double DISTANCE1 = 1.5;
+    private static final float DISTANCE1 = 1.5f;
 
     static Stream<Arguments> dataRobot() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-3.0, 3.0, 100)
-                .uniform(-3.0, 3.0, 100)
+                .uniform(-3.0f, 3.0f, 100)
+                .uniform(-3.0f, 3.0f, 100)
                 .uniform(-180, 179)
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
-    WorldModelBuilder builder;
+    WorldModelBuilder<?> builder;
     MovePathState state;
     List<FSMContext> onCompletionContexts;
     List<FSMContext> onContactContexts;
 
     @BeforeEach
     void setUp() {
-        this.builder = new WorldModelBuilder();
+        this.builder = new WorldModelBuilder<>();
         this.onCompletionContexts = new ArrayList<>();
         this.onContactContexts = new ArrayList<>();
         this.state = new MovePathState()
@@ -99,15 +99,15 @@ class MovePathStateTest {
     @ParameterizedTest
     @CsvSource({"0,0,0"})
     @MethodSource("dataRobot")
-    void testDelayedPath(double x, double y, int robotDeg) {
+    void testDelayedPath(float x, float y, int robotDeg) {
         // Given o robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And path
-        List<Point2D> path = PathBuilder.builder(robotLocation, robotDeg)
+        List<Point2D.Float> path = PathBuilder.builder(robotLocation, robotDeg)
                 .turn(DIR_DEG_0).move(DISTANCE0).add()
                 .turn(DIR_DEG_1).move(DISTANCE1).add()
                 .build();
-        Single<List<Point2D>> pathSingle = Single.just(path)
+        Single<List<Point2D.Float>> pathSingle = Single.just(path)
                 .subscribeOn(Schedulers.io())
                 .delay(BUILDING_TIME, TimeUnit.MILLISECONDS);
         // and heading to first target
@@ -182,21 +182,21 @@ class MovePathStateTest {
     @ParameterizedTest
     @CsvSource({"0,0,0"})
     @MethodSource("dataRobot")
-    void testDisposedPath(double x, double y, int robotDeg) {
+    void testDisposedPath(float x, float y, int robotDeg) {
         // Given o robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg);
         // And 1st path empty
-        Single<List<Point2D>> pathSingle0 = Single.just(List.<Point2D>of())
+        Single<List<Point2D.Float>> pathSingle0 = Single.just(List.<Point2D.Float>of())
                 .subscribeOn(Schedulers.io())
                 .delay(BUILDING_TIME, TimeUnit.MILLISECONDS);
         // And 2nd path
-        List<Point2D> path = PathBuilder.builder(robotLocation, robotDeg)
+        List<Point2D.Float> path = PathBuilder.builder(robotLocation, robotDeg)
                 .turn(DIR_DEG_0).move(DISTANCE0).add()
                 .turn(DIR_DEG_1).move(DISTANCE1).add()
                 .build();
-        Single<List<Point2D>> pathSingle1 = Single.just(path)
+        Single<List<Point2D.Float>> pathSingle1 = Single.just(path)
                 .subscribeOn(Schedulers.io())
                 .delay(BUILDING_TIME, TimeUnit.MILLISECONDS);
         // and heading to first target
@@ -277,11 +277,11 @@ class MovePathStateTest {
     @ParameterizedTest
     @CsvSource({"0,0,0"})
     @MethodSource("dataRobot")
-    void testEmptyPath(double x, double y, int robotDeg) {
+    void testEmptyPath(float x, float y, int robotDeg) {
         // Given o robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And empty path
-        Single<List<Point2D>> singlePath = Single.just(List.<Point2D>of())
+        Single<List<Point2D.Float>> singlePath = Single.just(List.<Point2D.Float>of())
                 .subscribeOn(Schedulers.io());
         // And context
         List<MockFSMContext> ctxs = MockFSMContext.builder()
@@ -320,11 +320,11 @@ class MovePathStateTest {
     @ParameterizedTest
     @CsvSource({"0,0,0"})
     @MethodSource("dataRobot")
-    void testPath(double x, double y, int robotDeg) {
+    void testPath(float x, float y, int robotDeg) {
         // Given o robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And path
-        List<Point2D> path = PathBuilder.builder(robotLocation, robotDeg)
+        List<Point2D.Float> path = PathBuilder.builder(robotLocation, robotDeg)
                 .turn(DIR_DEG_0).move(DISTANCE0).add()
                 .turn(DIR_DEG_1).move(DISTANCE1).add()
                 .build();
@@ -390,15 +390,15 @@ class MovePathStateTest {
     @ParameterizedTest
     @CsvSource({"0,0,0"})
     @MethodSource("dataRobot")
-    void testPathContact(double x, double y, int robotDeg) {
+    void testPathContact(float x, float y, int robotDeg) {
         // Given o robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And path points
         Angle heading0 = Angle.fromDeg(robotDeg).add(DIR_DEG_0);
-        Point2D target0 = heading0.at(robotLocation, DISTANCE0);
+        Point2D.Float target0 = heading0.at(robotLocation, DISTANCE0);
         Angle heading1 = DIR_DEG_1.add(heading0);
-        Point2D target1 = heading1.at(target0, DISTANCE1);
-        List<Point2D> path = List.of(target0, target1);
+        Point2D.Float target1 = heading1.at(target0, DISTANCE1);
+        List<Point2D.Float> path = List.of(target0, target1);
         // And context
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // Init
@@ -413,7 +413,7 @@ class MovePathStateTest {
                 // move to 2nd point
                 .add(builder.robotDir(heading1.toIntDeg())
                         .addTime(1)
-                        .forward(DISTANCE1 - 0.5)
+                        .forward(DISTANCE1 - 0.5f)
                         .canMoveForward(false))
                 // after complete
                 .add(builder.addTime(1))
@@ -466,11 +466,11 @@ class MovePathStateTest {
     @ParameterizedTest
     @CsvSource({"0,0,0"})
     @MethodSource("dataRobot")
-    void testPathError(double x, double y, int robotDeg) {
+    void testPathError(float x, float y, int robotDeg) {
         // Given o robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And empty path
-        Single<List<Point2D>> pathSupplier = Single.<List<Point2D>>error(new IOException("Simulated error"))
+        Single<List<Point2D.Float>> pathSupplier = Single.<List<Point2D.Float>>error(new IOException("Simulated error"))
                 .subscribeOn(Schedulers.io());
 
         // And context

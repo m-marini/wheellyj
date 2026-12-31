@@ -43,9 +43,9 @@ public class FuzzyFunctions {
      *
      * @param values the values
      */
-    public static double and(double... values) {
-        double result = 1;
-        for (double v : values) {
+    public static float and(float... values) {
+        float result = 1;
+        for (float v : values) {
             result = min(result, v);
         }
         return result;
@@ -60,12 +60,12 @@ public class FuzzyFunctions {
      * @param x2 higher 1 value
      * @param x3 higher 0 value
      */
-    public static double between(double x, double x0, double x1, double x2, double x3) {
+    public static float between(float x, float x0, float x1, float x2, float x3) {
         if (x0 >= x1) throw new IllegalArgumentException();
         if (x2 >= x3) throw new IllegalArgumentException();
         if (x0 >= x3) throw new IllegalArgumentException();
-        double isPositive = positive(x - x0, x1 - x0);
-        double isNegative = negative(x - x3, x3 - x2);
+        float isPositive = positive(x - x0, x1 - x0);
+        float isNegative = negative(x - x3, x3 - x2);
         return and(isPositive, isNegative);
     }
 
@@ -75,17 +75,17 @@ public class FuzzyFunctions {
      * @param defaultValue the default value
      * @param keys         the pairs of value and weight
      */
-    public static double defuzzy(double defaultValue, double... keys) {
+    public static float defuzzy(float defaultValue, float... keys) {
         requireNonNull(keys);
         if (keys.length < 2 || (keys.length % 2) != 0) {
             throw new IllegalArgumentException();
         }
 
-        double weightSum = 0;
-        double weightValueSum = 0;
-        double maxWeight = 0;
+        float weightSum = 0;
+        float weightValueSum = 0;
+        float maxWeight = 0;
         for (int i = 0; i < keys.length; i += 2) {
-            double w = keys[i + 1];
+            float w = keys[i + 1];
             weightSum += w;
             weightValueSum += keys[i] * w;
             if (w > maxWeight) {
@@ -93,21 +93,11 @@ public class FuzzyFunctions {
             }
         }
 
-        double defaultWeight = 1 - maxWeight;
-        double totWeight = defaultWeight + weightSum;
+        float defaultWeight = 1 - maxWeight;
+        float totWeight = defaultWeight + weightSum;
 
-        double x = defaultWeight * defaultValue + weightValueSum;
+        float x = defaultWeight * defaultValue + weightValueSum;
         return x / totWeight;
-    }
-
-    /**
-     * Returns 1 if x is zero and 0 if x is out of delta range
-     *
-     * @param x     the value
-     * @param delta the half range size
-     */
-    public static double equalZero(double x, double delta) {
-        return and(not(positive(x, delta)), not(negative(x, delta)));
     }
 
     /**
@@ -116,7 +106,7 @@ public class FuzzyFunctions {
      * @param x     the value
      * @param delta the fuzzy interval of negativity
      */
-    public static double negative(double x, double delta) {
+    public static float negative(float x, float delta) {
         return Math.clamp(-x / delta, 0, 1);
     }
 
@@ -125,7 +115,7 @@ public class FuzzyFunctions {
      *
      * @param value the value
      */
-    public static double not(double value) {
+    public static float not(float value) {
         return 1 - value;
     }
 
@@ -134,9 +124,9 @@ public class FuzzyFunctions {
      *
      * @param values the values
      */
-    public static double or(double... values) {
-        double result = 0;
-        for (double v : values) {
+    public static float or(float... values) {
+        float result = 0;
+        for (float v : values) {
             result = max(result, v);
         }
         return result;
@@ -148,7 +138,7 @@ public class FuzzyFunctions {
      * @param x     the value
      * @param delta the fuzzy interval of positivity
      */
-    public static double positive(double x, double delta) {
+    public static float positive(float x, float delta) {
         return Math.clamp(x / delta, 0, 1);
     }
 
@@ -159,7 +149,7 @@ public class FuzzyFunctions {
 
         T inverse(T a);
 
-        T mul(double a, T b);
+        T mul(float a, T b);
     }
 
     static class Defuzzier<T> {
@@ -170,34 +160,34 @@ public class FuzzyFunctions {
             this.field = field;
         }
 
-        public T defuzzy(T v1, double a1, T v2, double a2) {
+        public T defuzzy(T v1, float a1, T v2, float a2) {
             requireNonNull(v1);
             requireNonNull(v2);
             return defuzzy(Tuple2.of(v1, a1), Tuple2.of(v2, a2));
         }
 
-        public T defuzzy(Tuple2<T, Double>... values) {
+        public T defuzzy(Tuple2<T, Float>... values) {
             requireNonNull(values);
             if (values.length < 1) {
                 throw new IllegalArgumentException();
             }
             T result = field.identity();
-            double norm = 0;
-            for (Tuple2<T, Double> t : values) {
+            float norm = 0;
+            for (Tuple2<T, Float> t : values) {
                 result = field.add(result, field.mul(t.v2(), t.v1()));
                 norm += t.v2();
             }
             return field.mul(1 / norm, result);
         }
 
-        public T defuzzy(T v1, double a1, T v2, double a2, T v3, double a3) {
+        public T defuzzy(T v1, float a1, T v2, float a2, T v3, float a3) {
             requireNonNull(v1);
             requireNonNull(v2);
             requireNonNull(v3);
             return defuzzy(Tuple2.of(v1, a1), Tuple2.of(v2, a2), Tuple2.of(v3, a3));
         }
 
-        public T defuzzy(T v1, double a1, T v2, double a2, T v3, double a3, T v4, double a4) {
+        public T defuzzy(T v1, float a1, T v2, float a2, T v3, float a3, T v4, float a4) {
             requireNonNull(v1);
             requireNonNull(v2);
             requireNonNull(v3);

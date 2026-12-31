@@ -43,14 +43,14 @@ class QVectTest {
 
     @Test
     void createTest() {
-        double[] coords = new double[]{1, 2, 3, 4, 5};
+        float[] coords = new float[]{1, 2, 3, 4, 5};
         assertArrayEquals(coords, QVect.create(coords).coords());
     }
 
     @Test
     void fromPointTest() {
-        Point2D point = new Point2D.Double(-2, 3);
-        assertArrayEquals(new double[]{1, -2, 3, 4, 9}, QVect.from(point).coords());
+        Point2D.Float point = new Point2D.Float(-2, 3);
+        assertArrayEquals(new float[]{1, -2, 3, 4, 9}, QVect.from(point).coords());
     }
 
     @ParameterizedTest
@@ -62,10 +62,10 @@ class QVectTest {
             "1,1,1, 1,1,2, false, 0,0", // x + y + 1 = 0, x + y + 2 = 0 => null
     })
     void intersect(
-            double a1, double b1, double c1,
-            double a2, double b2, double c2,
+            float a1, float b1, float c1,
+            float a2, float b2, float c2,
             boolean exists,
-            double x, double y) {
+            float x, float y) {
         // Given ...
         QVect a = create(c1, a1, b1, 0, 0);
         QVect b = create(c2, a2, b2, 0, 0);
@@ -73,7 +73,7 @@ class QVectTest {
         // When ...
         Point2D p = a.intersect(b);
         if (exists) {
-            assertThat(p, pointCloseTo(x, y, 1e-1));
+            assertThat(p, pointCloseTo(x, y, 1e-1f));
         } else {
             assertNull(p);
         }
@@ -81,33 +81,33 @@ class QVectTest {
 
     @Test
     void mmulTest() {
-        double x = 2;
-        double y = 3;
+        float x = 2;
+        float y = 3;
         QVect a = from(x, y);
-        double b0 = 1;
-        double b1 = 2;
-        double b2 = 3;
-        double b3 = 4;
-        double b4 = 5;
+        float b0 = 1;
+        float b1 = 2;
+        float b2 = 3;
+        float b3 = 4;
+        float b4 = 5;
         QVect b = create(b0, b1, b2, b3, b4);
-        double c = a.mmult(b);
+        float c = a.mmult(b);
         assertEquals(1 * b0 + x * b1 + y * b2 + x * x * b3 + y * y * b4, c);
     }
 
     @Test
     void onesTest() {
-        assertArrayEquals(new double[]{1, 1, 1, 1, 1}, ones().coords());
+        assertArrayEquals(new float[]{1, 1, 1, 1, 1}, ones().coords());
     }
 
     @Test
     void toPointTest() {
-        Point2D point = new Point2D.Double(2, 3);
+        Point2D.Float point = new Point2D.Float(2, 3);
         assertEquals(point, from(point).toPoint());
     }
 
     @Test
     void zerosTest() {
-        assertArrayEquals(new double[]{0, 0, 0, 0, 0}, zeros().coords());
+        assertArrayEquals(new float[]{0, 0, 0, 0, 0}, zeros().coords());
     }
 
 }

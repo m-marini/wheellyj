@@ -40,7 +40,7 @@ import org.mmarini.yaml.Locator;
 public interface ConstantReward {
     String SCHEMA_NAME = "https://mmarini.org/wheelly/objective-constant-schema-0.1";
 
-    static RewardFunction constantReward(double reward) {
+    static RewardFunction constantReward(float reward) {
         return (s0, a, s1) -> reward;
     }
 
@@ -52,7 +52,7 @@ public interface ConstantReward {
      */
     static RewardFunction create(JsonNode root, Locator locator) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
-        double reward = locator.path("reward").getNode(root).asDouble();
+        float reward = (float) locator.path("reward").getNode(root).asDouble();
         return constantReward(reward);
     }
 }

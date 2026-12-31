@@ -93,8 +93,8 @@ public class StateMachineAgent implements ProcessorContextApi, DecisionMaker<Wor
 
     private final PublishProcessor<ProcessorContextApi> stepUpProcessor;
     private final PublishProcessor<TriggerInfo> triggerProcessor;
-    private final PublishProcessor<Optional<Point2D>> targetProcessor;
-    private final PublishProcessor<List<Point2D>> pathProcessor;
+    private final PublishProcessor<Optional<Point2D.Float>> targetProcessor;
+    private final PublishProcessor<List<Point2D.Float>> pathProcessor;
     private final Map<String, Object> values;
     private final List<Object> stack;
     private final StateFlow flow;
@@ -189,7 +189,7 @@ public class StateMachineAgent implements ProcessorContextApi, DecisionMaker<Wor
     }
 
     @Override
-    public StateMachineAgent path(List<Point2D> path) {
+    public StateMachineAgent path(List<Point2D.Float> path) {
         pathProcessor.onNext(path != null
                 ? path : List.of());
         return this;
@@ -219,13 +219,13 @@ public class StateMachineAgent implements ProcessorContextApi, DecisionMaker<Wor
         values.put(key, value);
         if (key.endsWith("." + TARGET_ID)) {
             Object obj = get(key);
-            if (obj instanceof Point2D target) {
+            if (obj instanceof Point2D.Float target) {
                 target(target);
             }
         } else if (key.endsWith("." + PATH_ID)) {
             Object obj = get(key);
             if (obj instanceof List<?> path) {
-                path((List<Point2D>) path);
+                path((List<Point2D.Float>) path);
             }
         }
         return this;
@@ -234,7 +234,7 @@ public class StateMachineAgent implements ProcessorContextApi, DecisionMaker<Wor
     /**
      * Returns the state flow
      */
-    public Flowable<List<Point2D>> readPath() {
+    public Flowable<List<Point2D.Float>> readPath() {
         return pathProcessor;
     }
 
@@ -248,7 +248,7 @@ public class StateMachineAgent implements ProcessorContextApi, DecisionMaker<Wor
     /**
      * Returns the flow of target points
      */
-    public Flowable<Optional<Point2D>> readTargets() {
+    public Flowable<Optional<Point2D.Float>> readTargets() {
         return targetProcessor;
     }
 
@@ -309,7 +309,7 @@ public class StateMachineAgent implements ProcessorContextApi, DecisionMaker<Wor
     }
 
     @Override
-    public StateMachineAgent target(Point2D target) {
+    public StateMachineAgent target(Point2D.Float target) {
         targetProcessor.onNext(Optional.ofNullable(target));
         return this;
     }

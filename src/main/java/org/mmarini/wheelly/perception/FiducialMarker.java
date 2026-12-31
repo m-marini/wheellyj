@@ -41,7 +41,7 @@ import static java.util.Objects.requireNonNull;
  * @param markerTime the instant of the last camera event (ms)
  * @param cleanTime  the clean time (ms)
  */
-public record FiducialMarker(int markerId, Point2D location, double weight, long markerTime, long cleanTime) {
+public record FiducialMarker(int markerId, Point2D.Float location, float weight, long markerTime, long cleanTime) {
 
     /**
      * Creates the label signal
@@ -64,7 +64,7 @@ public record FiducialMarker(int markerId, Point2D location, double weight, long
      *
      * @param location the location
      */
-    public FiducialMarker setLocation(Point2D location) {
+    public FiducialMarker setLocation(Point2D.Float location) {
         return this.location.equals(location) ? this
                 : new FiducialMarker(markerId, location, weight, markerTime, cleanTime);
     }
@@ -83,7 +83,7 @@ public record FiducialMarker(int markerId, Point2D location, double weight, long
      *
      * @param weight the weight
      */
-    public FiducialMarker setWeight(double weight) {
+    public FiducialMarker setWeight(float weight) {
         return weight == this.weight ? this : new FiducialMarker(markerId, location, weight, markerTime, cleanTime);
     }
 }

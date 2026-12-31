@@ -36,8 +36,8 @@ import static java.lang.String.format;
 import static java.util.Objects.requireNonNull;
 import static org.mmarini.wheelly.utils.Angle.DEG0;
 
-public record HeadStatus(HeadStatusId status, Angle direction, Point2D target) {
-    static final Point2D ORIGIN = new Point2D.Double();
+public record HeadStatus(HeadStatusId status, Angle direction, Point2D.Float target) {
+    static final Point2D.Float ORIGIN = new Point2D.Float();
     static final HeadStatus LOOK_STRAIGHT = new HeadStatus(HeadStatusId.FIX_DIRECTION, DEG0, ORIGIN);
 
     public static HeadStatus lookStraight() {
@@ -48,11 +48,11 @@ public record HeadStatus(HeadStatusId status, Angle direction, Point2D target) {
         return new HeadStatus(HeadStatusId.FIX_DIRECTION, direction, ORIGIN);
     }
 
-    public static HeadStatus trackFrontFace(Point2D target) {
+    public static HeadStatus trackFrontFace(Point2D.Float target) {
         return new HeadStatus(HeadStatusId.FRONT_TRACK, DEG0, target);
     }
 
-    public static HeadStatus trackRearFace(Point2D target) {
+    public static HeadStatus trackRearFace(Point2D.Float target) {
         return new HeadStatus(HeadStatusId.REAR_TRACK, DEG0, target);
     }
 

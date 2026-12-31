@@ -82,22 +82,22 @@ public class SimRobot implements RobotApi {
     /**
      * The default boundary size limit of the simulated world square area layout measured in metres (m).
      */
-    public static final double DEFAULT_WORLD_SIZE = 10;
+    public static final float DEFAULT_WORLD_SIZE = 10;
 
     /**
      * The maximum target angular velocity limit speed component configured in pulses per second (pps).
      */
-    public static final double MAX_ANGULAR_PPS = 20;
+    public static final float MAX_ANGULAR_PPS = 20;
 
     /**
      * The maximum angular velocity translation threshold calculated in radians per second (RAD/s).
      */
-    public static final double MAX_ANGULAR_VELOCITY = MAX_ANGULAR_PPS * DISTANCE_PER_PULSE / RobotSpec.ROBOT_TRACK * 2; // RAD/s
+    public static final float MAX_ANGULAR_VELOCITY = MAX_ANGULAR_PPS * DISTANCE_PER_PULSE / RobotSpec.ROBOT_TRACK * 2; // RAD/s
 
     /**
      * The safe deceleration distance threshold baseline boundary value measured in metres (m).
      */
-    public static final double SAFE_DISTANCE = 0.2;
+    public static final float SAFE_DISTANCE = 0.2f;
 
     /**
      * The targeted vertical image resolution height parameter configured for the camera sensor matrix.
@@ -112,7 +112,7 @@ public class SimRobot implements RobotApi {
     /**
      * The transformation scalar factor variable converting microsecond operations into local milliseconds.
      */
-    public static final double NANOS_PER_MILLIS = 1e6;
+    public static final float NANOS_PER_MILLIS = 1e6f;
 
     /**
      * The default timeout window limit interval assigned to determine a chassis stalemate operational state (ms).
@@ -142,12 +142,12 @@ public class SimRobot implements RobotApi {
     /**
      * The minimum clearance safety gap layout distance required between separate world grid obstacles in metres (m).
      */
-    public static final double MIN_OBSTACLE_DISTANCE = 1;
+    public static final float MIN_OBSTACLE_DISTANCE = 1;
 
     /**
      * The safety radius boundary applied to clear obstacles around the robot to prevent immediate gimbal lock (m).
      */
-    public static final double DEFAULT_ANTI_GIMBAL_RADIUS = 0.3;
+    public static final float DEFAULT_ANTI_GIMBAL_RADIUS = 0.3f;
 
     /**
      * The threshold timeout interval window assigned to reset pending asynchronous status states (ms).
@@ -164,15 +164,15 @@ public class SimRobot implements RobotApi {
     static final float MAX_ACC = 1 * JBOX_SCALE;
     private static final Logger logger = LoggerFactory.getLogger(SimRobot.class);
     private static final Vec2 GRAVITY = new Vec2();
-    private static final double ROBOT_FRICTION = 1;
-    private static final double ROBOT_RESTITUTION = 0;
-    private static final double ROBOT_DENSITY = RobotSpec.ROBOT_MASS / (RobotSpec.ROBOT_RADIUS * RobotSpec.ROBOT_RADIUS * PI * JBOX_SCALE * JBOX_SCALE);
-    private static final double MAX_FORCE = MAX_ACC * RobotSpec.ROBOT_MASS;
-    private static final double MAX_TORQUE = MAX_FORCE * ROBOT_TRACK * JBOX_SCALE;
-    // private static final double MAX_TORQUE = 0.7 * JBOX_SCALE * JBOX_SCALE;
+    private static final float ROBOT_FRICTION = 1;
+    private static final float ROBOT_RESTITUTION = 0;
+    private static final float ROBOT_DENSITY = RobotSpec.ROBOT_MASS / (RobotSpec.ROBOT_RADIUS * RobotSpec.ROBOT_RADIUS * (float) PI * JBOX_SCALE * JBOX_SCALE);
+    private static final float MAX_FORCE = MAX_ACC * RobotSpec.ROBOT_MASS;
+    private static final float MAX_TORQUE = MAX_FORCE * ROBOT_TRACK * JBOX_SCALE;
+    // private static final float MAX_TORQUE = 0.7 * JBOX_SCALE * JBOX_SCALE;
     private static final int VELOCITY_ITER = 10;
     private static final int POSITION_ITER = 10;
-    private static final double SAFE_DISTANCE_SQ = pow(SAFE_DISTANCE + OBSTACLE_SIZE, 2);
+    private static final float SAFE_DISTANCE_SQ = (SAFE_DISTANCE + OBSTACLE_SIZE) * (SAFE_DISTANCE + OBSTACLE_SIZE);
 
     /**
      * Parses the provided JSON configuration tree node to instantiate and structure a fully
@@ -259,12 +259,12 @@ public class SimRobot implements RobotApi {
     private long randomMapExpiration;
     private Angle headDirection;
     private MotionStatus motionStatus;
-    private double frontDistance;
-    private double rearDistance;
+    private float frontDistance;
+    private float rearDistance;
     private boolean frontSensor;
     private boolean rearSensor;
-    private double leftPps;
-    private double rightPps;
+    private float leftPps;
+    private float rightPps;
     private boolean sendLidar;
     private boolean sendMotion;
     private boolean sendContacts;
@@ -303,9 +303,9 @@ public class SimRobot implements RobotApi {
         circleShape.setRadius(RobotSpec.ROBOT_RADIUS * JBOX_SCALE);
         FixtureDef fixDef = new FixtureDef();
         fixDef.shape = circleShape;
-        fixDef.friction = (float) ROBOT_FRICTION;
-        fixDef.density = (float) ROBOT_DENSITY;
-        fixDef.restitution = (float) ROBOT_RESTITUTION;
+        fixDef.friction = ROBOT_FRICTION;
+        fixDef.density = ROBOT_DENSITY;
+        fixDef.restitution = ROBOT_RESTITUTION;
         this.robotFixture = robot.createFixture(fixDef);
         this.headDirection = Angle.DEG0;
         this.frontSensor = this.rearSensor = true;
@@ -363,7 +363,7 @@ public class SimRobot implements RobotApi {
      *
      * @return the calculated {@link Point2D} detailing the absolute camera position in space
      */
-    private Point2D cameraLocation() {
+    private Point2D.Float cameraLocation() {
         return config.robotSpec().cameraLocation(location(), direction(), sensorDirection());
     }
 
@@ -414,10 +414,10 @@ public class SimRobot implements RobotApi {
      * @param initialRearSensor  the historical baseline clear state tracking the rear sensor field before this verification sweep
      */
     private void checkForSensor(boolean initialFrontSensor, boolean initialRearSensor) {
-        Point2D position = location();
+        Point2D.Float position = location();
 
         // Finds the nearest obstacle in front lidar range
-        double currentFrontDistance;
+        float currentFrontDistance;
         AreaExpression.Parser frontParser = frontLidarArea()
                 .createParser();
         Obstacle nearestFrontObstacle = obstacleMap.stream()
@@ -426,15 +426,15 @@ public class SimRobot implements RobotApi {
                 .orElse(null);
         if (nearestFrontObstacle != null) {
             // Computes the distance of obstacles
-            Point2D lidarLocation = frontLidarLocation();
-            currentFrontDistance = nearestFrontObstacle.centre().distance(lidarLocation) - nearestFrontObstacle.radius()
-                    + random.nextGaussian() * config.errSensor();
+            Point2D.Float lidarLocation = frontLidarLocation();
+            currentFrontDistance = (float) nearestFrontObstacle.centre().distance(lidarLocation) - nearestFrontObstacle.radius()
+                    + (float) random.nextGaussian() * config.errSensor();
         } else {
             currentFrontDistance = 0;
         }
 
         // Finds the nearest obstacle in front lidar range
-        double currentRearDistance;
+        float currentRearDistance;
         AreaExpression.Parser rearParser = rearLidarArea().createParser();
         Obstacle nearestRearObstacle = obstacleMap.stream()
                 .filter(o -> rearParser.test(o.centre()))
@@ -442,9 +442,9 @@ public class SimRobot implements RobotApi {
                 .orElse(null);
         if (nearestRearObstacle != null) {
             // Computes the distance of obstacles
-            Point2D lidarLocation = rearLidarLocation();
-            currentRearDistance = nearestRearObstacle.centre().distance(lidarLocation) - nearestRearObstacle.radius()
-                    + random.nextGaussian() * config.errSensor();
+            Point2D.Float lidarLocation = rearLidarLocation();
+            currentRearDistance = (float) nearestRearObstacle.centre().distance(lidarLocation) - nearestRearObstacle.radius()
+                    + (float) random.nextGaussian() * config.errSensor();
         } else {
             currentRearDistance = 0;
         }
@@ -493,7 +493,7 @@ public class SimRobot implements RobotApi {
      * @param linear   the requested linear velocity target component configured in pulses per second (pps)
      * @param rotation the requested chassis rotation velocity target component configured in pulses per second (pps)
      */
-    private void composeSpeed(double linear, double rotation) {
+    private void composeSpeed(float linear, float rotation) {
         leftPps = clamp(linear + rotation, -RobotSpec.MAX_PPS, RobotSpec.MAX_PPS);
         rightPps = clamp(linear - rotation, -RobotSpec.MAX_PPS, RobotSpec.MAX_PPS);
     }
@@ -532,7 +532,7 @@ public class SimRobot implements RobotApi {
             x += worldManifold.points[i].x;
             y += worldManifold.points[i].y;
         }
-        Point2D collisionLocation = new Point2D.Double(
+        Point2D.Float collisionLocation = new Point2D.Float(
                 x / JBOX_SCALE / n,
                 y / JBOX_SCALE / n);
         Angle collisionDirection = Angle.direction(location(), collisionLocation);
@@ -560,7 +560,7 @@ public class SimRobot implements RobotApi {
         for (Obstacle cell : obstacleMap) {
             CircleShape obsShape = new CircleShape();
             Vec2 center = new Vec2((float) cell.centre().getX() * JBOX_SCALE, (float) cell.centre().getY() * JBOX_SCALE);
-            obsShape.setRadius((float) (cell.radius() * JBOX_SCALE));
+            obsShape.setRadius(cell.radius() * JBOX_SCALE);
             obsShape.m_p.set(center);
             FixtureDef obsFixDef = new FixtureDef();
             obsFixDef.shape = obsShape;
@@ -577,7 +577,7 @@ public class SimRobot implements RobotApi {
      * @return the initialised {@link List} of structured {@link Obstacle} layout definitions
      */
     private List<Obstacle> createObstacleMap() {
-        Point2D robotLocation = location();
+        Point2D.Float robotLocation = location();
         return template
                 // add obstacles
                 .rand(random, null,
@@ -596,7 +596,7 @@ public class SimRobot implements RobotApi {
      * @return the derived {@link Angle} geometry direction mapping the chassis alignment
      */
     public Angle direction() {
-        return Angle.fromRad(PI / 2 - robot.getAngle());
+        return Angle.fromRad((float) PI / 2 - robot.getAngle());
     }
 
     /**
@@ -604,7 +604,7 @@ public class SimRobot implements RobotApi {
      *
      * @return the front sensor range value
      */
-    public double frontDistance() {
+    public float frontDistance() {
         return frontDistance;
     }
 
@@ -629,7 +629,7 @@ public class SimRobot implements RobotApi {
      *
      * @return the calculated {@link Point2D} coordinate point mapping the front lidar assembly
      */
-    Point2D frontLidarLocation() {
+    Point2D.Float frontLidarLocation() {
         return config.robotSpec().frontLidarLocation(location(), direction(), sensorDirection());
     }
 
@@ -649,16 +649,16 @@ public class SimRobot implements RobotApi {
      * @param map the current global active obstacle field layout snapshot to avoid
      * @return a safe unblocked destination {@link Point2D} inside the physics world
      */
-    private Point2D generateLocation(Collection<Obstacle> map) {
-        Point2D loc1;
-        double worldSize = config.worldSize();
+    private Point2D.Float generateLocation(Collection<Obstacle> map) {
+        Point2D.Float loc1;
+        float worldSize = config.worldSize();
         for (; ; ) {
             // Generates a random location in the map
-            loc1 = new Point2D.Double(
-                    random.nextDouble() * worldSize - worldSize / 2,
-                    random.nextDouble() * worldSize - worldSize / 2
+            loc1 = new Point2D.Float(
+                    random.nextFloat() * worldSize - worldSize / 2,
+                    random.nextFloat() * worldSize - worldSize / 2
             );
-            Point2D finalLoc = loc1;
+            Point2D.Float finalLoc = loc1;
             // Check for safe distance from any obstacles
             if (map.stream()
                     .noneMatch(cell ->
@@ -725,8 +725,8 @@ public class SimRobot implements RobotApi {
     private void handleBackward() {
         RobotSpec robotSpec = robotSpec();
         // Compute the distance to target
-        Point2D robotLocation = location();
-        double distance = robotLocation.distance(motionStatus.target());
+        Point2D.Float robotLocation = location();
+        float distance = (float) robotLocation.distance(motionStatus.target());
         // Check for target reached
         if (distance <= robotSpec.targetRange()) {
             // Target reached
@@ -736,19 +736,19 @@ public class SimRobot implements RobotApi {
         }
         // Compute the rotation angle
         Angle targetDirection = Angle.direction(robotLocation, motionStatus.target());
-        double rotDeg = targetDirection.sub(direction()).opposite().toDeg();
-        double absRotDeg = abs(rotDeg);
+        float rotDeg = targetDirection.sub(direction()).opposite().toDeg();
+        float absRotDeg = abs(rotDeg);
         // Compute che rotation speed
-        double maxRotDeg = robotSpec.maxRotRange().toDeg();
-        double rotSpeed = absRotDeg > maxRotDeg
+        float maxRotDeg = robotSpec.maxRotRange().toDeg();
+        float rotSpeed = absRotDeg > maxRotDeg
                 ? rotDeg >= 0
                 ? robotSpec.maxRotPps()
                 : -robotSpec.maxRotPps()
                 // Rotate at speed proportional the rotation angle
                 : robotSpec.maxRotPps() * rotDeg / maxRotDeg;
         // Compute the linear speed
-        double decDistance = robotSpec.decelerateDistance();
-        double linSpeed = absRotDeg > maxRotDeg
+        float decDistance = robotSpec.decelerateDistance();
+        float linSpeed = absRotDeg > maxRotDeg
                 ? 0 // robot not in target direction
                 : distance >= decDistance
                 ? -robotSpec.maxSpeed() // Robot distant from target
@@ -822,8 +822,8 @@ public class SimRobot implements RobotApi {
      */
     private void handleForward() {
         // Compute the distance to target
-        Point2D robotLocation = location();
-        double distance = robotLocation.distance(motionStatus.target());
+        Point2D.Float robotLocation = location();
+        float distance = (float) robotLocation.distance(motionStatus.target());
         // Check for target reached
         RobotSpec robotSpec = robotSpec();
         if (distance <= robotSpec.targetRange()) {
@@ -834,19 +834,19 @@ public class SimRobot implements RobotApi {
         }
         // Compute the rotation angle
         Angle targetDirection = Angle.direction(robotLocation, motionStatus.target());
-        double rotDeg = targetDirection.sub(direction()).toDeg();
-        double absRotDeg = abs(rotDeg);
+        float rotDeg = targetDirection.sub(direction()).toDeg();
+        float absRotDeg = abs(rotDeg);
         // Compute che rotation speed
-        double maxRotDeg = robotSpec.maxRotRange().toDeg();
-        double rotSpeed = absRotDeg > maxRotDeg
+        float maxRotDeg = robotSpec.maxRotRange().toDeg();
+        float rotSpeed = absRotDeg > maxRotDeg
                 ? rotDeg >= 0
                 ? robotSpec.maxRotPps()
                 : -robotSpec.maxRotPps()
                 // Rotate at speed proportional the rotation angle
                 : robotSpec.maxRotPps() * rotDeg / maxRotDeg;
         // Compute the linear speed
-        double decDistance = robotSpec.decelerateDistance();
-        double linSpeed = absRotDeg > maxRotDeg
+        float decDistance = robotSpec.decelerateDistance();
+        float linSpeed = absRotDeg > maxRotDeg
                 ? 0 // robot not in target direction
                 : distance >= decDistance
                 ? robotSpec.maxSpeed() // Robot distant from target
@@ -900,10 +900,10 @@ public class SimRobot implements RobotApi {
      */
     private void handleRotation() {
         // Compute the rotation angle
-        double rotDeg = motionStatus.targetDir().sub(direction()).toDeg();
-        double absRotDeg = abs(rotDeg);
+        float rotDeg = motionStatus.targetDir().sub(direction()).toDeg();
+        float absRotDeg = abs(rotDeg);
         // Compute che rotation speed
-        double rotSpeed;
+        float rotSpeed;
         // Check for rotation completed
         RobotSpec robotSpec = robotSpec();
         if (absRotDeg <= robotSpec.directionRange().toIntDeg()) {
@@ -912,7 +912,7 @@ public class SimRobot implements RobotApi {
             sendMotion = true;
             return;
         }
-        double maxRotDeg = robotSpec.maxRotRange().toDeg();
+        float maxRotDeg = robotSpec.maxRotRange().toDeg();
         if (absRotDeg > maxRotDeg) {
             // rotate at max speed
             rotSpeed = rotDeg >= 0
@@ -978,9 +978,9 @@ public class SimRobot implements RobotApi {
      *
      * @return the calculated {@link Point2D} coordinate point in metres
      */
-    public Point2D location() {
+    public Point2D.Float location() {
         Vec2 pos = robot.getPosition();
-        return new Point2D.Double(pos.x / JBOX_SCALE, pos.y / JBOX_SCALE);
+        return new Point2D.Float(pos.x / JBOX_SCALE, pos.y / JBOX_SCALE);
     }
 
     /**
@@ -993,7 +993,7 @@ public class SimRobot implements RobotApi {
      * @throws NullPointerException if {@code location} is {@code null}
      */
     @Override
-    public Single<Boolean> move(boolean frontMove, Point2D location) {
+    public Single<Boolean> move(boolean frontMove, Point2D.Float location) {
         requireNonNull(location);
         requests.updateAndGet(s ->
                 s.motionStatus(frontMove
@@ -1075,7 +1075,7 @@ public class SimRobot implements RobotApi {
      *
      * @return the rear sensor range value
      */
-    public double rearDistance() {
+    public float rearDistance() {
         return rearDistance;
     }
 
@@ -1101,7 +1101,7 @@ public class SimRobot implements RobotApi {
      *
      * @return the calculated {@link Point2D} coordinate point mapping the rear lidar assembly
      */
-    Point2D rearLidarLocation() {
+    Point2D.Float rearLidarLocation() {
         return config.robotSpec().rearLidarLocation(location(), direction(), sensorDirection());
     }
 
@@ -1130,7 +1130,7 @@ public class SimRobot implements RobotApi {
      */
     public SimRobot robotDir(Angle robotDirection) {
         robot.setTransform(robot.getPosition(),
-                (float) Angle.DEG90.sub(robotDirection).toRad());
+                Angle.DEG90.sub(robotDirection).toRad());
         return this;
     }
 
@@ -1141,10 +1141,10 @@ public class SimRobot implements RobotApi {
      * @param x the target position coordinate along the absolute horizontal X axis in metres
      * @param y the target position coordinate along the absolute vertical Y axis in metres
      */
-    public void robotPos(double x, double y) {
+    public void robotPos(float x, float y) {
         Vec2 pos = new Vec2();
-        pos.x = (float) (x * JBOX_SCALE);
-        pos.y = (float) (y * JBOX_SCALE);
+        pos.x = x * JBOX_SCALE;
+        pos.y = y * JBOX_SCALE;
         robot.setTransform(pos, robot.getAngle());
     }
 
@@ -1186,11 +1186,11 @@ public class SimRobot implements RobotApi {
      */
     public void safeRelocateRandom() {
         Collection<Obstacle> map = obstacleMap;
-        Point2D loc = map != null
+        Point2D.Float loc = map != null
                 ? generateLocation(map)
-                : new Point2D.Double();
+                : new Point2D.Float();
         // Relocate robot
-        robotPos(loc.getX(), loc.getY());
+        robotPos(loc.x, loc.y);
     }
 
     /**
@@ -1215,19 +1215,19 @@ public class SimRobot implements RobotApi {
      * compiling and dispatching camera event snapshots to all subscribed consumers.
      */
     private void sendCamera() {
-        Point2D cameraLocation = location();
+        Point2D.Float cameraLocation = location();
         Angle cameraAzimuth = direction().add(headDirection);
         // Extracts the obstacles intersecting the camera fov
-        Predicate<Point2D> areaParser = cameraSensorArea()
+        Predicate<Point2D.Float> areaParser = cameraSensorArea()
                 .createParser()::test;
-        Point2D markerLocation = obstacleMap.stream()
+        Point2D.Float markerLocation = obstacleMap.stream()
                 .filter(o -> o.label() != null)
                 .map(Obstacle::centre)
                 .filter(areaParser)
                 .min(Comparator.comparingDouble(cameraLocation::distanceSq))
                 .orElse(null);
 
-        Point2D[] points = new Point2D[0];
+        Point2D.Float[] points = new Point2D.Float[0];
         CameraEvent event;
         if (markerLocation != null) {
             Angle markerDirection = Angle.direction(cameraLocation, markerLocation);
@@ -1264,17 +1264,17 @@ public class SimRobot implements RobotApi {
      * mapping absolute spatial grid markers and relative tracking statuses.
      */
     private void sendLidar() {
-        Point2D pos = this.location();
-        double xPulses = distance2Pulse(pos.getX());
-        double yPulses = distance2Pulse(pos.getY());
+        Point2D.Float pos = this.location();
+        float xPulses = distance2Pulse(pos.x);
+        float yPulses = distance2Pulse(pos.y);
         Angle robotYaw = direction();
-        Point2D pulses = location2Pulses(headStatus.target());
+        Point2D.Float pulses = location2Pulses(headStatus.target());
         WheellyLidarMessage msg = new WheellyLidarMessage(
                 robotTime,
                 m2mm(frontDistance), m2mm(rearDistance),
                 xPulses, yPulses, robotYaw.toIntDeg(), headDirection.toIntDeg(),
                 headStatus.status(), headStatus.direction().toIntDeg(),
-                pulses.getX(), pulses.getY());
+                pulses.x, pulses.y);
         lidarTimeout = robotTime + config.lidarInterval();
         if (onLidars != null) {
             onLidars.accept(msg);
@@ -1286,19 +1286,19 @@ public class SimRobot implements RobotApi {
      * formatting multi-parameter layout targets for synchronisation with the controller loops.
      */
     private void sendMotion() {
-        Point2D pos = this.location();
-        double xPulses = pos.getX() / DISTANCE_PER_PULSE;
-        double yPulses = pos.getY() / DISTANCE_PER_PULSE;
+        Point2D.Float pos = this.location();
+        float xPulses = pos.x / DISTANCE_PER_PULSE;
+        float yPulses = pos.y / DISTANCE_PER_PULSE;
         Angle robotDir = direction();
-        Point2D pulses = location2Pulses(motionStatus.target());
+        Point2D.Float pulses = location2Pulses(motionStatus.target());
         WheellyMotionMessage msg = new WheellyMotionMessage(
                 robotTime,
                 xPulses, yPulses, robotDir.toIntDeg(),
                 leftPps, rightPps,
                 0, motionStatus.status(),
-                motionStatus.targetDir().toIntDeg(), (int) round(leftPps), (int) round(rightPps),
+                motionStatus.targetDir().toIntDeg(), round(leftPps), round(rightPps),
                 0, 0,
-                pulses.getX(), pulses.getY());
+                pulses.x, pulses.y);
         motionStatusTime = robotTime + config.motionInterval();
         if (onMotions != null) {
             onMotions.accept(msg);
@@ -1394,11 +1394,11 @@ public class SimRobot implements RobotApi {
      * JBox2D engine grid canvas while introducing pseudo-random noise to mimic mechanical slippage and sensor variance.
      */
     private void simulatePhysics() {
-        double dt = config.interval() * 1e-3;
+        float dt = config.interval() * 1e-3f;
 
         // Relative left-right motor speeds
-        double expectedLeftPps = leftPps;
-        double expectedRightPps = rightPps;
+        float expectedLeftPps = leftPps;
+        float expectedRightPps = rightPps;
 
         // Check for block
         if ((expectedLeftPps < 0 && !canMoveBackward())
@@ -1415,13 +1415,13 @@ public class SimRobot implements RobotApi {
         rightPps = expectedRightPps;
 
         // left-right motor speeds (m/s)
-        double left = expectedLeftPps * DISTANCE_PER_PULSE;
-        double right = expectedRightPps * DISTANCE_PER_PULSE;
+        float left = expectedLeftPps * DISTANCE_PER_PULSE;
+        float right = expectedRightPps * DISTANCE_PER_PULSE;
 
         // Real forward velocity (m/s)
-        double forwardVelocity = (left + right) / 2;
+        float forwardVelocity = (left + right) / 2;
 
-        // target real power (jbox2d/s)
+        // target real power (jbox2d / s)
         Vec2 targetVelocity = robot.getWorldVector(Utils.vec2(forwardVelocity * JBOX_SCALE, 0));
         // Difference of power
         Vec2 dv = targetVelocity.sub(robot.getLinearVelocity());
@@ -1429,32 +1429,32 @@ public class SimRobot implements RobotApi {
         float mass = robot.getMass();
         Vec2 dq = dv.mul(mass);
         // Force to fix the power
-        Vec2 force = dq.mul((float) (1 / dt));
+        Vec2 force = dq.mul(1 / dt);
         // Robot relative force
         Vec2 localForce = robot.getLocalVector(force);
         // add a random factor to force
         localForce = localForce.mul((float) (1 + random.nextGaussian() * config.errSensor()));
 
         // Clip the local force to physic constraints
-        localForce.x = clamp(localForce.x, (float) -MAX_FORCE, (float) MAX_FORCE);
+        localForce.x = clamp(localForce.x, -MAX_FORCE, MAX_FORCE);
         force = robot.getWorldVector(localForce);
 
         // Angle rotation due to differential motor speeds (rad/s)
-        double angularVelocity1 = (right - left) / RobotSpec.ROBOT_TRACK;
+        float angularVelocity1 = (right - left) / RobotSpec.ROBOT_TRACK;
         // Limits rotation to max allowed rotation (rad/s)
-        double angularVelocity = clamp(angularVelocity1, -MAX_ANGULAR_VELOCITY, MAX_ANGULAR_VELOCITY);
+        float angularVelocity = clamp(angularVelocity1, -MAX_ANGULAR_VELOCITY, MAX_ANGULAR_VELOCITY);
         // Angular impulse to fix the direction
-        double robotAngularVelocity = robot.getAngularVelocity();
+        float robotAngularVelocity = robot.getAngularVelocity();
         float inertia = robot.getInertia();
-        double angularTorque = (angularVelocity - robotAngularVelocity) * inertia / dt;
+        float angularTorque = (angularVelocity - robotAngularVelocity) * inertia / dt;
         // Add a random factor to angular impulse
-        angularTorque *= (1 + random.nextGaussian() * config.errSigma());
+        angularTorque *= (1 + (float) random.nextGaussian() * config.errSigma());
         // Clip the angular torque
         angularTorque = clamp(angularTorque, -MAX_TORQUE, MAX_TORQUE);
         world.clearForces();
         robot.applyForceToCenter(force);
-        robot.applyTorque((float) angularTorque);
-        world.step((float) dt, VELOCITY_ITER, POSITION_ITER);
+        robot.applyTorque(angularTorque);
+        world.step(dt, VELOCITY_ITER, POSITION_ITER);
     }
 
     /**
@@ -1464,7 +1464,7 @@ public class SimRobot implements RobotApi {
      * @return the simulation acceleration speed multiplier factor
      */
     @Override
-    public double simulationSpeed() {
+    public float simulationSpeed() {
         long dt = lastTick - startSimulationTime;
         return dt > 0 ? robotTime * NANOS_PER_MILLIS / dt : 1;
     }
@@ -1479,7 +1479,7 @@ public class SimRobot implements RobotApi {
     }
 
     /**
-     * Launches a synchronous simulation thread process loop on an dedicated thread scheduler,
+     * Launches a synchronous simulation thread process loop on a dedicated thread scheduler,
      * continually advancing the clock environment state frames until closed.
      */
     private void startSyncSimulation() {
@@ -1550,7 +1550,7 @@ public class SimRobot implements RobotApi {
      * @throws NullPointerException if {@code target} is {@code null}
      */
     @Override
-    public Single<Boolean> track(boolean frontTrack, Point2D target) {
+    public Single<Boolean> track(boolean frontTrack, Point2D.Float target) {
         requireNonNull(target);
         requests.updateAndGet(r -> r.headStatus(
                 frontTrack
@@ -1566,9 +1566,9 @@ public class SimRobot implements RobotApi {
      */
     private void trackFrontTarget() {
         RobotSpec robotSpec = robotSpec();
-        Point2D target = headStatus.target();
-        Point2D headLocation = robotSpec.headLocation(location(), direction());
-        double distance = headLocation.distance(target);
+        Point2D.Float target = headStatus.target();
+        Point2D.Float headLocation = robotSpec.headLocation(location(), direction());
+        float distance = (float) headLocation.distance(target);
         if (distance > config.antiGimbalRadius()) {
             int headDir = Angle.direction(headLocation, target)
                     .sub(direction())
@@ -1585,9 +1585,9 @@ public class SimRobot implements RobotApi {
      */
     private void trackRearTarget() {
         RobotSpec robotSpec = robotSpec();
-        Point2D target = headStatus.target();
-        Point2D headLocation = robotSpec.headLocation(location(), direction());
-        double distance = headLocation.distance(target);
+        Point2D.Float target = headStatus.target();
+        Point2D.Float headLocation = robotSpec.headLocation(location(), direction());
+        float distance = (float) headLocation.distance(target);
         if (distance > config.antiGimbalRadius()) {
             int headDir = Angle.direction(headLocation, target)
                     .opposite()
@@ -1633,11 +1633,11 @@ public class SimRobot implements RobotApi {
             long randomPeriod,
             int numObstacles,
             int numLabels,
-            int markerId, double worldSize,
-            double errSensor,
-            double errSigma,
+            int markerId, float worldSize,
+            float errSensor,
+            float errSigma,
             List<MapBuilder> maps,
-            double antiGimbalRadius) {
+            float antiGimbalRadius) {
 
         /**
          * Parses a comprehensive Jackson JSON node structure to extract configuration rules,
@@ -1651,8 +1651,8 @@ public class SimRobot implements RobotApi {
             int numObstacles = locator.path("numObstacles").getNode(root).asInt();
             int numLabels = locator.path("numLabels").getNode(root).asInt();
             int markerId = locator.path("markerId").getNode(root).asInt();
-            double errSigma = locator.path("errSigma").getNode(root).asDouble();
-            double errSensor = locator.path("errSensor").getNode(root).asDouble();
+            float errSigma = (float) locator.path("errSigma").getNode(root).asDouble();
+            float errSensor = (float) locator.path("errSensor").getNode(root).asDouble();
             long motionInterval = locator.path("motionInterval").getNode(root).asLong(DEFAULT_MOTION_INTERVAL);
             long lidarInterval = locator.path("lidarInterval").getNode(root).asLong(DEFAULT_LIDAR_INTERVAL);
             long stalemateInterval = locator.path("stalemateInterval").getNode(root).asLong(DEFAULT_STALEMATE_INTERVAL);
@@ -1661,8 +1661,8 @@ public class SimRobot implements RobotApi {
             long tickInterval = locator.path("tickInterval").getNode(root).asLong();
             long mapPeriod = locator.path("mapPeriod").getNode(root).asLong();
             long randomPeriod = locator.path("randomPeriod").getNode(root).asLong();
-            double worldSize = locator.path("worldSize").getNode(root).asDouble(DEFAULT_WORLD_SIZE);
-            double antiGimbalRadius = locator.path("antiGimbalRadius").getNode(root).asDouble(DEFAULT_ANTI_GIMBAL_RADIUS);
+            float worldSize = (float) locator.path("worldSize").getNode(root).asDouble(DEFAULT_WORLD_SIZE);
+            float antiGimbalRadius = (float) locator.path("antiGimbalRadius").getNode(root).asDouble(DEFAULT_ANTI_GIMBAL_RADIUS);
             RobotSpec robotSpec = RobotSpec.fromJson(root, locator);
             List<MapBuilder> maps = locator.path("mapFiles").elements(root)
                     .map(l -> {

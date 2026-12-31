@@ -50,10 +50,9 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.*;
+import static org.hamcrest.Matchers.hasKey;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mmarini.Matchers.angleCloseTo;
-import static org.mmarini.Matchers.pointCloseTo;
+import static org.mmarini.Matchers.*;
 import static org.mmarini.wheelly.robots.RobotSpec.*;
 import static org.mmarini.wheelly.storage.serde.InferenceFileReader.DEFAULT_DECODE_VOLTAGE;
 import static org.mmarini.wheelly.storage.serde.InferenceFileReader.DEFAULT_SUPPLY_MESSAGE;
@@ -62,9 +61,9 @@ import static org.mmarini.wheelly.utils.Utils.MM;
 class InferenceFileTest {
 
     public static final Path FILE = Path.of("tmp/dump.bin");
-    public static final double GRID_SIZE = 0.3;
-    public static final GridTopology TOPOLOGY = GridTopology.create(new Point2D.Double(), 51, 51, GRID_SIZE);
-    public static final RadarMap RADAR = RadarMap.empty(TOPOLOGY);
+    public static final float GRID_SIZE = 0.3f;
+    public static final SquareGridTopology SQUARE_TOPOLOGY = SquareGridTopology.fromCentre(0, 0, 51, GRID_SIZE);
+    public static final SquareGridTopology EGOCENTRIC_TOPOLOGY = SquareGridTopology.fromCentre(0, 0, 21, GRID_SIZE);
     public static final WheellyMotionMessage MOTION_MESSAGE = new WheellyMotionMessage(2, 4, 5,
             6, 7, 8, 9, MotionStatusId.HALT, 0, 10, 11, 12, 13, 0, 0);
     public static final WheellyContactsMessage CONTACTS_MESSAGE = new WheellyContactsMessage(2, true,
@@ -74,17 +73,17 @@ class InferenceFileTest {
             0, 0, 0);
     public static final CameraEvent CAMERA_EVENT = new CameraEvent(0, UNKNOWN_MARKER, 3, 4, null, Angle.DEG0);
     public static final CorrelatedCameraEvent CORRELATED_CAMERA_EVENT = new CorrelatedCameraEvent(CAMERA_EVENT, LIDAR_MESSAGE);
-    public static final int GRID_MAP_SIZE = 31;
     public static final RobotStatus ROBOT_STATUS = new RobotStatus(DEFAULT_ROBOT_SPEC, 1, MOTION_MESSAGE,
             CONTACTS_MESSAGE, DEFAULT_SUPPLY_MESSAGE, DEFAULT_DECODE_VOLTAGE, CORRELATED_CAMERA_EVENT, LIDAR_MESSAGE);
     public static final WorldModelSpec WORLD_MODEL_SPEC = new WorldModelSpec(DEFAULT_ROBOT_SPEC,
-            GRID_MAP_SIZE);
+            SQUARE_TOPOLOGY, EGOCENTRIC_TOPOLOGY);
     public static final MacroAction AGENT_ACTION = new MacroAction(MoveActionId.MICRO_FORWARD_ACTION, HeadActionId.SCAN_ACTION);
     public static final int NUM_RANDOM_TEST_CASES = 30;
     public static final long SEED = 1234L;
+    public static final OccupancyMap MAP = OccupancyMap.create(SQUARE_TOPOLOGY);
     private static final Map<Integer, FiducialMarker> MARKERS = Map.of(
-            UNKNOWN_MARKER, new FiducialMarker(UNKNOWN_MARKER, new Point2D.Double(1, 2), 1, 2, 3));
-    public static final WorldModel MODEL = new WorldModel(WORLD_MODEL_SPEC, ROBOT_STATUS, RADAR, MARKERS, null, null);
+            UNKNOWN_MARKER, new FiducialMarker(UNKNOWN_MARKER, new Point2D.Float(1, 2), 1, 2, 3));
+    public static final WorldModel MODEL = new WorldModel(WORLD_MODEL_SPEC, ROBOT_STATUS, MAP, null, null, MARKERS, null);
     public static final MacroActionsState MACRO_ENV_STATE = new MacroActionsState(MODEL, MoveActionId.MICRO_FORWARD_ACTION, true, true, HeadActionId.SCAN_ACTION, true, true,
             () -> 0);
 
@@ -107,8 +106,8 @@ class InferenceFileTest {
     }
 
     public static Stream<Arguments> dataLidars() {
-        // long time, int frontDistance, int rearDistance, double x, double y,
-        // int dirDeg, int headDeg, int headId, int headTarget, double xt, double yt
+        // long time, int frontDistance, int rearDistance, float x, float y,
+        // int dirDeg, int headDeg, int headId, int headTarget, float xt, float yt
         return RandomArgumentsGenerator.create(SEED)
                 .uniform(0L, 60000L)
                 .uniform(0, 2000)
@@ -135,15 +134,15 @@ class InferenceFileTest {
     }
 
     public static Stream<Arguments> dataMotion() {
-        // long time, double x, double y, int dirDeg, double lpps, double rpps,
-        // int imu, int moveId, int targetDeg, int lt, int rt, int lpw, int rpw, double xt, double yt
+        // long time, float x, float y, int dirDeg, float lpps, float rpps,
+        // int imu, int moveId, int targetDeg, int lt, int rt, int lpw, int rpw, float xt, float yt
         return RandomArgumentsGenerator.create(SEED)
                 .uniform(0, 60000)
                 .uniform(distance2Pulse(-3), distance2Pulse(3), 10)
                 .uniform(distance2Pulse(-3), distance2Pulse(3), 10)
                 .uniform(-180, 179)
-                .uniform(-MAX_PPS, (double) MAX_PPS, 10)
-                .uniform(-MAX_PPS, (double) MAX_PPS, 10)
+                .uniform(-MAX_PPS, (float) MAX_PPS, 10)
+                .uniform(-MAX_PPS, (float) MAX_PPS, 10)
                 .uniform(0, 10)
                 .uniform(0, MotionStatusId.values().length - 1)
                 .uniform(-180, 179)
@@ -194,7 +193,7 @@ class InferenceFileTest {
         WheellyContactsMessage contacts = new WheellyContactsMessage(time, frontSensor, rearSensor, canMoveForward, canMoveBackward);
         RobotStatus robotStatus = new RobotStatus(DEFAULT_ROBOT_SPEC, 1, MOTION_MESSAGE,
                 contacts, DEFAULT_SUPPLY_MESSAGE, DEFAULT_DECODE_VOLTAGE, CORRELATED_CAMERA_EVENT, LIDAR_MESSAGE);
-        WorldModel model = new WorldModel(WORLD_MODEL_SPEC, robotStatus, RADAR, MARKERS, null, null);
+        WorldModel model = new WorldModel(WORLD_MODEL_SPEC, robotStatus, MAP, null, null, MARKERS, null);
         MacroActionsState state = new MacroActionsState(model, MoveActionId.MICRO_FORWARD_ACTION, true, true, HeadActionId.SCAN_ACTION, true, true,
                 () -> 0);
         writer.write(state, AGENT_ACTION);
@@ -224,13 +223,13 @@ class InferenceFileTest {
 
     @ParameterizedTest
     @MethodSource("dataLidars")
-    void testLidars(long time, int frontDistance, int rearDistance, double x, double y,
-                    int dirDeg, int headDeg, int headId, int headTarget, double xt, double yt) throws Exception {
+    void testLidars(long time, int frontDistance, int rearDistance, float x, float y,
+                    int dirDeg, int headDeg, int headId, int headTarget, float xt, float yt) throws Exception {
         WheellyLidarMessage msg0 = new WheellyLidarMessage(time, frontDistance, rearDistance, x, y,
                 dirDeg, headDeg, HeadStatusId.values()[headId], headTarget, xt, yt);
         RobotStatus robotStatus = new RobotStatus(DEFAULT_ROBOT_SPEC, 1, MOTION_MESSAGE,
                 CONTACTS_MESSAGE, DEFAULT_SUPPLY_MESSAGE, DEFAULT_DECODE_VOLTAGE, CORRELATED_CAMERA_EVENT, msg0);
-        WorldModel model = new WorldModel(WORLD_MODEL_SPEC, robotStatus, RADAR, MARKERS, null, null);
+        WorldModel model = new WorldModel(WORLD_MODEL_SPEC, robotStatus, MAP, null, null, MARKERS, null);
         MacroActionsState state = new MacroActionsState(model, MoveActionId.MICRO_FORWARD_ACTION, true, true, HeadActionId.SCAN_ACTION, true, true,
                 () -> 0);
         writer.write(state, AGENT_ACTION);
@@ -246,19 +245,19 @@ class InferenceFileTest {
             assertEquals(headDeg, msg.headDirectionDeg());
             assertEquals(headId, msg.trackingState().ordinal());
             assertEquals(headTarget, msg.headTargetDeg());
-            assertThat(msg.xPulses(), closeTo(x, 0.1));
-            assertThat(msg.yPulses(), closeTo(y, 0.1));
-            assertThat(msg.xTarget(), closeTo(xt, 0.1));
-            assertThat(msg.yTarget(), closeTo(yt, 0.1));
+            assertThat(msg.xPulses(), closeTo(x, 0.1f));
+            assertThat(msg.yPulses(), closeTo(y, 0.1f));
+            assertThat(msg.xTarget(), closeTo(xt, 0.1f));
+            assertThat(msg.yTarget(), closeTo(yt, 0.1f));
         }
     }
 
     @ParameterizedTest
     @MethodSource("dataMarkers")
-    void testMarkers(double x, double y, double weight, long markerTime, long cleanTime) throws Exception {
-        FiducialMarker marker = new FiducialMarker(0, new Point2D.Double(x, y), weight, markerTime, cleanTime);
+    void testMarkers(float x, float y, float weight, long markerTime, long cleanTime) throws Exception {
+        FiducialMarker marker = new FiducialMarker(0, new Point2D.Float(x, y), weight, markerTime, cleanTime);
         Map<Integer, FiducialMarker> MARKERS = Map.of(0, marker);
-        WorldModel model = new WorldModel(WORLD_MODEL_SPEC, ROBOT_STATUS, RADAR, MARKERS, null, null);
+        WorldModel model = new WorldModel(WORLD_MODEL_SPEC, ROBOT_STATUS, MAP, null, null, MARKERS, null);
         MacroActionsState state = new MacroActionsState(model, MoveActionId.MICRO_FORWARD_ACTION, true, true, HeadActionId.SCAN_ACTION, true, true,
                 () -> 0);
         writer.write(state, AGENT_ACTION);
@@ -269,7 +268,7 @@ class InferenceFileTest {
             assertThat(markers, hasKey(0));
             FiducialMarker marker1 = markers.get(0);
             assertThat(marker1.location(), pointCloseTo(x, y, MM));
-            assertThat(marker1.weight(), closeTo(weight, 1e-6));
+            assertThat(marker1.weight(), closeTo(weight, 1e-6f));
             assertEquals(markerTime, marker1.markerTime());
             assertEquals(cleanTime, marker1.cleanTime());
         }
@@ -277,13 +276,13 @@ class InferenceFileTest {
 
     @ParameterizedTest
     @MethodSource("dataMotion")
-    void testMotion(long time, double x, double y, int dirDeg, double lpps, double rpps,
-                    int imu, int moveId, int targetDeg, int lt, int rt, int lpw, int rpw, double xt, double yt) throws Exception {
+    void testMotion(long time, float x, float y, int dirDeg, float lpps, float rpps,
+                    int imu, int moveId, int targetDeg, int lt, int rt, int lpw, int rpw, float xt, float yt) throws Exception {
         WheellyMotionMessage msg0 = new WheellyMotionMessage(time, x, y, dirDeg, lpps, rpps,
                 imu, MotionStatusId.values()[moveId], targetDeg, lt, rt, lpw, rpw, xt, yt);
         RobotStatus robotStatus = new RobotStatus(DEFAULT_ROBOT_SPEC, 1, msg0,
                 CONTACTS_MESSAGE, DEFAULT_SUPPLY_MESSAGE, DEFAULT_DECODE_VOLTAGE, CORRELATED_CAMERA_EVENT, LIDAR_MESSAGE);
-        WorldModel model = new WorldModel(WORLD_MODEL_SPEC, robotStatus, RADAR, MARKERS, null, null);
+        WorldModel model = new WorldModel(WORLD_MODEL_SPEC, robotStatus, MAP, null, null, MARKERS, null);
         MacroActionsState state = new MacroActionsState(model, MoveActionId.MICRO_FORWARD_ACTION, true, true, HeadActionId.SCAN_ACTION, true, true,
                 () -> 0);
         writer.write(state, AGENT_ACTION);
@@ -293,11 +292,11 @@ class InferenceFileTest {
             RobotStatus result = step.v1().worldModel().robotStatus();
             WheellyMotionMessage msg = result.motionMessage();
             assertEquals(time, msg.time());
-            assertThat(msg.xPulses(), closeTo(x, 0.1));
-            assertThat(msg.yPulses(), closeTo(y, 0.1));
+            assertThat(msg.xPulses(), closeTo(x, 0.1f));
+            assertThat(msg.yPulses(), closeTo(y, 0.1f));
             assertEquals(dirDeg, msg.directionDeg());
-            assertThat(msg.leftPps(), closeTo(lpps, 0.1));
-            assertThat(msg.rightPps(), closeTo(rpps, 0.1));
+            assertThat(msg.leftPps(), closeTo(lpps, 0.1f));
+            assertThat(msg.rightPps(), closeTo(rpps, 0.1f));
             assertEquals(imu, msg.imuFailure());
             assertEquals(moveId, msg.status().ordinal());
             assertEquals(targetDeg, msg.targetDeg());
@@ -305,8 +304,8 @@ class InferenceFileTest {
             assertEquals(rt, msg.rightTargetPps());
             assertEquals(lpw, msg.leftPower());
             assertEquals(rpw, msg.rightPower());
-            assertThat(msg.xTarget(), closeTo(xt, 0.1));
-            assertThat(msg.yTarget(), closeTo(yt, 0.1));
+            assertThat(msg.xTarget(), closeTo(xt, 0.1f));
+            assertThat(msg.yTarget(), closeTo(yt, 0.1f));
         }
     }
 
@@ -337,18 +336,6 @@ class InferenceFileTest {
             Map<Integer, FiducialMarker> markers = worldModel.markers();
             assertEquals(MARKERS, markers);
 
-            RadarMap map = worldModel.radarMap();
-            assertEquals(RADAR.cleanTimestamp(), map.cleanTimestamp());
-            MapCell[] expected = RADAR.cells();
-            MapCell[] cells = map.cells();
-            assertThat(cells, arrayWithSize(expected.length));
-            for (int i = 0; i < cells.length; i++) {
-                assertThat("Cell[" + i + "]", cells[i].location(), pointCloseTo(expected[i].location(), MM));
-                assertEquals(expected[i].contactTime(), cells[i].contactTime(), "Cell[" + i + "]");
-                assertEquals(expected[i].echoTime(), cells[i].echoTime(), "Cell[" + i + "]");
-                assertEquals(expected[i].echoWeight(), cells[i].echoWeight(), "Cell[" + i + "]");
-            }
-
             step = reader.readMacroActionStep();
             assertNull(step);
         }
@@ -361,13 +348,11 @@ class InferenceFileTest {
 
         try (InferenceFileReader reader = new InferenceFileReader(FILE)) {
             reader.init();
-            assertEquals(TOPOLOGY.width(), reader.topology().width());
-            assertEquals(TOPOLOGY.height(), reader.topology().height());
-            assertEquals(TOPOLOGY.cellSize(), reader.topology().cellSize(), MM);
-            assertThat(reader.topology().center(), pointCloseTo(TOPOLOGY.center(), MM));
-            assertEquals(WORLD_MODEL_SPEC.robotMapSize(), reader.worldSpec().robotMapSize());
-            RobotSpec robotSpec = reader.worldSpec().robotSpec();
 
+            assertEquals(WORLD_MODEL_SPEC.mapTopology(), reader.worldSpec().mapTopology());
+            assertEquals(WORLD_MODEL_SPEC.egocentricTopology(), reader.worldSpec().egocentricTopology());
+
+            RobotSpec robotSpec = reader.worldSpec().robotSpec();
             assertEquals(DEFAULT_ROBOT_SPEC.sendInterval(), robotSpec.sendInterval());
             assertEquals(DEFAULT_ROBOT_SPEC.scanInterval(), robotSpec.scanInterval());
             assertThat(robotSpec.lidarFOV(), angleCloseTo(DEFAULT_ROBOT_SPEC.lidarFOV()));
@@ -414,18 +399,6 @@ class InferenceFileTest {
             Map<Integer, FiducialMarker> markers = worldModel.markers();
             assertEquals(MARKERS, markers);
 
-            RadarMap map = worldModel.radarMap();
-            assertEquals(RADAR.cleanTimestamp(), map.cleanTimestamp());
-            MapCell[] expected = RADAR.cells();
-            MapCell[] cells = map.cells();
-            assertThat(cells, arrayWithSize(expected.length));
-            for (int i = 0; i < cells.length; i++) {
-                assertThat("Cell[" + i + "]", cells[i].location(), pointCloseTo(expected[i].location(), MM));
-                assertEquals(expected[i].contactTime(), cells[i].contactTime(), "Cell[" + i + "]");
-                assertEquals(expected[i].echoTime(), cells[i].echoTime(), "Cell[" + i + "]");
-                assertEquals(expected[i].echoWeight(), cells[i].echoWeight(), "Cell[" + i + "]");
-            }
-
             step = reader.readMacroActionStep();
             assertNull(step);
 
@@ -443,6 +416,6 @@ class InferenceFileTest {
         writer.write(MACRO_ENV_STATE, AGENT_ACTION);
         writer.close();
         // header size reduced from 115 to 85 bytes with protobuf
-        assertEquals(5401, Files.size(FILE));
+        assertEquals(21022, Files.size(FILE));
     }
 }

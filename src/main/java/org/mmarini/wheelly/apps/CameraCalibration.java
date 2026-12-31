@@ -379,15 +379,15 @@ public class CameraCalibration {
             moveHead(-90);
             return;
         }
-        double x0 = maxLeft.xLabel;
-        double x1 = minRight.xLabel;
-        double dir0 = maxLeft.sensorDir.toRad();
-        double dir1 = minRight.sensorDir.toRad();
+        float x0 = maxLeft.xLabel;
+        float x1 = minRight.xLabel;
+        float dir0 = maxLeft.sensorDir.toRad();
+        float dir1 = minRight.sensorDir.toRad();
         // Interpolates
-        double alpha0Rad = dir0 - x0 * (dir1 - dir0) / (x1 - x0);
+        float alpha0Rad = dir0 - x0 * (dir1 - dir0) / (x1 - x0);
         Angle alpha0 = Angle.fromRad(alpha0Rad);
-        double alphawLeftRad = 2 * atan2(minLeft.width * tan(minLeft.sensorDir.sub(alpha0).tan()), 2 * minLeft.xLabel);
-        double alphawRightRad = 2 * atan2(maxRight.width * tan(maxRight.sensorDir.sub(alpha0).tan()), 2 * maxRight.xLabel);
+        float alphawLeftRad = 2 * (float) atan2(minLeft.width * tan(minLeft.sensorDir.sub(alpha0).tan()), 2 * minLeft.xLabel);
+        float alphawRightRad = 2 * (float) atan2(maxRight.width * tan(maxRight.sensorDir.sub(alpha0).tan()), 2 * maxRight.xLabel);
         Angle alphaw = Angle.fromRad((alphawRightRad + alphawLeftRad) / 2);
         cameraViewAngle.setValue(alphaw.toIntDeg());
         logger.atInfo().log("Results alpha0={} alphaw={}", alpha0, alphaw);
@@ -435,13 +435,13 @@ public class CameraCalibration {
                 && t0 > samplingStart) {
             // Valid sample
             Angle sensorDir = lidar.headDirection();
-            Point2D[] points = cameraEvent.points();
-            double xCamera = 0;
-            for (Point2D point : points) {
-                xCamera += point.getX();
+            Point2D.Float[] points = cameraEvent.points();
+            float xCamera = 0;
+            for (Point2D.Float point : points) {
+                xCamera += point.x;
             }
             int width = cameraEvent.width();
-            Sample sample = new Sample(xCamera / 4 - (double) width / 2, width, sensorDir);
+            Sample sample = new Sample(xCamera / 4 - (float) width / 2, width, sensorDir);
             samples.add(sample);
             nextDirection(status, SLOW_SENSOR_DIRECTION_STEP);
         } else if (samplingCounter >= MAX_SAMPLES_PER_SAMPLING) {
@@ -450,6 +450,6 @@ public class CameraCalibration {
         }
     }
 
-    record Sample(double xLabel, int width, Angle sensorDir) {
+    record Sample(float xLabel, int width, Angle sensorDir) {
     }
 }

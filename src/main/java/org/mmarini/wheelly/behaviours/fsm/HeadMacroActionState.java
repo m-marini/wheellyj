@@ -29,22 +29,20 @@
 package org.mmarini.wheelly.behaviours.fsm;
 
 import org.mmarini.wheelly.behaviours.HeadActionId;
-import org.mmarini.wheelly.control.RobotStatus;
 import org.mmarini.wheelly.perception.FiducialMarker;
-import org.mmarini.wheelly.perception.MapCell;
-import org.mmarini.wheelly.perception.RadarMap;
-import org.mmarini.wheelly.perception.WorldModel;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.robots.HeadStatus;
 import org.mmarini.wheelly.utils.Angle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.awt.geom.Point2D;
-import java.util.Arrays;
 import java.util.Comparator;
 
 import static java.util.Objects.requireNonNull;
 import static org.mmarini.wheelly.behaviours.HeadActionId.*;
+import static org.mmarini.wheelly.perception.CellFilter.occupiedCell;
+import static org.mmarini.wheelly.perception.CellFilter.unknownCell;
 
 /**
  * Manages the execution of complex macro-actions for the robot's sensor head.
@@ -63,7 +61,11 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
      * @param context the environmental context
      * @return the {@link Point2D} co-ordinates of the nearest unknown cell, or {@code null} if none found
      */
-    private static Point2D findExploration(FSMContext context) {
+    private static Point2D.Float findExploration(FSMContext context) {
+        OccupancyMap map = context.worldModel().occupancyMap();
+        Point2D.Float robotLocation = context.worldModel().robotStatus().location();
+        return map.findNearestCell(robotLocation, unknownCell());
+/*
         WorldModel worldModel = context.worldModel();
         RadarMap map = worldModel.radarMap();
         RobotStatus robotStatus = worldModel.robotStatus();
@@ -73,6 +75,8 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
                 .map(MapCell::location)
                 .min(Comparator.comparingDouble(robotLocation::distance))
                 .orElse(null);
+
+ */
     }
 
     /**
@@ -81,8 +85,8 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
      * @param context the environmental context
      * @return the {@link Point2D} co-ordinates of the nearest marker, or {@code null} if none found
      */
-    static Point2D findMarker(FSMContext context) {
-        Point2D robotLocation = context.worldModel().robotStatus().location();
+    static Point2D.Float findMarker(FSMContext context) {
+        Point2D.Float robotLocation = context.worldModel().robotStatus().location();
         return context.worldModel().markers()
                 .values()
                 .stream()
@@ -97,14 +101,10 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
      * @param context the environmental context
      * @return the {@link Point2D} co-ordinates of the nearest obstacle cell, or {@code null} if none found
      */
-    private static Point2D findObstacle(FSMContext context) {
-        RadarMap map = context.worldModel().radarMap();
-        Point2D robotLocation = context.worldModel().robotStatus().location();
-        return Arrays.stream(map.cells())
-                .filter(MapCell::hindered)
-                .map(MapCell::location)
-                .min(Comparator.comparingDouble(robotLocation::distance))
-                .orElse(null);
+    private static Point2D.Float findObstacle(FSMContext context) {
+        OccupancyMap map = context.worldModel().occupancyMap();
+        Point2D.Float robotLocation = context.worldModel().robotStatus().location();
+        return map.findNearestCell(robotLocation, occupiedCell());
     }
 
     private final MacroActionConfig config;
@@ -170,7 +170,7 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
             if (currentState == null) {
                 expired = false;
                 initTime = context.worldModel().robotStatus().robotTime();
-                // initialise look at stright if never initialised
+                // initialise look at straight if never initialised
                 super.init(context);
                 initLookAtStraightState(context);
                 expired = false;
@@ -239,7 +239,7 @@ public class HeadMacroActionState extends AbstractCompletableState<HeadStatus> {
      * @param frontFacing {@code true} to orient the head forward, {@code false} for backward
      * @param action      the {@link HeadActionId} to assign to the current operation
      */
-    private void initLookTarget(FSMContext context, Point2D target, boolean frontFacing, HeadActionId action) {
+    private void initLookTarget(FSMContext context, Point2D.Float target, boolean frontFacing, HeadActionId action) {
         if (target == null) {
             initLookAtStraightState(context);
         } else {

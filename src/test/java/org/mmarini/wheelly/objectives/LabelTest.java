@@ -46,13 +46,13 @@ import java.awt.geom.Point2D;
 import java.io.IOException;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.closeTo;
+import static org.mmarini.Matchers.closeTo;
 import static org.mmarini.wheelly.perception.MarkerLocatorTest.MARKER0;
 
 class LabelTest {
 
-    static BehaviourState createState(int robotDeg, int headDeg, double leftPps, double rightPps, int obstacleDir, double distance) {
-        Point2D marker = Angle.fromDeg(obstacleDir).at(new Point2D.Double(0, 0), distance);
+    static BehaviourState createState(int robotDeg, int headDeg, float leftPps, float rightPps, int obstacleDir, float distance) {
+        Point2D.Float marker = Angle.fromDeg(obstacleDir).at(new Point2D.Float(0, 0), distance);
         return new MacroActionsState(new WorldModelBuilder<>()
                 .robotDir(robotDeg)
                 .headAngle(headDeg)
@@ -95,11 +95,11 @@ class LabelTest {
             "0, 69, 31, 0.5, 0.5, 69, 0.7", // sensor out of course
             "0, 69, 329, 0.5, 0.5, 69, 0.7", // sensor out of course
     })
-    void create(double expected,
+    void create(float expected,
                 int robotDir,
                 int sensorDir,
-                double leftPps, double rightPps,
-                int obstacleDir, double distance
+                float leftPps, float rightPps,
+                int obstacleDir, float distance
     ) throws IOException {
         JsonNode root = Utils.fromText(TestFunctions.text("---",
                 "$schema: " + Label.SCHEMA_NAME,
@@ -119,8 +119,8 @@ class LabelTest {
                 leftPps, rightPps,
                 obstacleDir, distance);
 
-        double result = f.reward(null, null, state);
+        float result = f.reward(null, null, state);
 
-        assertThat(result, closeTo(expected, 1e-4));
+        assertThat(result, closeTo(expected, 1e-4f));
     }
 }

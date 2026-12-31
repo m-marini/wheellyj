@@ -29,28 +29,42 @@
 package org.mmarini.wheelly.robots;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import org.jetbrains.annotations.NotNull;
-import org.mmarini.MapStream;
-import org.mmarini.Tuple2;
-import org.mmarini.wheelly.utils.AreaExpression;
+import org.mmarini.wheelly.perception.CellFilter;
+import org.mmarini.wheelly.perception.SquareGridTopology;
+import org.mmarini.wheelly.perception.WithTopology;
+import org.mmarini.wheelly.utils.GeometryPredicates;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
 import org.mmarini.yaml.Locator;
 
 import java.awt.geom.Point2D;
-import java.util.*;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
+import static java.lang.Math.min;
 import static java.util.Objects.requireNonNull;
-import static org.mmarini.wheelly.utils.AppYaml.loadDoubleArray;
+import static java.util.Objects.requireNonNullElse;
+import static org.mmarini.wheelly.utils.AppYaml.loadFloatArray;
+import static org.mmarini.wheelly.utils.GeometryPredicates.circle;
+import static org.mmarini.wheelly.utils.GeometryPredicates.roundLine;
 
 /**
- * The builder of point Map
+ * A builder for constructing a grid-based map of {@link Obstacle} instances.
+ * <p>
+ * This record wraps a {@link SquareGridTopology} and a mutable array of cell labels,
+ * providing a fluent interface to populate obstacles via geometric shapes, JSON definitions,
+ * or random placement before building the final obstacle list.
+ *
+ * @param topology the square grid topology defining the spatial layout of the map
+ * @param labels   an array storing the label assigned to each grid cell, or {@code null} if unoccupied
  */
-public record MapBuilder(int size, double gridSize, AreaExpression exp, Map<String, AreaExpression> labelAreas) {
+public record MapBuilder(SquareGridTopology topology, String[] labels) implements WithTopology {
     public static final String SCHEMA_NAME = "https://mmarini.org/wheelly/map-schema-1.0";
     public static final String SIZE_ID = "size";
-    public static final String GRID_SIZE_ID = "cellSize";
+    public static final String RESOLUTION_ID = "resolution";
     public static final String SHAPES_ID = "shapes";
     public static final String RADIUS_ID = "radius";
     public static final String COMPONENTS_ID = "components";
@@ -59,223 +73,175 @@ public record MapBuilder(int size, double gridSize, AreaExpression exp, Map<Stri
     public static final String LINES_ID = "lines";
     public static final String CORNER_ID = "corner";
     public static final String LABEL_ID = "label";
+    public static final String OBSTACLE_LABEL = "obstacle";
 
     /**
-     * Returns the map builder from JSON
+     * Creates and populates a {@code MapBuilder1} instance from a JSON configuration node.
+     * <p>
+     * The JSON node is first validated against {@value #SCHEMA_NAME} before parsing
+     * the grid dimensions and geometric shapes (singles, rectangles, and lines).
      *
-     * @param root    the root document
-     * @param locator the definition locator
+     * @param root    the root JSON document
+     * @param locator the locator pointing to the map definition within the document
+     * @return a populated {@code MapBuilder1} instance
      */
     public static MapBuilder create(JsonNode root, Locator locator) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
         int size = locator.path(SIZE_ID).getNode(root).asInt();
-        double gridSize = locator.path(GRID_SIZE_ID).getNode(root).asDouble();
-        Map<String, AreaExpression> labelAreas = new HashMap<>();
-        // Creates obstacles area expression
-        AreaExpression exp = AreaExpression.or(
-                // Scan for all shapes
-                locator.path(SHAPES_ID).elements(root)
-                        .map(shapeLocator -> {
-                            double radius = shapeLocator.path(RADIUS_ID).getNode(root).asDouble(gridSize / 2);
-                            String label = shapeLocator.path(LABEL_ID).getNode(root).asText(null);
-                            // Scan for all components
-                            AreaExpression exp1 = AreaExpression.or(
-                                    shapeLocator.path(COMPONENTS_ID).elements(root)
-                                            .flatMap(componentLocator -> {
-                                                Locator singlesLocator = componentLocator.path(SINGLES_ID);
-                                                Locator rectLocator = componentLocator.path(RECT_ID);
-                                                Locator linesLocator = componentLocator.path(LINES_ID);
-                                                if (!singlesLocator.getNode(root).isMissingNode()) {
-                                                    // Scan for single component
-                                                    return singlesLocator.elements(root)
-                                                            .map(ptsLocator -> {
-                                                                double[] center = loadDoubleArray(root, ptsLocator);
-                                                                return AreaExpression.circle(new Point2D.Double(center[0], center[1]), radius);
-                                                            });
-                                                } else if (!rectLocator.getNode(root).isMissingNode()) {
-                                                    // Scan for rectangular component
-                                                    double[] corner = loadDoubleArray(root, rectLocator.path(CORNER_ID));
-                                                    double[] sizes = loadDoubleArray(root, rectLocator.path(SIZE_ID));
-                                                    return rectangle(radius, corner, sizes);
-                                                } else {
-                                                    // Scan for lines component
-                                                    double[] coords = linesLocator.elements(root)
-                                                            .flatMap(ptsLocator -> ptsLocator.elements(root).map(
-                                                                    l -> l.getNode(root).asDouble())
-
-                                                            ).mapToDouble(v -> v)
-                                                            .toArray();
-                                                    return lines(radius, coords);
-                                                }
-                                            }));
-                            if (label != null) {
-                                labelAreas.merge(label, exp1, AreaExpression::or);
-                            }
-                            return exp1;
-                        }));
-        return new MapBuilder(size, gridSize, exp, labelAreas);
+        float resolution = (float) locator.path(RESOLUTION_ID).getNode(root).asDouble();
+        SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, size, resolution);
+        MapBuilder builder = MapBuilder.empty(topology);
+        locator.path(SHAPES_ID).elements(root).forEach(shapeLocator -> {
+            float radius = (float) shapeLocator.path(RADIUS_ID).getNode(root).asDouble(resolution / 2);
+            float thickness = radius * 2;
+            String label = shapeLocator.path(LABEL_ID).getNode(root).asText(OBSTACLE_LABEL);
+            shapeLocator.path(COMPONENTS_ID).elements(root).forEach(componentLocator -> {
+                Locator singlesLocator = componentLocator.path(SINGLES_ID);
+                Locator rectLocator = componentLocator.path(RECT_ID);
+                Locator linesLocator = componentLocator.path(LINES_ID);
+                if (!singlesLocator.getNode(root).isMissingNode()) {
+                    singlesLocator.elements(root).forEach(ptsLocator -> {
+                        float[] center = loadFloatArray(root, ptsLocator);
+                        builder.addObstacles(label, circle(center[0], center[1], radius));
+                    });
+                } else if (!rectLocator.getNode(root).isMissingNode()) {
+                    // Scan for rectangular component
+                    float[] corner = loadFloatArray(root, rectLocator.path(CORNER_ID));
+                    float[] sizes = loadFloatArray(root, rectLocator.path(SIZE_ID));
+                    builder.addObstacles(label, GeometryPredicates.roundBox(corner[0], corner[1],
+                            sizes[0], sizes[1], thickness));
+                } else {
+                    // Scan for lines components
+                    Point2D.Float[] pts = linesLocator.elements(root)
+                            .map(ptLocator ->
+                                    loadFloatArray(root, ptLocator))
+                            .map(c -> new Point2D.Float(c[0], c[1]))
+                            .toArray(Point2D.Float[]::new);
+                    builder.addObstacles(label, roundLine(thickness, pts));
+                }
+            });
+        });
+        return builder;
     }
 
     /**
-     * Returns an empty map builder
+     * Creates an empty {@code MapBuilder1} with all cells initially unoccupied ({@code null}).
      *
-     * @param size     the number of horizontal and vertical cells
-     * @param gridSize the grid size (m)
+     * @param topology the square grid topology defining the map dimensions and resolution
+     * @return a new, empty {@code MapBuilder1} instance
      */
-    public static MapBuilder empty(int size, double gridSize) {
-        return new MapBuilder(size, gridSize, null, Map.of());
+    public static MapBuilder empty(SquareGridTopology topology) {
+        String[] cells = new String[topology.numCells()];
+        return new MapBuilder(topology, cells);
     }
 
     /**
+     * Validates the canonical constructor parameters.
      *
-     * @param halfWidth the half width of lines
-     * @param coords    the vertices of lines
+     * @param topology the square grid topology (must not be {@code null})
+     * @param labels   the array of cell labels (must not be {@code null} and must match {@code topology.numCells()})
+     * @throws NullPointerException if {@code topology} or {@code labels} is {@code null}
+     * @throws AssertionError       if the length of {@code labels} does not match {@code topology.numCells()}
      */
-    static Stream<AreaExpression> lines(double halfWidth, double[] coords) {
-        Point2D[] vertices = new Point2D[coords.length / 2];
-        for (int i = 0; i < vertices.length; i++) {
-            vertices[i] = new Point2D.Double(coords[i * 2], coords[i * 2 + 1]);
+    public MapBuilder {
+        requireNonNull(topology);
+        requireNonNull(labels);
+        if (labels.length != topology.numCells()) {
+            throw new AssertionError("number of labels must match the topology number of cells");
         }
-        return lines(halfWidth, vertices);
     }
-
     /**
-     * Returns the line area expression
+     * Places one or more obstacles at the grid cells containing the specified coordinate pairs.
+     * <p>
+     * Coordinates are processed in consecutive {@code (x, y)} pairs. If an odd number of values is
+     * provided, the trailing coordinate is ignored. Any coordinates falling outside the grid bounds
+     * are skipped. If {@code label} is {@code null}, {@value #OBSTACLE_LABEL} is assigned by default.
+     * Existing labels on target cells will be overwritten.
      *
-     * @param halfWidth the half width of lines
-     * @param vertices  the vertices of lines
+     * @param label  the label to assign to the cells, or {@code null} to use {@value #OBSTACLE_LABEL}
+     * @param coords alternating x and y coordinates of the obstacles (e.g. {@code x1, y1, x2, y2, ...})
+     * @return the current {@code MapBuilder1} instance to allow method chaining (fluent interface)
      */
-    @NotNull
-    private static Stream<AreaExpression> lines(double halfWidth, Point2D... vertices) {
-        return IntStream.range(0, vertices.length - 1)
-                .mapToObj(i ->
-                        AreaExpression.roundSegment(vertices[i], vertices[i + 1], halfWidth));
-    }
-
-    /**
-     * Returns the rectangle area expression
-     *
-     * @param halfWidth the half width of rectangle
-     * @param corner    the corner
-     * @param size      the rectangle size
-     */
-    static Stream<AreaExpression> rectangle(double halfWidth, double[] corner, double[] size) {
-        return lines(halfWidth,
-                new Point2D.Double(corner[0], corner[1]),
-                new Point2D.Double(corner[0] + size[0], corner[1]),
-                new Point2D.Double(corner[0] + size[0], corner[1] + size[1]),
-                new Point2D.Double(corner[0], corner[1] + size[1]),
-                new Point2D.Double(corner[0], corner[1])
-        );
-    }
-
-    /**
-     * Adds an obstacles area expression
-     *
-     * @param exp   the expression
-     * @param label the label
-     */
-    public MapBuilder add(AreaExpression exp, String label) {
-        requireNonNull(exp);
-        AreaExpression exp1 = this.exp == null
-                ? exp
-                : AreaExpression.or(exp, this.exp);
-        Map<String, AreaExpression> labelAreas1 = labelAreas;
-        if (label != null) {
-            labelAreas1 = new HashMap<>(labelAreas1);
-            labelAreas1.merge(label, exp, AreaExpression::or);
+    public MapBuilder addObstacle(String label, float... coords) {
+        label = requireNonNullElse(label, OBSTACLE_LABEL);
+        for (int i = 0; i < coords.length - 1; i += 2) {
+            int idx = topology.indexOf(coords[i], coords[i + 1]);
+            if (idx >= 0) {
+                labels[idx] = label;
+            }
         }
-        return new MapBuilder(size, gridSize, exp1, labelAreas1);
+        return this;
     }
 
     /**
-     * Adds a circle obstacle to the builder
+     * Assigns the given label to all grid cells whose centres satisfy the specified area predicate.
+     * <p>
+     * If {@code label} is {@code null}, {@value #OBSTACLE_LABEL} is assigned by default.
+     * Existing labels on matching cells will be overwritten.
      *
-     * @param x     the centre abscissa
-     * @param y     the centre ordinate
-     * @param label the label
+     * @param label the label to assign to matching cells, or {@code null} to use {@value #OBSTACLE_LABEL}
+     * @param area  a spatial predicate tested against the centre coordinates of each cell
+     * @return the current {@code MapBuilder1} instance to allow method chaining (fluent interface)
      */
-    public MapBuilder addObstacle(double x, double y, String label) {
-        return add(AreaExpression.circle(new Point2D.Double(x, y), gridSize / 2), label);
+    public MapBuilder addObstacles(String label, Predicate<? super Point2D.Float> area) {
+        String finalLabel = requireNonNullElse(label, OBSTACLE_LABEL);
+        topology.findIndices(this, (map, i) -> area.test(map.topology.location(i)))
+                .forEach(index -> labels[index] = finalLabel);
+        return this;
     }
 
     /**
-     * Returns the stream of all cell centres
-     */
-    private Stream<Point2D> allCentreStream() {
-        double offset = (size - 1) * gridSize / 2;
-        return IntStream.range(0, size)
-                .mapToDouble(i ->
-                        i * gridSize - offset)
-                .boxed()
-                .flatMap(y ->
-                        IntStream.range(0, size)
-                                .mapToDouble(i ->
-                                        i * gridSize - offset)
-                                .mapToObj(x ->
-                                        new Point2D.Double(x, y)
-                                )
-                );
-    }
-
-    /**
-     * Returns the obstacles map centered in (0,0)
+     * Builds and returns the final list of {@link Obstacle} objects from all occupied cells.
+     * <p>
+     * Each obstacle is positioned at its cell's centre with a radius equal to half the grid resolution.
+     * Cells labelled with {@value #OBSTACLE_LABEL} are converted into obstacles with a {@code null} label.
+     *
+     * @return a list of constructed {@link Obstacle} instances
      */
     public List<Obstacle> build() {
-        if (exp == null) {
-            return List.of();
+        List<Obstacle> result = new ArrayList<>();
+        float radius = topology.resolution() / 2;
+        for (int i = 0; i < labels.length; i++) {
+            String label = labels[i];
+            if (label != null) {
+                Point2D.Float p = topology.location(i);
+                Obstacle o = new Obstacle(p, radius, OBSTACLE_LABEL.equals(label) ? null : label);
+                result.add(o);
+            }
         }
-        AreaExpression.Parser parser = exp.createParser();
-        double radius = gridSize / 2;
-        return allCentreStream()
-                .filter(parser::test)
-                .map(center -> {
-                    String label = MapStream.of(labelAreas)
-                            .tuples()
-                            .filter(t ->
-                                    t.v2().createParser().test(center))
-                            .findAny()
-                            .map(Tuple2::v1)
-                            .orElse(null);
-                    return new Obstacle(center, radius, label);
-                })
-                .toList();
+        return result;
     }
 
     /**
+     * Randomly places a specified number of obstacles onto the map, associating them with a label.
+     * <p>
+     * Obstacles are assigned exclusively to currently unoccupied cells (labelled {@code null})
+     * that lie outside the circular exclusion zone defined around {@code center}.
+     * If fewer valid cells are available than {@code numObstacles}, all remaining eligible
+     * cells are populated instead.
      *
-     * @param random              the random generator
-     * @param label               the obstacle label
-     * @param center              the forbidden circle centre
-     * @param minObstacleDistance the forbidden circle radius
-     * @param numObstacles        the number of obstacles
+     * @param random          the random number generator used to select the cells
+     * @param label           the label to assign to the cells selected as obstacles
+     * @param center          the centre point of the forbidden zone (e.g. the robot's starting position)
+     * @param forbiddenRadius the radius of the circular area around {@code center} where obstacles cannot be placed
+     * @param numObstacles    the maximum number of obstacles to add; if less than or equal to {@code 0}, the map remains unchanged
+     * @return the current {@code MapBuilder1} instance to allow method chaining (fluent interface)
      */
-    public MapBuilder rand(Random random, String label, Point2D center, double minObstacleDistance, int numObstacles) {
-        if (numObstacles == 0) {
+    public MapBuilder rand(Random random, String label, Point2D.Float center, float forbiddenRadius, int numObstacles) {
+        if (numObstacles <= 0) {
             return this;
         }
-        /*
-        La fase di build deve identificare gli ostacoli con label quindi è necessario
-        memorizzare le equazioni degli ostacoli associati a etichette.
-        */
-        /*
-        Si determina l'area target rimuovendo tutte le aree già vincolate e l'area intorno al robot.
-        Poi si scelgono a caso celle disponibili e si aggiungono le equazioni delle celle selezionate.
-         */
-        AreaExpression forbiden = AreaExpression.circle(new Point2D.Double(center.getX(), center.getY()), minObstacleDistance);
-        AreaExpression.Parser availableArea = AreaExpression.not(
-                        exp == null
-                                ? forbiden
-                                : AreaExpression.or(exp, forbiden))
-                .createParser();
-        List<Point2D> targets = new ArrayList<>(allCentreStream()
-                .filter(availableArea::test)
-                .toList());
-        Collections.shuffle(targets, random);
-        AreaExpression randomObs = AreaExpression.or(
-                targets.stream().limit(numObstacles)
-                        .map(pts ->
-                                AreaExpression.circle(pts, gridSize / 2)));
-        return add(randomObs, label);
+        Predicate<Point2D.Float> freeArea = circle(center, forbiddenRadius).negate();
+        CellFilter<MapBuilder> targetCellPred = (map, i) ->
+                map.labels[i] == null && freeArea.test(map.topology.location(i));
+        List<Integer> indices = topology.findIndices(this, targetCellPred)
+                .boxed().collect(Collectors.toCollection(ArrayList::new));
+        Collections.shuffle(indices, random);
+        int n = min(numObstacles, indices.size());
+        for (int i = 0; i < n; i++) {
+            labels[indices.get(i)] = label;
+        }
+        return this;
     }
+
 }

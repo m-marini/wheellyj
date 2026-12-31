@@ -60,14 +60,14 @@ class RotateStateTest {
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
-    WorldModelBuilder builder;
+    WorldModelBuilder<?> builder;
     RotateState state;
     List<FSMContext> onCompletionContexts;
     List<FSMContext> onContactContexts;
 
     @BeforeEach
     void setUp() {
-        this.builder = new WorldModelBuilder();
+        this.builder = new WorldModelBuilder<>();
         this.onCompletionContexts = new ArrayList<>();
         this.onContactContexts = new ArrayList<>();
         this.state = new RotateState()
@@ -83,9 +83,9 @@ class RotateStateTest {
 
     @ParameterizedTest
     @MethodSource("dataTestRotation")
-    void testRotate(double x, double y, int robotDeg, int targetDeg) {
+    void testRotate(float x, float y, int robotDeg, int targetDeg) {
         // Given o robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And a target direction
         Angle targetDir = Angle.fromDeg(targetDeg + robotDeg);
         // And context
@@ -151,9 +151,9 @@ class RotateStateTest {
 
     @ParameterizedTest
     @MethodSource("dataTestRotation")
-    void testRotateFrontContact(double x, double y, int robotDeg, int targetDeg) {
+    void testRotateFrontContact(float x, float y, int robotDeg, int targetDeg) {
         // Given o robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And a target direction
         Angle targetDir = Angle.fromDeg(targetDeg + robotDeg);
         // And context
@@ -218,9 +218,9 @@ class RotateStateTest {
 
     @ParameterizedTest
     @MethodSource("dataTestRotation")
-    void testRotateRearContact(double x, double y, int robotDeg, int targetDeg) {
+    void testRotateRearContact(float x, float y, int robotDeg, int targetDeg) {
         // Given o robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And a target direction
         Angle targetDir = Angle.fromDeg(targetDeg + robotDeg);
         // And context

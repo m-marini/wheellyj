@@ -61,13 +61,12 @@ import static java.util.Objects.requireNonNull;
  *
  * <code>
  * <pre>
- *     contiuous - uniform (double, float)
- *               - exponential (double, float)
- *               - gaussian (double, float)
+ *     continuous - uniform (float)
+ *               - exponential (float)
  *     discrete - random (0 ... n-1)
- *              - choice (object, int, double, float)
- *              - uniform (int, double, float)
- *              - exponential (int, double, float)
+ *              - choice (object, int, float)
+ *              - uniform (int, float)
+ *              - exponential (int, float)
  * </pre>
  * </code>
  */
@@ -135,15 +134,6 @@ public class RandomArgumentsGenerator {
      *
      * @param values the values
      */
-    public RandomArgumentsGenerator choice(double... values) {
-        return choiceObj(Arrays.stream(values).boxed().toArray());
-    }
-
-    /**
-     * Generates random values
-     *
-     * @param values the values
-     */
     public RandomArgumentsGenerator choice(float... values) {
         Object[] val = new Object[values.length];
         for (int i = 0; i < values.length; i++) {
@@ -177,25 +167,6 @@ public class RandomArgumentsGenerator {
      * @param min the minimum number
      * @param max the maximum number
      */
-    public RandomArgumentsGenerator exponential(double min, double max) {
-        if (min <= 0) {
-            throw new IllegalArgumentException(format("minimum value should be greater then 0 (%f)", min));
-        }
-        if (min > max) {
-            throw new IllegalArgumentException(format("minimum value (%f) should be greater then maximum value (%f)", min, max));
-        }
-        double minExp = Math.log(min);
-        double maxExp = Math.log(max);
-        return add(() -> random.doubles(minExp, maxExp).map(Math::exp).mapToObj(x -> x));
-    }
-
-
-    /**
-     * Generates exponential random double in the min max range
-     *
-     * @param min the minimum number
-     * @param max the maximum number
-     */
     public RandomArgumentsGenerator exponential(float min, float max) {
         if (min <= 0) {
             throw new IllegalArgumentException(format("minimum value should be greater then 0 (%f)", min));
@@ -209,29 +180,14 @@ public class RandomArgumentsGenerator {
     }
 
     /**
-     * Generates exponential random discrete double in the min max range
+     * Generates exponential random discrete float in the min max range
      *
      * @param min the minimum number
      * @param max the maximum number
      * @param n   the number of values
      */
     public RandomArgumentsGenerator exponential(double min, double max, int n) {
-        if (min <= 0) {
-            throw new IllegalArgumentException(format("minimum value should be greater then 0 (%f)", min));
-        }
-        if (min > max) {
-            throw new IllegalArgumentException(format("minimum value (%f) should be greater then maximum value (%f)", min, max));
-        }
-        double minExp = Math.log(min);
-        double maxExp = Math.log(max);
-        Object[] values = new Object[n];
-        values[0] = min;
-        values[n - 1] = max;
-        double expScale = (maxExp - minExp) / (n - 1);
-        for (int i = 1; i < n - 1; i++) {
-            values[i] = exp(minExp + i * expScale);
-        }
-        return choiceObj(values);
+        return exponential((float) min, (float) max, n);
     }
 
     /**
@@ -287,32 +243,6 @@ public class RandomArgumentsGenerator {
     }
 
     /**
-     * Generates gaussian random double
-     *
-     * @param mean  the mean value
-     * @param sigma the standard deviation value
-     */
-    public RandomArgumentsGenerator gaussian(double mean, double sigma) {
-        if (sigma < 0) {
-            throw new IllegalArgumentException(format("sigma (%g) must be greater or equal then 0", sigma));
-        }
-        return generate(() -> random.nextGaussian() * sigma + mean);
-    }
-
-    /**
-     * Generates gaussian random double
-     *
-     * @param mean  the mean value
-     * @param sigma the standard deviation value
-     */
-    public RandomArgumentsGenerator gaussian(float mean, float sigma) {
-        if (sigma < 0) {
-            throw new IllegalArgumentException(format("sigma (%g) must be greater or equal then 0", sigma));
-        }
-        return generate(() -> (float) random.nextGaussian() * sigma + mean);
-    }
-
-    /**
      * Generates objects via the generator function
      *
      * @param generator the generator function
@@ -362,19 +292,6 @@ public class RandomArgumentsGenerator {
      * @param min the minimum number
      * @param max the maximum number
      */
-    public RandomArgumentsGenerator uniform(double min, double max) {
-        if (min > max) {
-            throw new IllegalArgumentException(format("minimum value (%g) should be greater then maximum value (%g)", min, max));
-        }
-        return add(() -> random.doubles(min, max).mapToObj(i -> i));
-    }
-
-    /**
-     * Generates uniform random double in the min max range
-     *
-     * @param min the minimum number
-     * @param max the maximum number
-     */
     public RandomArgumentsGenerator uniform(float min, float max) {
         if (min > max) {
             throw new IllegalArgumentException(format("minimum value (%g) should be greater then maximum value (%g)", min, max));
@@ -383,24 +300,8 @@ public class RandomArgumentsGenerator {
         return add(() -> Stream.generate(random::nextFloat).map(i -> i * scale + min));
     }
 
-    /**
-     * Generates random discrete double in the min max range
-     *
-     * @param min the minimum number
-     * @param max the maximum number
-     */
     public RandomArgumentsGenerator uniform(double min, double max, int n) {
-        if (min > max) {
-            throw new IllegalArgumentException(format("minimum value (%g) should be greater then maximum value (%g)", min, max));
-        }
-        Object[] values = new Object[n];
-        values[0] = min;
-        values[n - 1] = max;
-        double scale = (max - min) / (n - 1);
-        for (int i = 1; i < n - 1; i++) {
-            values[i] = min + i * scale;
-        }
-        return choiceObj(values);
+        return uniform((float) min, (float) max, n);
     }
 
     /**

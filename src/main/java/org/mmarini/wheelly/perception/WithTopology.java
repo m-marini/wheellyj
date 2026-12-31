@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2026 Marco Marini, marco.marini@mmarini.org
+ * Copyright (c) 2026 Marco Marini, marco.marini@mmarini.org
  *
  *  Permission is hereby granted, free of charge, to any person
  * obtaining a copy of this software and associated documentation
@@ -28,12 +28,6 @@
 
 package org.mmarini.wheelly.perception;
 
-/**
- * Returns the grid map
- */
-public interface WithGridMap extends WithRadarMap {
-    /**
-     * Returns the grid map
-     */
-    GridMap gridMap();
+public interface WithTopology {
+    SquareGridTopology topology();
 }

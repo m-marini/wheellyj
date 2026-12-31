@@ -94,21 +94,21 @@ public class MovePathState extends TimeOutState {
         ProcessorCommand onInit = ProcessorCommand.create(root, locator.path("onInit"));
         ProcessorCommand onEntry = ProcessorCommand.create(root, locator.path("onEntry"));
         ProcessorCommand onExit = ProcessorCommand.create(root, locator.path("onExit"));
-        List<Point2D> path = locator.path(PATH_ID).elements(root)
-                .<Point2D>map(pointLocator -> {
+        List<Point2D.Float> path = locator.path(PATH_ID).elements(root)
+                .map(pointLocator -> {
                     double[] coords = pointLocator.elements(root)
                             .mapToDouble(coordLoc ->
                                     coordLoc.getNode(root).asDouble())
                             .toArray();
-                    return new Point2D.Double(coords[0], coords[1]);
+                    return new Point2D.Float((float) coords[0], (float) coords[1]);
                 })
                 .toList();
         return new MovePathState(id, onInit, onEntry, onExit, timeout, path.isEmpty() ? null : path);
     }
 
-    private final List<Point2D> defaultPath;
+    private final List<Point2D.Float> defaultPath;
     private int targetIndex;
-    private List<Point2D> path;
+    private List<Point2D.Float> path;
 
     /**
      * Create the abstract node
@@ -120,7 +120,7 @@ public class MovePathState extends TimeOutState {
      * @param timeout     the timeout (ms)
      * @param defaultPath the default path
      */
-    public MovePathState(String id, ProcessorCommand onInit, ProcessorCommand onEntry, ProcessorCommand onExit, long timeout, List<Point2D> defaultPath) {
+    public MovePathState(String id, ProcessorCommand onInit, ProcessorCommand onEntry, ProcessorCommand onExit, long timeout, List<Point2D.Float> defaultPath) {
         super(id, onInit, onEntry, onExit, timeout);
         this.defaultPath = defaultPath;
     }
@@ -148,9 +148,9 @@ public class MovePathState extends TimeOutState {
         }
         WorldModel worldModel = context.worldModel();
         RobotStatus robotStatus = worldModel.robotStatus();
-        Point2D robotLocation = robotStatus.location();
-        Point2D target = path.get(targetIndex);
-        double distance = robotLocation.distance(target);
+        Point2D.Float robotLocation = robotStatus.location();
+        Point2D.Float target = path.get(targetIndex);
+        float distance = (float) robotLocation.distance(target);
         logger.atDebug().log("Target distance {}", distance);
         if (distance <= robotStatus.robotSpec().targetRange() + DISTANCE_PER_PULSE) {
             // Target reached goto next trajectory target
@@ -173,7 +173,7 @@ public class MovePathState extends TimeOutState {
             logger.atDebug().log("Completed");
             return completed();
         }
-        Point2D target = path.get(targetIndex);
+        Point2D.Float target = path.get(targetIndex);
         logger.atDebug().log("Move to {}", target);
         return new StateResult(NONE_EXIT, RobotCommand.forward(target));
     }

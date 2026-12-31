@@ -30,23 +30,42 @@ package org.mmarini.wheelly.perception;
 
 import org.mmarini.wheelly.robots.RobotSpec;
 
+import java.util.Objects;
+
 import static java.util.Objects.requireNonNull;
 
 /**
- * Returns the world model specifications
+ * World model specifications.
  *
- * @param robotSpec    the robot specification
- * @param robotMapSize the size of robot relative map among all dimensions
+ * @param robotSpec          the robot specification (may be null)
+ * @param mapTopology        the map grid topology
+ * @param egocentricTopology the egocentric grid topology
  */
-public record WorldModelSpec(RobotSpec robotSpec, int robotMapSize) {
+public record WorldModelSpec(RobotSpec robotSpec, SquareGridTopology mapTopology,
+                             SquareGridTopology egocentricTopology) {
+
     /**
-     * Returns the woeld model specification with robot specification
+     * Creates a {@link WorldModelSpec} instance validating non-null topologies.
+     *
+     * @param robotSpec          the robot specification (may be null)
+     * @param mapTopology        the map grid topology
+     * @param egocentricTopology the egocentric grid topology
+     * @throws NullPointerException if {@code mapTopology} or {@code egocentricTopology} is null
+     */
+    public WorldModelSpec {
+        requireNonNull(mapTopology);
+        requireNonNull(egocentricTopology);
+    }
+
+    /**
+     * Returns the world model specification with the given robot specification.
      *
      * @param robotSpec the robot specification
+     * @return the updated world model specification
      */
     public WorldModelSpec setRobotSpec(RobotSpec robotSpec) {
-        return requireNonNull(robotSpec).equals(this.robotSpec)
+        return Objects.equals(requireNonNull(robotSpec), this.robotSpec)
                 ? this
-                : new WorldModelSpec(robotSpec, robotMapSize);
+                : new WorldModelSpec(robotSpec, mapTopology, egocentricTopology);
     }
 }

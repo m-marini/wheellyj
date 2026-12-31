@@ -52,7 +52,7 @@ import java.util.List;
 public class MovePathState extends AbstractContactEventState<MotionStatus> {
     private static final Logger logger = LoggerFactory.getLogger(MovePathState.class);
     private final MoveState moveState;
-    private volatile List<Point2D> path;
+    private volatile List<Point2D.Float> path;
     private int currentTargetIdx;
     private volatile Throwable error;
     private Disposable disposable;
@@ -76,7 +76,7 @@ public class MovePathState extends AbstractContactEventState<MotionStatus> {
      * @param pathSupplier the reactive {@link Single} stream emitting the computed list of co-ordinates
      * @throws NullPointerException if the provided context or path stream is null
      */
-    public void init(FSMContext ctx, Single<List<Point2D>> pathSupplier) {
+    public void init(FSMContext ctx, Single<List<Point2D.Float>> pathSupplier) {
         super.init(ctx);
         this.currentTargetIdx = 0;
         if (disposable != null) {
@@ -113,7 +113,7 @@ public class MovePathState extends AbstractContactEventState<MotionStatus> {
      * @param context the current operational context of the finite state machine
      * @param target  the {@link Point2D} co-ordinates of the target waypoint
      */
-    private void moveTo(FSMContext context, Point2D target) {
+    private void moveTo(FSMContext context, Point2D.Float target) {
         RobotStatus robotStatus = context.worldModel().robotStatus();
         Angle targetRelDir = Angle.direction(robotStatus.location(), target)
                 .sub(robotStatus.direction());
@@ -174,7 +174,7 @@ public class MovePathState extends AbstractContactEventState<MotionStatus> {
      *
      * @param path the ordered list of spatial waypoint co-ordinates
      */
-    private void onPath(List<Point2D> path) {
+    private void onPath(List<Point2D.Float> path) {
         logger.atDebug().log("Moving path {}", path);
         this.path = path;
     }
@@ -203,7 +203,7 @@ public class MovePathState extends AbstractContactEventState<MotionStatus> {
         if (error != null) {
             return complete(context, MotionStatus.halt());
         }
-        List<Point2D> path = this.path;
+        List<Point2D.Float> path = this.path;
         if (path == null) {
             // Waiting for path
             return MotionStatus.halt();

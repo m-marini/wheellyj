@@ -33,18 +33,17 @@ import org.mmarini.wheelly.perception.WorldModelBuilder;
 import java.awt.geom.Point2D;
 
 public class ProcessorContextBuilder extends WorldModelBuilder<ProcessorContextBuilder> {
-    public static final int RADAR_WIDTH = 125;
-    public static final int RADAR_HEIGHT = 125;
-    public static final double RADAR_GRID = 0.1;
+    public static final int RADAR_DIMENSION = 125;
+    public static final float RADAR_RESOLUTION = 0.1f;
 
     public ProcessorContextBuilder() {
-        radarSize(RADAR_WIDTH, RADAR_HEIGHT)
-                .radarGridSize(RADAR_GRID);
+        setRadarDimension(RADAR_DIMENSION)
+                .setRadarResolution(RADAR_RESOLUTION);
     }
 
-    public ProcessorContextBuilder(double robotX, double robotY, int robotDeg, int headDeg) {
+    public ProcessorContextBuilder(float robotX, float robotY, int robotDeg, int headDeg) {
         this();
-        robotLocation(new Point2D.Double(robotX, robotY))
+        robotLocation(new Point2D.Float(robotX, robotY))
                 .robotDir(robotDeg)
                 .headAngle(headDeg);
     }
@@ -54,7 +53,7 @@ public class ProcessorContextBuilder extends WorldModelBuilder<ProcessorContextB
         return new MockProcessorContext(buildWorldModel());
     }
 
-    public ProcessorContextBuilder robotLocation(double robotX, double robotY) {
-        return robotLocation(new Point2D.Double(robotX, robotY));
+    public ProcessorContextBuilder robotLocation(float robotX, float robotY) {
+        return robotLocation(new Point2D.Float(robotX, robotY));
     }
 }

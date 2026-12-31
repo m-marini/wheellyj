@@ -30,6 +30,8 @@ package org.mmarini.wheelly.engines;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import org.mmarini.wheelly.control.RobotStatus;
+import org.mmarini.wheelly.perception.CellFilter;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.robots.RobotCommand;
 import org.mmarini.wheelly.utils.Angle;
@@ -39,7 +41,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.awt.geom.Point2D;
-import java.util.Optional;
 
 import static org.mmarini.wheelly.engines.StateResult.*;
 import static org.mmarini.wheelly.utils.Utils.MM;
@@ -60,9 +61,9 @@ public class AvoidingState extends TimeOutState {
 
     public static final String SAFE_DISTANCE_ID = "safeDistance";
     public static final String MAX_DISTANCE_ID = "maxDistance";
-    public static final double DEFAULT_SAFE_DISTANCE = 0.3;
-    public static final double DEFAULT_MAX_DISTANCE = 1;
-
+    public static final float DEFAULT_SAFE_DISTANCE = 0.3f;
+    public static final float DEFAULT_MAX_DISTANCE = 1;
+    public static final int DIRECTION_RANGE = 120;
     private static final Logger logger = LoggerFactory.getLogger(AvoidingState.class);
 
     /**
@@ -74,8 +75,8 @@ public class AvoidingState extends TimeOutState {
      */
     public static AvoidingState create(JsonNode root, Locator locator, String id) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
-        double safeDistance = locator.path(SAFE_DISTANCE_ID).getNode(root).asDouble(DEFAULT_SAFE_DISTANCE);
-        double maxDistance = locator.path(MAX_DISTANCE_ID).getNode(root).asDouble(DEFAULT_MAX_DISTANCE);
+        float safeDistance = (float) locator.path(SAFE_DISTANCE_ID).getNode(root).asDouble(DEFAULT_SAFE_DISTANCE);
+        float maxDistance = (float) locator.path(MAX_DISTANCE_ID).getNode(root).asDouble(DEFAULT_MAX_DISTANCE);
         long timeout = locator.path(TIMEOUT_ID).getNode(root).asLong(DEFAULT_TIMEOUT);
         ProcessorCommand onInit = ProcessorCommand.create(root, locator.path("onInit"));
         ProcessorCommand onEntry = ProcessorCommand.create(root, locator.path("onEntry"));
@@ -83,12 +84,12 @@ public class AvoidingState extends TimeOutState {
         return new AvoidingState(id, onInit, onEntry, onExit, timeout, safeDistance, maxDistance);
     }
 
-    private final double safeDistance;
-    private final double maxDistance;
-    private Point2D contactPoint;
+    private final float safeDistance;
+    private final float maxDistance;
+    private Point2D.Float contactPoint;
     private Angle contactDirection;
     private boolean forwardEscape;
-    private Point2D safePoint;
+    private Point2D.Float safePoint;
     private boolean avoidingByRadar;
 
     /**
@@ -102,7 +103,7 @@ public class AvoidingState extends TimeOutState {
      * @param safeDistance the safety distance (m)
      * @param maxDistance  the maximum distance for radar map search (m)
      */
-    protected AvoidingState(String id, ProcessorCommand onInit, ProcessorCommand onEntry, ProcessorCommand onExit, long timeout, double safeDistance, double maxDistance) {
+    protected AvoidingState(String id, ProcessorCommand onInit, ProcessorCommand onEntry, ProcessorCommand onExit, long timeout, float safeDistance, float maxDistance) {
         super(id, onInit, onEntry, onExit, timeout);
         this.safeDistance = safeDistance;
         this.maxDistance = maxDistance;
@@ -113,10 +114,10 @@ public class AvoidingState extends TimeOutState {
      *
      * @param ctx the processor context
      */
-    private Point2D computeContactSafePoint(ProcessorContextApi ctx) {
+    private Point2D.Float computeContactSafePoint(ProcessorContextApi ctx) {
+        float targetRange = ctx.worldModel().robotStatus().robotSpec().targetRange();
         return (forwardEscape ? contactDirection : contactDirection.opposite())
-                .at(contactPoint, safeDistance
-                        + ctx.worldModel().robotStatus().robotSpec().targetRange());
+                .at(contactPoint, safeDistance + targetRange);
     }
 
     /**
@@ -124,16 +125,25 @@ public class AvoidingState extends TimeOutState {
      *
      * @param ctx the processor context
      */
-    private Point2D computeRadarSafePoint(ProcessorContextApi ctx) {
+    private Point2D.Float computeRadarSafePoint(ProcessorContextApi ctx) {
         WorldModel worldModel = ctx.worldModel();
-        Optional<Point2D> targetPoint = worldModel.radarMap().findSafeTarget(
-                contactPoint,
-                forwardEscape
-                        ? contactDirection
-                        : contactDirection.opposite(),
-                safeDistance + worldModel.robotStatus().robotSpec().targetRange(),
-                maxDistance);
-        return targetPoint.orElse(null);
+        OccupancyMap map = worldModel.occupancyMap();
+        Point2D.Float robotLocation = worldModel.robotStatus().location();
+        double minDistance = safeDistance + worldModel.robotStatus().robotSpec().targetRange();
+        CellFilter<OccupancyMap> filter = (map1, i) -> {
+            // check for distance between minDistance and maxDistance
+            Point2D.Float p = map1.topology().location(i);
+            double d = p.distance(robotLocation);
+            if (d < minDistance && d > maxDistance) {
+                return false;
+            }
+            Angle escapeDirection = forwardEscape
+                    ? contactDirection
+                    : contactDirection.opposite();
+            Angle pointDirection = Angle.direction(robotLocation, p);
+            return pointDirection.isCloseTo(escapeDirection, DIRECTION_RANGE);
+        };
+        return map.findNearestCell(robotLocation, filter);
     }
 
     @Override
@@ -167,7 +177,7 @@ public class AvoidingState extends TimeOutState {
         }
         // if exists any contacts compute and go to safe point
         RobotStatus status = ctx.worldModel().robotStatus();
-        Point2D robotLocation = status.location();
+        Point2D.Float robotLocation = status.location();
         if (!status.canMoveBackward() || !status.canMoveForward()) {
             contactPoint = robotLocation;
             contactDirection = status.direction();
@@ -185,7 +195,7 @@ public class AvoidingState extends TimeOutState {
         }
         // No contacts
         if (!avoidingByRadar) {
-            Point2D radarSafePoint = computeRadarSafePoint(ctx);
+            Point2D.Float radarSafePoint = computeRadarSafePoint(ctx);
             if (radarSafePoint != null) {
                 safePoint = radarSafePoint;
             }

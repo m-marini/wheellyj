@@ -49,6 +49,7 @@ import static org.mmarini.Matchers.angleCloseTo;
 import static org.mmarini.Matchers.pointCloseTo;
 import static org.mmarini.wheelly.engines.AvoidingState.DEFAULT_SAFE_DISTANCE;
 import static org.mmarini.wheelly.engines.StateResult.*;
+import static org.mmarini.wheelly.perception.OccupancyMapper.DEFAULT_CONTACT_LOG_MAX;
 import static org.mmarini.wheelly.robots.MotionStatusId.BACKWARD;
 import static org.mmarini.wheelly.robots.MotionStatusId.FORWARD;
 import static org.mmarini.wheelly.robots.RobotSpec.DEFAULT_TARGET_RANGE;
@@ -57,7 +58,7 @@ import static org.mmarini.wheelly.utils.Utils.MM;
 class AvoidingStateTest {
     public static final long SEED = 1234L;
     public static final int TEST_CASES = 30;
-    public static final double STEP2_DISTANCE = 50 * Utils.MM;
+    public static final float STEP2_DISTANCE = 50 * Utils.MM;
     public static final int TIMEOUT = 1000;
 
     /**
@@ -72,7 +73,7 @@ class AvoidingStateTest {
      * @param canMoveForward  true if the robot can move forward
      * @param canMoveBackward true if the robot can move forward
      */
-    private static ProcessorContextBuilder createContextBuilder(double robotX, double robotY, int robotDir, int headAngle, boolean frontSensor, boolean rearSensor, boolean canMoveForward, boolean canMoveBackward) {
+    private static ProcessorContextBuilder createContextBuilder(float robotX, float robotY, int robotDir, int headAngle, boolean frontSensor, boolean rearSensor, boolean canMoveForward, boolean canMoveBackward) {
         return new ProcessorContextBuilder(robotX, robotY, robotDir, headAngle)
                 .frontSensor(frontSensor)
                 .rearSensor(rearSensor)
@@ -98,7 +99,7 @@ class AvoidingStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataBlocked")
-    void testBlockedContacts(double robotX, double robotY, int robotDeg, int headDeg) {
+    void testBlockedContacts(float robotX, float robotY, int robotDeg, int headDeg) {
         // Given a robot status with both sensors clear and blocked move
         ProcessorContextApi context = createContextBuilder(robotX, robotY, robotDeg, headDeg,
                 false, false, false, false)
@@ -118,7 +119,7 @@ class AvoidingStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataBlocked")
-    void testBlockedNoContact(double robotX, double robotY, int robotDeg, int headDeg) {
+    void testBlockedNoContact(float robotX, float robotY, int robotDeg, int headDeg) {
         // Given a robot status with both sensors clear and blocked move
         ProcessorContextApi context = createContextBuilder(robotX, robotY, robotDeg, headDeg,
                 true, true, false, false)
@@ -138,7 +139,7 @@ class AvoidingStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataBlocked")
-    void testFrontContact(double robotX, double robotY, int robotDeg, int headDeg) {
+    void testFrontContact(float robotX, float robotY, int robotDeg, int headDeg) {
         // Given the processor context
         ProcessorContextApi context = createContextBuilder(robotX, robotY, robotDeg, headDeg,
                 false, true, false, true)
@@ -158,8 +159,8 @@ class AvoidingStateTest {
         assertEquals(BACKWARD, commands.motionStatus().status());
         // And the target point must at the safety distance
         Angle robotDir = context.worldModel().robotStatus().direction();
-        Point2D robotLocation = context.worldModel().robotStatus().location();
-        Point2D safePoint = robotDir.opposite().at(robotLocation, DEFAULT_SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
+        Point2D.Float robotLocation = context.worldModel().robotStatus().location();
+        Point2D.Float safePoint = robotDir.opposite().at(robotLocation, DEFAULT_SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
         assertThat(commands.motionStatus().target(), pointCloseTo(safePoint, MM));
         // And the head should be frontal
         assertThat(commands.headStatus().direction(), angleCloseTo(0));
@@ -177,7 +178,7 @@ class AvoidingStateTest {
             "-1,-1, 180,0, -0.6,-0.7",
             "-1,-1, 270,0, -0.6,-0.7",
     })
-    void testFrontContact2NoContact(double robotX, double robotY, int robotDeg, int headDeg, double safeX, double safeY) {
+    void testFrontContact2NoContact(float robotX, float robotY, int robotDeg, int headDeg, float safeX, float safeY) {
         // Given the processor context
         ProcessorContextBuilder builder = createContextBuilder(robotX, robotY, robotDeg, headDeg, false, true, false, true);
         ProcessorContextApi context0 = builder.build();
@@ -211,7 +212,7 @@ class AvoidingStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataBlocked")
-    void testFrontContact2StillContact(double robotX, double robotY, int robotDeg, int headDeg) {
+    void testFrontContact2StillContact(float robotX, float robotY, int robotDeg, int headDeg) {
         // Given the processor context
         ProcessorContextBuilder builder = createContextBuilder(robotX, robotY, robotDeg, headDeg,
                 false, true, false, true);
@@ -239,7 +240,7 @@ class AvoidingStateTest {
         assertEquals(BACKWARD, commands.motionStatus().status());
         // And the target point must at the safety distance
         RobotStatus status1 = context1.worldModel().robotStatus();
-        Point2D safePoint = status1.direction().opposite().at(status1.location(), DEFAULT_SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
+        Point2D.Float safePoint = status1.direction().opposite().at(status1.location(), DEFAULT_SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
         assertThat(commands.motionStatus().target(), pointCloseTo(safePoint, MM));
         // And the head should be frontal
         assertThat(commands.headStatus().direction(), angleCloseTo(0));
@@ -247,7 +248,7 @@ class AvoidingStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataBlocked")
-    void testFrontContact3SafePoint(double robotX, double robotY, int robotDeg, int headDeg) {
+    void testFrontContact3SafePoint(float robotX, float robotY, int robotDeg, int headDeg) {
         // Given the processor context
         ProcessorContextBuilder builder = createContextBuilder(robotX, robotY, robotDeg, headDeg,
                 false, true, false, true);
@@ -278,10 +279,10 @@ class AvoidingStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataBlocked")
-    void testFrontContactNoSafePoint(double robotX, double robotY, int robotDeg, int headDeg) {
+    void testFrontContactNoSafePoint(float robotX, float robotY, int robotDeg, int headDeg) {
         // Given the processor context
         ProcessorContextBuilder builder = createContextBuilder(robotX, robotY, robotDeg, headDeg, false, true, false, true)
-                .mapRadar(cell -> cell.setContact(1));
+                .mapContactCells((p, l, c) -> DEFAULT_CONTACT_LOG_MAX);
         ProcessorContextApi context0 = builder.build();
 
         // When init state
@@ -305,7 +306,7 @@ class AvoidingStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataBlocked")
-    void testFrontContactTimeout(double robotX, double robotY, int robotDeg, int headDeg) {
+    void testFrontContactTimeout(float robotX, float robotY, int robotDeg, int headDeg) {
         // Given the processor context
         ProcessorContextBuilder builder0 = createContextBuilder(robotX, robotY, robotDeg, headDeg, false, true, false, true);
         ProcessorContextApi context0 = builder0.build();
@@ -332,7 +333,7 @@ class AvoidingStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataBlocked")
-    void testRearContact(double robotX, double robotY, int robotDeg, int headDeg) {
+    void testRearContact(float robotX, float robotY, int robotDeg, int headDeg) {
         // Given the processor context
         ProcessorContextApi context = createContextBuilder(robotX, robotY, robotDeg, headDeg,
                 true, false, true, false)
@@ -352,8 +353,8 @@ class AvoidingStateTest {
         assertEquals(FORWARD, commands.motionStatus().status());
         // And the target point must at the safety distance
         Angle robotDir = context.worldModel().robotStatus().direction();
-        Point2D robotLocation = context.worldModel().robotStatus().location();
-        Point2D safePoint = robotDir.at(robotLocation, DEFAULT_SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
+        Point2D.Float robotLocation = context.worldModel().robotStatus().location();
+        Point2D.Float safePoint = robotDir.at(robotLocation, DEFAULT_SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
         assertThat(commands.motionStatus().target(), pointCloseTo(safePoint, MM));
         // And the head should be frontal
         assertThat(commands.headStatus().direction(), angleCloseTo(0));
@@ -371,7 +372,7 @@ class AvoidingStateTest {
             "-1,-1, 180,0, -0.6,-1.3",
             "-1,-1, 270,0, -1.3,-0.6"
     })
-    void testRearContact2NoContact(double robotX, double robotY, int robotDeg, int headDeg, double safeX, double safeY) {
+    void testRearContact2NoContact(float robotX, float robotY, int robotDeg, int headDeg, float safeX, float safeY) {
         // Given the processor context
         ProcessorContextBuilder builder = createContextBuilder(robotX, robotY, robotDeg, headDeg,
                 true, false, true, false);
@@ -406,7 +407,7 @@ class AvoidingStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataBlocked")
-    void testRearContact2StillContact(double robotX, double robotY, int robotDeg, int headDeg) {
+    void testRearContact2StillContact(float robotX, float robotY, int robotDeg, int headDeg) {
         // Given the processor context
         ProcessorContextBuilder builder = createContextBuilder(robotX, robotY, robotDeg, headDeg,
                 true, false, true, false);
@@ -433,7 +434,7 @@ class AvoidingStateTest {
         assertEquals(FORWARD, commands.motionStatus().status());
         // And the target point must at the safety distance
         RobotStatus status1 = context1.worldModel().robotStatus();
-        Point2D safePoint = status1.direction()
+        Point2D.Float safePoint = status1.direction()
                 .at(status1.location(),
                         DEFAULT_SAFE_DISTANCE + DEFAULT_TARGET_RANGE);
         assertThat(commands.motionStatus().target(), pointCloseTo(safePoint, MM));
@@ -443,11 +444,11 @@ class AvoidingStateTest {
 
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataBlocked")
-    void testRearContactNoSafePoint(double robotX, double robotY, int robotDeg, int headDeg) {
+    void testRearContactNoSafePoint(float robotX, float robotY, int robotDeg, int headDeg) {
         // Given the processor context
         ProcessorContextBuilder builder = createContextBuilder(robotX, robotY, robotDeg, headDeg,
                 true, false, true, false)
-                .mapRadar(cell -> cell.setContact(1));
+                .mapContactCells((p, l, c) -> DEFAULT_CONTACT_LOG_MAX);
         ProcessorContextApi context0 = builder.build();
 
         // When init state

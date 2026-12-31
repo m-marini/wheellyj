@@ -53,10 +53,10 @@ public interface Stuck {
      */
     static RewardFunction create(JsonNode root, Locator locator) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
-        double distance0 = locator.path("distance0").getNode(root).asDouble();
-        double distance1 = locator.path("distance1").getNode(root).asDouble();
-        double distance2 = locator.path("distance2").getNode(root).asDouble();
-        double distance3 = locator.path("distance3").getNode(root).asDouble();
+        float distance0 = (float) locator.path("distance0").getNode(root).asDouble();
+        float distance1 = (float) locator.path("distance1").getNode(root).asDouble();
+        float distance2 = (float) locator.path("distance2").getNode(root).asDouble();
+        float distance3 = (float) locator.path("distance3").getNode(root).asDouble();
         int sensorRange = locator.path("sensorRange").getNode(root).asInt();
         return stuck(distance0, distance1, distance2, distance3, sensorRange);
     }
@@ -70,14 +70,14 @@ public interface Stuck {
      * @param x4          maximum distance for 0 reward
      * @param sensorRange tolerance of sensor front position in DEG
      */
-    static RewardFunction stuck(double x1, double x2, double x3, double x4, int sensorRange) {
+    static RewardFunction stuck(float x1, float x2, float x3, float x4, int sensorRange) {
         return (s0, e, s1) -> {
             RobotStatus status = s1.worldModel().robotStatus();
-            double dist = status.frontDistance();
+            float dist = status.frontDistance();
             int sensor = status.headDirection().toIntDeg();
-            double isInRange = between(dist, x1, x2, x3, x4);
-            double isInDirection = not(positive(abs(sensor), sensorRange));
-            double isTarget = and(isInRange, isInDirection);
+            float isInRange = between(dist, x1, x2, x3, x4);
+            float isInDirection = not(positive(abs(sensor), sensorRange));
+            float isTarget = and(isInRange, isInDirection);
             return defuzzy(0, 1, isTarget);
         };
     }

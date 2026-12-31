@@ -149,7 +149,7 @@ public class DatasetBuilder {
                     WorldModel w1 = perceptor.updateForInference(state.worldModel());
                     MacroActionsState s1 = new MacroActionsState(w1, state.moveActionId(), state.moveActionCompleted(), true, state.headActionId(),
                             state.headActionCompleted(), true,
-                            () -> 0.7
+                            () -> 0.7f
                     );
                     Map<String, INDArray> stateValues = stateFunction.signals(s1);
                     for (Map.Entry<String, INDArray> entry : stateValues.entrySet()) {

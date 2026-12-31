@@ -44,11 +44,11 @@ import org.mmarini.yaml.Utils;
 import java.io.IOException;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.closeTo;
+import static org.mmarini.Matchers.closeTo;
 
 class NoMoveObjectiveTest {
 
-    static BehaviourState createState(int sensorDir, double leftPps, double rightPps) {
+    static BehaviourState createState(int sensorDir, float leftPps, float rightPps) {
         return new MacroActionsState(new WorldModelBuilder<>()
                 .headAngle(sensorDir)
                 .robotSpeed(leftPps, rightPps)
@@ -74,18 +74,18 @@ class NoMoveObjectiveTest {
             "0,0,-1,1",
             "0,0,1,-1",
     })
-    void testCreate(double expected,
+    void testCreate(float expected,
                     int sensorDir,
-                    double leftPps, double rightPps) throws IOException {
+                    float leftPps, float rightPps) throws IOException {
         JsonNode root = Utils.fromText(TestFunctions.text("---",
                 "$schema: " + NoMove.SCHEMA_NAME,
                 "class: " + NoMove.class.getName()));
         RewardFunction f = NoMove.create(root, Locator.root());
         BehaviourState state = createState(sensorDir, leftPps, rightPps);
 
-        double result = f.reward(null, null, state);
+        float result = f.reward(null, null, state);
 
-        assertThat(result, closeTo(expected, 1e-4));
+        assertThat(result, closeTo(expected, 1e-4f));
     }
 
     @ParameterizedTest
@@ -102,9 +102,9 @@ class NoMoveObjectiveTest {
             "0,0,-1,1",
             "0,0,1,-1",
     })
-    void testCreateWithReward(double expected,
+    void testCreateWithReward(float expected,
                               int sensorDir,
-                              double leftPps, double rightPps) throws IOException {
+                              float leftPps, float rightPps) throws IOException {
         JsonNode root = Utils.fromText(TestFunctions.text("---",
                 "$schema: " + NoMove.SCHEMA_NAME,
                 "class: " + NoMove.class.getName(),
@@ -112,9 +112,9 @@ class NoMoveObjectiveTest {
         RewardFunction f = NoMove.create(root, Locator.root());
         BehaviourState state = createState(sensorDir, leftPps, rightPps);
 
-        double result = f.reward(null, null, state);
+        float result = f.reward(null, null, state);
 
-        assertThat(result, closeTo(expected, 1e-4));
+        assertThat(result, closeTo(expected, 1e-4f));
     }
 
     @ParameterizedTest
@@ -133,9 +133,9 @@ class NoMoveObjectiveTest {
             "0,0,-1,1",
             "0,0,1,-1",
     })
-    void testCreateWithRewardAndSensor(double expected,
+    void testCreateWithRewardAndSensor(float expected,
                                        int sensorDir,
-                                       double leftPps, double rightPps) throws IOException {
+                                       float leftPps, float rightPps) throws IOException {
         JsonNode root = Utils.fromText(TestFunctions.text("---",
                 "$schema: " + NoMove.SCHEMA_NAME,
                 "class: " + NoMove.class.getName(),
@@ -144,8 +144,8 @@ class NoMoveObjectiveTest {
         RewardFunction f = NoMove.create(root, Locator.root());
         BehaviourState state = createState(sensorDir, leftPps, rightPps);
 
-        double result = f.reward(null, null, state);
+        float result = f.reward(null, null, state);
 
-        assertThat(result, closeTo(expected, 1e-4));
+        assertThat(result, closeTo(expected, 1e-4f));
     }
 }

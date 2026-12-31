@@ -44,7 +44,7 @@ import static java.lang.Math.abs;
 public interface NoMove {
     float DEFAULT_VELOCITY_THRESHOLD = 0.01f;
     String SCHEMA_NAME = "https://mmarini.org/wheelly/objective-nomove-schema-0.1";
-    double DEFAULT_REWARD = 1d;
+    float DEFAULT_REWARD = 1;
 
     /**
      * Returns the reward function from configuration
@@ -55,8 +55,8 @@ public interface NoMove {
     static RewardFunction create(JsonNode root, Locator locator) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
         float velocityThreshold = (float) locator.path("velocityThreshold").getNode(root).asDouble(DEFAULT_VELOCITY_THRESHOLD);
-        double reward = locator.path("reward").getNode(root).asDouble(DEFAULT_REWARD);
-        Angle sensorRange = Angle.fromDeg(locator.path("sensorRange").getNode(root).asDouble());
+        float reward = (float) locator.path("reward").getNode(root).asDouble(DEFAULT_REWARD);
+        Angle sensorRange = Angle.fromDeg((float) locator.path("sensorRange").getNode(root).asDouble());
         return noMove(velocityThreshold, sensorRange, reward);
     }
 
@@ -67,7 +67,7 @@ public interface NoMove {
      * @param sensorRange       the range of sensor direction
      * @param reward            the reward
      */
-    static RewardFunction noMove(float velocityThreshold, Angle sensorRange, double reward) {
+    static RewardFunction noMove(float velocityThreshold, Angle sensorRange, float reward) {
         return (s0, a, s1) -> {
             RobotStatus status = s1.worldModel().robotStatus();
             if (abs(status.leftPps()) < velocityThreshold

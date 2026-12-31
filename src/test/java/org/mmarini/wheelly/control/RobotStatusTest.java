@@ -100,16 +100,16 @@ class RobotStatusTest {
             "1,1, -90, -1,-1, -2,2",
             "1,1, -90, -1,1, 0,2",
     })
-    void testEgocentric(double x, double y, int deg, double px, double py, double expX, double expY) {
+    void testEgocentric(float x, float y, int deg, float px, float py, float expX, float expY) {
         // Given a robot status
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         builder.robotLocation(robotLocation)
                 .robotDir(deg);
         // And a point
-        Point2D p = new Point2D.Double(px, py);
+        Point2D.Float p = new Point2D.Float(px, py);
 
         // When translate point to egocentric space
-        Point2D ego = builder.build().egocentric(p);
+        Point2D.Float ego = builder.build().egocentric(p);
 
         // Then transleted point should be expected
         assertThat(ego, pointCloseTo(expX, expY, MM));
@@ -168,16 +168,16 @@ class RobotStatusTest {
             "1,1, -90, -1,-1, 2,0",
             "1,1, -90, -1,1, 0,0",
     })
-    void testWorldPoint(double x, double y, int deg, double px, double py, double expX, double expY) {
+    void testWorldPoint(float x, float y, int deg, float px, float py, float expX, float expY) {
         // Given a robot status
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         builder.robotLocation(robotLocation)
                 .robotDir(deg);
         // And a point
-        Point2D p = new Point2D.Double(px, py);
+        Point2D.Float p = new Point2D.Float(px, py);
 
         // When translate point to egocentric space
-        Point2D ego = builder.build().worldPoint(p);
+        Point2D.Float ego = builder.build().worldPoint(p);
 
         // Then transleted point should be expected
         assertThat(ego, pointCloseTo(expX, expY, MM));

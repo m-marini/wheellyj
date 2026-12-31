@@ -118,14 +118,6 @@ class UtilsTest {
                 0.110557f));
     }
 
-    @Test
-    void testINDGetIndexing() {
-        INDArray t = Nd4j.arange(0, 8, 1).castTo(DataType.FLOAT).reshape(4, 2);
-        INDArray i = Nd4j.createFromArray(1, 2);
-        INDArray r = t.get(i);
-        assertArrayEquals(new long[]{3, 2}, r.shape());
-    }
-
     @ParameterizedTest
     @CsvSource(value = {
             "0,0,-1,1,-10,10",

@@ -37,19 +37,19 @@ import static java.util.Objects.requireNonNull;
 public record RobotCommand(MotionStatus motionStatus, HeadStatus headStatus) {
     private static final RobotCommand HALT = new RobotCommand(MotionStatus.halt(), HeadStatus.lookStraight());
 
-    public static RobotCommand backward(Point2D motionTarget, Angle headAngle) {
+    public static RobotCommand backward(Point2D.Float motionTarget, Angle headAngle) {
         return new RobotCommand(MotionStatus.backward(motionTarget), HeadStatus.scan(headAngle));
     }
 
-    public static RobotCommand backward(Point2D motionTarget) {
+    public static RobotCommand backward(Point2D.Float motionTarget) {
         return new RobotCommand(MotionStatus.backward(motionTarget), HeadStatus.lookStraight());
     }
 
-    public static RobotCommand forward(Point2D motionTarget, Angle headAngle) {
+    public static RobotCommand forward(Point2D.Float motionTarget, Angle headAngle) {
         return new RobotCommand(MotionStatus.forward(motionTarget), HeadStatus.scan(headAngle));
     }
 
-    public static RobotCommand forward(Point2D motionTarget) {
+    public static RobotCommand forward(Point2D.Float motionTarget) {
         return new RobotCommand(MotionStatus.forward(motionTarget), HeadStatus.lookStraight());
     }
 

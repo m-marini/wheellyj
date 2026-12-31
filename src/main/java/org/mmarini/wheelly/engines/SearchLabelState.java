@@ -30,8 +30,9 @@ package org.mmarini.wheelly.engines;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import org.mmarini.wheelly.control.RobotStatus;
+import org.mmarini.wheelly.perception.CollisionMap;
 import org.mmarini.wheelly.perception.FiducialMarker;
-import org.mmarini.wheelly.perception.RadarMap;
+import org.mmarini.wheelly.perception.OccupancyMap;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.rrt.RRTPathFinder;
 import org.mmarini.wheelly.utils.WheellyJsonSchemas;
@@ -40,12 +41,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.awt.geom.Point2D;
-import java.util.Arrays;
 import java.util.Random;
 import java.util.function.Function;
 
-import static org.mmarini.wheelly.engines.SearchRefreshState.FREE_PROB;
-import static org.mmarini.wheelly.engines.SearchRefreshState.NEAREST_TARGET_PROB;
+import static org.mmarini.wheelly.rrt.RRTPathFinder.FREE_PROB;
+import static org.mmarini.wheelly.rrt.RRTPathFinder.NEAREST_TARGET_PROB;
 
 /**
  * Generates the behaviour to select the path to the nearest label sector
@@ -61,7 +61,7 @@ public class SearchLabelState extends AbstractSearchAndMoveState {
     public static final String DISTANCE_ID = "distance";
     private static final String SCHEMA_NAME = "https://mmarini.org/wheelly/state-search-label-schema-0.1";
     private static final Logger logger = LoggerFactory.getLogger(SearchLabelState.class);
-    private static final double CM = 10e-3;
+    private static final float CM = 10e-3f;
 
     /**
      * Returns the exploring state from configuration
@@ -72,8 +72,8 @@ public class SearchLabelState extends AbstractSearchAndMoveState {
      */
     public static SearchLabelState create(JsonNode root, Locator locator, String id) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
-        double distance = locator.path(DISTANCE_ID).getNode(root).asDouble();
-        double growthDistance = locator.path(GROWTH_DISTANCE_ID).getNode(root).asDouble(DEFAULT_GROWTH_DISTANCE);
+        float distance = (float) locator.path(DISTANCE_ID).getNode(root).asDouble();
+        float growthDistance = (float) locator.path(GROWTH_DISTANCE_ID).getNode(root).asDouble(DEFAULT_GROWTH_DISTANCE);
         long seed = locator.path(SEED_ID).getNode(root).asLong();
         int maxIterations = locator.path(MAX_ITERATIONS_ID).getNode(root).asInt(Integer.MAX_VALUE);
         int minGoals = locator.path(MIN_GOALS_ID).getNode(root).asInt(1);
@@ -82,7 +82,7 @@ public class SearchLabelState extends AbstractSearchAndMoveState {
         ProcessorCommand onEntry = ProcessorCommand.create(root, locator.path("onEntry"));
         ProcessorCommand onExit = ProcessorCommand.create(root, locator.path("onExit"));
         long timeout = locator.path(TIMEOUT_ID).getNode(root).asLong(DEFAULT_TIMEOUT);
-        double safetyDistance = locator.path(SAFETY_DISTANCE_ID).getNode(root).asDouble(DEFAULT_SAFETY_DISTANCE);
+        float safetyDistance = (float) locator.path(SAFETY_DISTANCE_ID).getNode(root).asDouble(DEFAULT_SAFETY_DISTANCE);
         return create(id, timeout, maxIterations, minGoals, maxSearchTime, distance, growthDistance, seed, safetyDistance
                 , onInit, onEntry, onExit);
     }
@@ -104,10 +104,10 @@ public class SearchLabelState extends AbstractSearchAndMoveState {
      * @param onExit         the exit command
      */
     public static SearchLabelState create(String id,
-                                          long timeout, int maxIterations, int minGoals, long maxSearchTime, double distance,
-                                          double growthDistance,
+                                          long timeout, int maxIterations, int minGoals, long maxSearchTime, float distance,
+                                          float growthDistance,
                                           long seed,
-                                          double safetyDistance,
+                                          float safetyDistance,
                                           ProcessorCommand onInit,
                                           ProcessorCommand onEntry,
                                           ProcessorCommand onExit
@@ -117,15 +117,18 @@ public class SearchLabelState extends AbstractSearchAndMoveState {
                 : new Random(seed);
         Function<ProcessorContextApi, RRTPathFinder> pathFinderSupplier = context -> {
             WorldModel worldModel = context.worldModel();
-            RadarMap map = worldModel.radarMap();
+            OccupancyMap map = worldModel.occupancyMap();
             RobotStatus status = worldModel.robotStatus();
-            Point2D robotLocation = status.location();
-            Point2D[] markers = worldModel.markers().values().stream().map(FiducialMarker::location).toArray(Point2D[]::new);
+            Point2D.Float robotLocation = status.location();
+            Point2D.Float[] markers = worldModel.markers().values().stream()
+                    .map(FiducialMarker::location)
+                    .toArray(Point2D.Float[]::new);
             RRTPathFinder.Config config1 = new RRTPathFinder.Config(growthDistance, NEAREST_TARGET_PROB, FREE_PROB, robotLocation);
+            CollisionMap checker = worldModel.collisionMap();
             return markers.length == 0
                     ? null
-                    : RRTPathFinder.createMarkerTargets(config1, map, distance, safetyDistance + CM, random,
-                    Arrays.stream(markers));
+                    : RRTPathFinder.nearTargets(config1, map, checker, distance, safetyDistance + CM, random,
+                    markers);
         };
         return new SearchLabelState(id, onInit, onEntry, onExit, timeout, maxIterations, minGoals, maxSearchTime, pathFinderSupplier);
     }

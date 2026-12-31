@@ -41,7 +41,6 @@ import org.mmarini.wheelly.utils.WheellyJsonSchemas;
 import org.mmarini.yaml.Locator;
 import org.mmarini.yaml.Utils;
 
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Objects;
@@ -50,49 +49,65 @@ import java.util.function.Consumer;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Models the world by interpreting the event flow,
- * creating the radar map, the polar map and the robot relative radar map.
+ * Models the world by interpreting incoming sensor and event flows, maintaining the global
+ * occupancy radar map, the robot-relative egocentric map, and detected fiducial markers.
  */
 public class WorldModeller implements Perceptor {
-
-    public static final String SCHEMA_NAME = "https://mmarini.org/wheelly/world-modeller-schema-0.2";
+    public static final String SCHEMA_NAME = "https://mmarini.org/wheelly/world-modeller-schema-1.0";
+    public static final double DEFAULT_RESOLUTION = 0.2;
+    public static final String MAP_SIZE_ID = "mapSize";
+    public static final String EGOCENTRIC_MAP_SIZE_ID = "egocentricMapSize";
+    public static final String MAP_RESOLUTION_ID = "mapResolution";
 
     /**
-     * Returns the world map modeller
+     * Creates a {@code WorldModeller} instance from the root of a JSON configuration document.
      *
-     * @param root the document
-     * @param file the locator of radar map definition
+     * @param root    the root JSON document
+     * @param ignored the configuration file path (unused; the root locator is used instead)
+     * @return a configured {@code WorldModeller} instance
      */
-    public static WorldModeller create(JsonNode root, Path file) {
+    public static WorldModeller create(JsonNode root, Path ignored) {
         return create(root, Locator.root());
     }
 
     /**
-     * Returns the world map modeller
+     * Creates a {@code WorldModeller} instance from a JSON configuration node.
+     * <p>
+     * The JSON node is validated against {@value #SCHEMA_NAME} before initialising the marker
+     * locator, occupancy mapper, and grid topologies for both the global radar map and the
+     * robot-relative egocentric map.
      *
-     * @param root    the document
-     * @param locator the locator of radar map definition
+     * @param root    the root JSON document
+     * @param locator the locator pointing to the world modeller definition within the document
+     * @return a configured {@code WorldModeller} instance
      */
     public static WorldModeller create(JsonNode root, Locator locator) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
-        RadarModeller radarModeller = PointRadarModeller.create(root, locator);
         MarkerLocator markerModeller = MarkerLocator.create(root, locator);
-        int gridSize = locator.path("robotMapSize").getNode(root).asInt();
-        return new WorldModeller(radarModeller, markerModeller, null, gridSize);
+        int mapSize = locator.path(MAP_SIZE_ID).getNode(root).asInt();
+        int egocentricMapSize = locator.path(EGOCENTRIC_MAP_SIZE_ID).getNode(root).asInt();
+        float mapResolution = (float) (locator.path(MAP_RESOLUTION_ID).getNode(root).asDouble(DEFAULT_RESOLUTION));
+        SquareGridTopology radarTopology = SquareGridTopology.fromCentre(0, 0, mapSize, mapResolution);
+        SquareGridTopology egocentricTopology = SquareGridTopology.fromCentre(0, 0, egocentricMapSize, mapResolution);
+        OccupancyMapper mapper = OccupancyMapper.create(root, locator);
+        return new WorldModeller(markerModeller, mapper, radarTopology, egocentricTopology, null);
     }
 
     /**
-     * Returns the world modeller loaded from the modeller configuration file
+     * Loads and instantiates a {@code WorldModeller} from a configuration file.
      *
-     * @param file the filename
-     * @throws IOException in case of error
+     * @param file the path to the configuration file
+     * @return a configured {@code WorldModeller} instance
+     * @throws Throwable if an I/O, parsing, or validation error occurs whilst loading the file
      */
     public static WorldModeller fromFile(Path file) throws Throwable {
         return Utils.createObject(file);
     }
 
-    private final RadarModeller radarModeller;
     private final MarkerLocator markerLocator;
+    private final OccupancyMapper mapper;
+    private final SquareGridTopology radarTopology;
+    private final SquareGridTopology egocentricTopology;
     private Consumer<Tuple2<WorldModel, RobotCommand>> onDecision;
     private WorldModelSpec worldSpec;
     private WorldModel currentModel;
@@ -100,33 +115,50 @@ public class WorldModeller implements Perceptor {
     private DecisionMaker<WorldModel, RobotCommand> decisionMaker;
 
     /**
-     * Creates the world modeller
+     * Constructs a {@code WorldModeller} with the specified perception components and grid topologies.
      *
-     * @param radarModeller the radar modeller
-     * @param markerLocator the marker locator
-     * @param onDecision    the inference callback list
-     * @param robotMapSize  the robot relative map size
+     * @param markerLocator      the locator responsible for detecting and updating fiducial markers
+     * @param mapper             the occupancy mapper used to integrate sensor readings
+     * @param radarTopology      the square grid topology for the global occupancy radar map
+     * @param egocentricTopology the square grid topology for the robot-relative egocentric map
+     * @param onDecision         an optional initial callback invoked whenever a decision is made
      */
-    protected WorldModeller(RadarModeller radarModeller, MarkerLocator markerLocator,
-                            Consumer<Tuple2<WorldModel, RobotCommand>> onDecision, int robotMapSize) {
-        this.radarModeller = requireNonNull(radarModeller);
+    protected WorldModeller(MarkerLocator markerLocator, OccupancyMapper mapper, SquareGridTopology radarTopology, SquareGridTopology egocentricTopology,
+                            Consumer<Tuple2<WorldModel, RobotCommand>> onDecision) {
+        this.mapper = requireNonNull(mapper);
+        this.radarTopology = requireNonNull(radarTopology);
+        this.egocentricTopology = requireNonNull(egocentricTopology);
         this.onDecision = onDecision;
-        this.worldSpec = new WorldModelSpec(null, robotMapSize);
+        this.worldSpec = new WorldModelSpec(null, radarTopology, egocentricTopology);
         this.markerLocator = requireNonNull(markerLocator);
     }
 
+    /**
+     * Resets the global occupancy radar map and clears all tracked fiducial markers.
+     *
+     * @return the cleared {@link WorldModel}, or {@code null} if no model has been initialised yet
+     */
     @Override
     public WorldModel clearRadarMap() {
         WorldModel model = currentModel;
         if (model != null) {
-            model = model.setRadarMap(model.radarMap().clean())
-                    .setMarkers(Map.of());
+            OccupancyMap clearMap = OccupancyMap.create(radarTopology);
+            model = model.occupancyMap(clearMap)
+                    .markers(Map.of());
             currentModel = model;
         }
         return model;
     }
 
+    /**
+     * Binds this modeller to a robot controller, subscribing to status latch, inference, and
+     * connection readiness events.
+     *
+     * @param controller the controller API to connect
+     * @return the current {@code WorldModeller} instance for method chaining
+     */
     @Override
+    @SuppressWarnings("ResultOfMethodCallIgnored")
     public WorldModeller connectController(ControllerApi controller) {
         this.controller = requireNonNull(controller);
         controller.onLatch(this::onLatch);
@@ -137,11 +169,22 @@ public class WorldModeller implements Perceptor {
         return this;
     }
 
+    /**
+     * Sets the decision-making strategy used to compute robot commands during inference.
+     *
+     * @param decisionMaker the decision maker instance
+     */
     @Override
     public void decisionMaker(DecisionMaker<WorldModel, RobotCommand> decisionMaker) {
         this.decisionMaker = decisionMaker;
     }
 
+    /**
+     * Initialises the modeller with the given robot specifications and connects it to the controller.
+     *
+     * @param robotSpec  the physical and sensor specifications of the robot
+     * @param controller the controller API to connect
+     */
     @Override
     public void init(RobotSpec robotSpec, ControllerApi controller) {
         setRobotSpec(robotSpec);
@@ -149,9 +192,9 @@ public class WorldModeller implements Perceptor {
     }
 
     /**
-     * Handles the connection of controller
+     * Handles controller connection state changes, clearing the radar map upon connection.
      *
-     * @param connected true if the controller has been connected
+     * @param connected {@code true} if the controller is connected and ready
      */
     private void onConnected(boolean connected) {
         if (connected) {
@@ -159,6 +202,11 @@ public class WorldModeller implements Perceptor {
         }
     }
 
+    /**
+     * Registers an additional listener to be notified whenever a decision command is produced.
+     *
+     * @param callback the consumer receiving the evaluated {@link WorldModel} and resulting {@link RobotCommand}
+     */
     @Override
     public void onDecision(Consumer<Tuple2<WorldModel, RobotCommand>> callback) {
         requireNonNull(callback);
@@ -166,9 +214,11 @@ public class WorldModeller implements Perceptor {
     }
 
     /**
-     * Handles the robot status inference
+     * Executes an inference cycle on the current world model, dispatches the resulting command
+     * to the controller, and notifies registered decision listeners.
      *
-     * @param robotStatus the robot status
+     * @param robotStatus the current robot status triggering the inference step
+     * @throws IllegalStateException if no {@link DecisionMaker} has been configured
      */
     public void onInference(RobotStatus robotStatus) {
         if (decisionMaker == null) {
@@ -183,31 +233,30 @@ public class WorldModeller implements Perceptor {
                 onDecision.accept(Tuple2.of(model, command));
             }
         }
-        if (onDecision != null) {
-            onDecision.accept(Tuple2.of(model, command));
-        }
     }
 
     /**
-     * Handles the robot status latch
+     * Handles a latched robot status update, initialising the world model on the first tick
+     * and integrating new sensor readings and camera events.
      *
-     * @param robotStatus the robot status
+     * @param robotStatus the latched robot status
      */
     public void onLatch(RobotStatus robotStatus) {
         WorldModel model = currentModel;
         if (model == null) {
-            RadarMap radarMap = radarModeller.empty();
+            OccupancyMap map = OccupancyMap.create(radarTopology);
             Map<Integer, FiducialMarker> markers = Map.of();
-            model = new WorldModel(worldSpec, robotStatus, radarMap, markers, null, null);
+            model = new WorldModel(worldSpec, robotStatus, map, null, null, markers, null);
         }
         model = this.updateStatus(model, robotStatus);
         currentModel = model;
     }
 
     /**
-     * Sets the robot specification
+     * Updates the robot specifications within the current world model specification.
      *
-     * @param robotSpec the robot specification
+     * @param robotSpec the robot specifications
+     * @return the current {@code WorldModeller} instance for method chaining
      */
     public WorldModeller setRobotSpec(RobotSpec robotSpec) {
         this.worldSpec = worldSpec.setRobotSpec(robotSpec);
@@ -215,40 +264,81 @@ public class WorldModeller implements Perceptor {
     }
 
     /**
-     * Returns the new world model updated for inference purpose
-     * It creates the polar map
+     * Enriches the given world model with the robot-relative egocentric occupancy map and
+     * collision map required for decision-making inference.
      *
-     * @param model the model
+     * @param model the base world model to enrich
+     * @return a new {@link WorldModel} containing the updated egocentric and collision maps
      */
     @Override
     public WorldModel updateForInference(WorldModel model) {
         RobotStatus robotStatus = model.robotStatus();
         // Create the robot-relative radar map
-        GridMap gridMap = GridMap.create(model.radarMap(), robotStatus.location(), robotStatus.direction(), worldSpec.robotMapSize());
-        return model.setGridMap(gridMap);
+        OccupancyMap map = model.occupancyMap();
+        OccupancyMap egoMap = mapper.egocentricMap(map,
+                robotStatus.location(), robotStatus.direction(),
+                egocentricTopology);
+        CollisionMap collisionMap = CollisionMap.create(map);
+        return model.egocentricMap(egoMap).collisionMap(collisionMap);
     }
 
     /**
-     * Returns the new world model updated by current robot status
-     * It updates just the robot status, the markers and the radar map in the world model
+     * Updates the world model with the latest robot pose, occupancy map sensor readings, and
+     * any newly correlated camera events for fiducial marker tracking.
      *
      * @param model  the current world model
-     * @param status the current robot status
+     * @param status the latest robot status
+     * @return an updated {@link WorldModel} instance
      */
     public WorldModel updateStatus(WorldModel model, RobotStatus status) {
-        RadarMap newRadarMap = radarModeller.update(model.radarMap(), status);
-        model = model.setRobotStatus(status).setRadarMap(newRadarMap);
+        OccupancyMap map = updatedOccupancyMap(model.occupancyMap(), status);
+        model = model.robotStatus(status)
+                .occupancyMap(map);
         CorrelatedCameraEvent camera = status.cameraEvent();
         CorrelatedCameraEvent prevCamera = model.prevCameraEvent();
         if (!Objects.equals(camera, prevCamera)) {
             // new camera event, new proxy: store camera event and proxy event and reset wait for first proxy
             Map<Integer, FiducialMarker> newMarker = markerLocator.update(model.markers(), camera, status.robotSpec());
-            return model.setMarkers(newMarker)
-                    .setPrevCameraEvent(camera);
+            return model.markers(newMarker)
+                    .prevCameraEvent(camera);
         }
         return model;
     }
 
+    /**
+     * Produces an updated occupancy map by integrating the latest LiDAR and contact sensor
+     * readings from the robot's current status.
+     * <p>
+     * The method first determines whether the front and rear LiDAR distances represent valid
+     * obstacle detections (i.e. strictly less than {@code maxRadarDistance}) and delegates the
+     * LiDAR log-odds update to the mapper. It then applies the front and rear contact sensor
+     * readings—derived from the robot's movement clearance flags and contact radius—to the
+     * resulting map.
+     *
+     * @param map    the current occupancy map to be updated
+     * @param status the current status of the robot, providing pose, sensor readings, and specifications
+     * @return a new {@link OccupancyMap} incorporating both the LiDAR and contact sensor updates
+     */
+    private OccupancyMap updatedOccupancyMap(OccupancyMap map, RobotStatus status) {
+        float frontDistance = status.frontDistance();
+        boolean frontSignal = frontDistance > 0 && frontDistance < status.robotSpec().maxRadarDistance();
+        float rearDistance = status.rearDistance();
+        boolean rearSignal = rearDistance > 0 && rearDistance < status.robotSpec().maxRadarDistance();
+
+        OccupancyMap updatedMap = mapper.updateLidars(map, status.headAbsDirection(),
+                status.frontLidarLocation(), frontDistance, frontSignal,
+                status.rearLidarLocation(), rearDistance, rearSignal);
+        float contactDistance = status.robotSpec().contactRadius();
+        updatedMap = mapper.updateContacts(updatedMap, status.location(), status.direction(), contactDistance,
+                status.canMoveForward(), status.canMoveBackward());
+        return updatedMap;
+    }
+
+    /**
+     * Returns the current specification of the world model.
+     *
+     * @return the {@link WorldModelSpec} instance
+     */
     @Override
     public WorldModelSpec worldModelSpec() {
         return worldSpec;

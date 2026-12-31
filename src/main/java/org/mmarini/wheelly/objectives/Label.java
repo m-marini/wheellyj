@@ -50,7 +50,7 @@ public interface Label {
     String SCHEMA_NAME = "https://mmarini.org/wheelly/objective-label-schema-2.0";
     int DEFAULT_DIRECTION_RANGE = 180;
     int DEFAULT_SENSOR_RANGE = 0;
-    double DEFAULT_REWARD = 1d;
+    float DEFAULT_REWARD = 1f;
     String MARKER_ID = "markerId";
     String MIN_DISTANCE_ID = "minDistance";
     String MAX_DISTANCE_ID = "maxDistance";
@@ -72,12 +72,12 @@ public interface Label {
     static RewardFunction create(JsonNode root, Locator locator) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
         int markerId = locator.path(MARKER_ID).getNode(root).asInt(DEFAULT_MARKER_ID);
-        double minDistance = locator.path(MIN_DISTANCE_ID).getNode(root).asDouble();
-        double maxDistance = locator.path(MAX_DISTANCE_ID).getNode(root).asDouble();
-        double velocityThreshold = locator.path(VELOCITY_THRESHOLD_ID).getNode(root).asDouble(DEFAULT_VELOCITY_THRESHOLD);
+        float minDistance = (float) locator.path(MIN_DISTANCE_ID).getNode(root).asDouble();
+        float maxDistance = (float) locator.path(MAX_DISTANCE_ID).getNode(root).asDouble();
+        float velocityThreshold = (float) locator.path(VELOCITY_THRESHOLD_ID).getNode(root).asDouble(DEFAULT_VELOCITY_THRESHOLD);
         Angle directionRange = Angle.fromDeg(locator.path(DIRECTION_RANGE_ID).getNode(root).asInt(DEFAULT_DIRECTION_RANGE));
         Angle sensorRange = Angle.fromDeg(locator.path(SENSOR_RANGE_ID).getNode(root).asInt(DEFAULT_SENSOR_RANGE));
-        double reward = locator.path(REWARD_ID).getNode(root).asDouble(DEFAULT_REWARD);
+        float reward = (float) locator.path(REWARD_ID).getNode(root).asDouble(DEFAULT_REWARD);
         return label(markerId, minDistance, maxDistance, velocityThreshold, directionRange, sensorRange, reward);
     }
 
@@ -95,15 +95,15 @@ public interface Label {
      * @param reward            the reward value assigned in case of a matched goal
      * @return the lambda expression implementing the {@link RewardFunction}
      */
-    static RewardFunction label(int markerId, double minDistance, double maxDistance,
-                                double velocityThreshold,
+    static RewardFunction label(int markerId, float minDistance, float maxDistance,
+                                float velocityThreshold,
                                 Angle directionRange,
                                 Angle sensorRange,
-                                double reward) {
+                                float reward) {
         return (s0, a, s1) -> {
             RobotStatus robotStatus = s1.worldModel().robotStatus();
             Map<Integer, FiducialMarker> markers = s1.worldModel().markers();
-            Point2D robotLocation = robotStatus.location();
+            Point2D.Float robotLocation = robotStatus.location();
             // Check for robot speed out of range
             if (abs(robotStatus.leftPps()) >= velocityThreshold
                     || abs(robotStatus.rightPps()) >= velocityThreshold) {
@@ -112,8 +112,8 @@ public interface Label {
             return markers.values().stream()
                     .filter(marker -> {
                         // Filter for markers within distance, direction and head direction range
-                        Point2D markerLocation = marker.location();
-                        double distance = markerLocation.distance(robotLocation);
+                        Point2D.Float markerLocation = marker.location();
+                        float distance = (float) markerLocation.distance(robotLocation);
                         Angle labeledDir = Angle.direction(robotLocation, markerLocation);
                         return distance >= minDistance && distance <= maxDistance
                                 && labeledDir.isCloseTo(robotStatus.direction(), directionRange)

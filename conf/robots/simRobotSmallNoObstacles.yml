@@ -25,3 +25,4 @@ motionInterval: 500
 proxyInterval: 500
 interval: 100
 tickInterval: 1
+resolution: 0.2

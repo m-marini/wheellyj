@@ -34,6 +34,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mmarini.RandomArgumentsGenerator;
+import org.mmarini.wheelly.perception.OccupancyMapper;
 
 import java.awt.geom.Point2D;
 import java.util.concurrent.TimeUnit;
@@ -48,8 +49,6 @@ import static org.mmarini.wheelly.engines.StateResult.NONE_EXIT;
 class SearchUnknownStateTest {
     public static final long SEED = 1234L;
     public static final int TEST_CASE_NUMBER = 30;
-    public static final long ECHO_TIME = 100L;
-    public static final int DECAY = 1;
 
     static Stream<Arguments> data() {
         return RandomArgumentsGenerator.create(SEED)
@@ -71,20 +70,26 @@ class SearchUnknownStateTest {
 
     @ParameterizedTest(name = "[{index}] @({0},{1}) R{2} Head {3} DEG")
     @MethodSource("data")
-    void test(double robotX, double robotY, int robotDeg, int headDeg) {
+    void test(float robotX, float robotY, int robotDeg, int headDeg) {
         // Givena a specific robot pose is provided by the parameterised data source
         // (robotX, robotY, robotDeg, headDeg).
-        double distance = 2;
+        float distance = 2;
         Point2D robotLocation = new Point2D.Double(robotX, robotY);
         // And an environment radar simulation with
         // any radar cell located outside a 2m radial distance from the robot remains completely unaltered.
         // and any radar cell within this 2-unit radius modified by adding an anechoic echo (addAnechoic)
         // to simulate a clearance obstruction or physical object.
         ProcessorContextApi ctx = new ProcessorContextBuilder(robotX, robotY, robotDeg, headDeg)
+                /*
                 .mapRadar(cell ->
                         cell.location().distance(robotLocation) > distance
                                 ? cell
                                 : cell.addAnechoic(ECHO_TIME, DECAY))
+                 */
+                .mapLidarCells((p, l, c) ->
+                        p.distance(robotLocation) > distance
+                                ? l : OccupancyMapper.DEFAULT_LIDAR_LOG_MIN
+                )
                 .build();
 
         // When state is initialised with the processing context (state.init(ctx)).

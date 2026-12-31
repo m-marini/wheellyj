@@ -46,17 +46,11 @@ message Point2D {
   float y = 2;
 }
 
-// Defines the geometry and dimensions of the spatial grid used for
-// environment mapping.
-message GridTopology {
-  // Centre point of the grid in the world coordinate frame.
-  Point2D center = 1;
+message SquareGridTopology {
   // Width of the grid expressed in number of cells.
-  uint32 width = 2;
-  // Height of the grid expressed in number of cells.
-  uint32 height = 3;
+  uint32 dimension = 1;
   // Physical size (side length) of each individual grid cell.
-  float gridSize = 4;
+  float resolution = 2;
 }
 
 // Specifies the physical, kinematic, and sensor parameters of the robot.
@@ -99,21 +93,23 @@ message RobotSpec {
 
 // Overall configuration of the world model and robot capabilities.
 message WorldModelSpec {
+  reserved 2;
+  reserved "robotMapSize";
   // Physical and sensory specifications of the robot.
   RobotSpec robotSpec = 1;
-  // Size of the local map maintained in the robot's memory.
-  uint32 robotMapSize = 2;
+  SquareGridTopology occupancyTopology = 3;
+  SquareGridTopology egocentricTopology = 4;
 }
 
 // Metadata header for an inference stream or file.
 // Contains the static configuration valid for all subsequent records.
 message InferenceHeader {
+  reserved 3;
+
   // Identifier for the trace, format, or inference model type.
   uint32 type = 1;
   // Specifications of the world model and robot.
   WorldModelSpec worldSpec = 2;
-  // Spatial grid topology adopted during the session.
-  GridTopology topology = 3;
 }
 
 // Associates a visual camera event with the synchronised LiDAR reading
@@ -155,33 +151,25 @@ message FiducialMarker {
   uint64 cleanTime = 5;
 }
 
-// Single cell of the radar/LiDAR-based occupancy grid map.
-message MapCell {
-  // Timestamp of the latest echo/obstacle detected within the cell.
-  uint64 echoTime = 1;
-  // Weight or occupancy probability associated with the detected echo.
-  float echoWeight = 2;
-  // Timestamp of the latest physical contact occurring at this cell.
-  uint64 contactTime = 3;
-}
-
 // Local occupancy map of the environment surrounding the robot.
-message RadarMap {
-  // Timestamp of the latest map cleanup/decay operation.
-  uint64 cleanTimeStamp = 1;
-  // Linearised list of cells making up the map.
-  repeated MapCell cells = 2;
+message OccupancyMap {
+  // Linearised list of lidar log odds
+  repeated float lidarLogOdds = 1;
+  // Linearised list of contacts log odds
+  repeated float contactsLogOdds = 2;
 }
 
 // Complete representation of the robot's perception and knowledge of the
 // environment at a given moment.
 message WorldModel {
+  reserved 3;
+  reserved "radarMap";
   // Instantaneous state of the robot's sensors and kinematics.
   RobotStatus robotStatus = 1;
   // List of currently known or tracked fiducial markers.
   repeated FiducialMarker markers = 2;
   // Occupancy map of obstacles detected around the robot.
-  RadarMap radarMap = 3;
+  OccupancyMap occupancyMap = 4;
 }
 
 // Configuration parameters governing the robot's behaviour.

@@ -61,6 +61,8 @@ import static org.mmarini.wheelly.storage.serde.InferenceFileReader.*;
  */
 public class InferenceFileWriter implements InferenceWriter {
 
+    public static final int HEADER_TYPE = 1;
+
     /**
      * Creates a new {@code InferenceFileWriter} configured to write to the
      * specified file path.
@@ -74,23 +76,6 @@ public class InferenceFileWriter implements InferenceWriter {
     }
 
     /**
-     * Builds a Protocol Buffers {@link InferenceHeader} message from the domain
-     * world model specification and spatial grid topology.
-     *
-     * @param worldModelSpec the domain world model specification
-     * @param topology       the domain spatial grid topology
-     * @return the serialisable protobuf {@link InferenceHeader} message
-     */
-    private static InferenceHeader toProtoBuf(org.mmarini.wheelly.perception.WorldModelSpec worldModelSpec,
-                                              org.mmarini.wheelly.perception.GridTopology topology) {
-        GridTopology protoTopology = toProtoBuf(topology);
-        WorldModelSpec protoWorldSpec = toProtoBuf(worldModelSpec);
-        return InferenceHeader.newBuilder()
-                .setTopology(protoTopology)
-                .setWorldSpec(protoWorldSpec).build();
-    }
-
-    /**
      * Converts a domain {@link org.mmarini.wheelly.perception.WorldModelSpec}
      * into its Protocol Buffers {@link WorldModelSpec} representation.
      *
@@ -100,8 +85,9 @@ public class InferenceFileWriter implements InferenceWriter {
     private static WorldModelSpec toProtoBuf(org.mmarini.wheelly.perception.WorldModelSpec worldModelSpec) {
         RobotSpec protoRobotSpec = toProtoBuf(worldModelSpec.robotSpec());
         return WorldModelSpec.newBuilder()
-                .setRobotMapSize(worldModelSpec.robotMapSize())
                 .setRobotSpec(protoRobotSpec)
+                .setOccupancyTopology(toProtoBuf(worldModelSpec.mapTopology()))
+                .setEgocentricTopology(toProtoBuf(worldModelSpec.egocentricTopology()))
                 .build();
     }
 
@@ -134,20 +120,10 @@ public class InferenceFileWriter implements InferenceWriter {
                 .build();
     }
 
-    /**
-     * Converts a domain {@link org.mmarini.wheelly.perception.GridTopology} into its
-     * Protocol Buffers {@link GridTopology} representation.
-     *
-     * @param topology the domain grid topology
-     * @return the corresponding protobuf {@link GridTopology} message
-     */
-    private static GridTopology toProtoBuf(org.mmarini.wheelly.perception.GridTopology topology) {
-        Point2D centre = toProtoBuf(topology.center());
-        return GridTopology.newBuilder()
-                .setCenter(centre)
-                .setWidth(topology.width())
-                .setHeight(topology.height())
-                .setGridSize((float) topology.cellSize())
+    private static SquareGridTopology toProtoBuf(org.mmarini.wheelly.perception.SquareGridTopology topology) {
+        return SquareGridTopology.newBuilder()
+                .setDimension(topology.dimension())
+                .setResolution(topology.resolution())
                 .build();
     }
 
@@ -215,7 +191,6 @@ public class InferenceFileWriter implements InferenceWriter {
                 .build();
     }
 
-
     /**
      * Converts a domain {@link org.mmarini.wheelly.behaviours.BehaviourConfig} into its
      * Protocol Buffers {@link BehaviourConfig} representation.
@@ -225,7 +200,7 @@ public class InferenceFileWriter implements InferenceWriter {
      */
     private static BehaviourConfig toProtoBuf(org.mmarini.wheelly.behaviours.BehaviourConfig config) {
         return BehaviourConfig.newBuilder()
-                .setMarkerStopDistance((float) config.markerStopDistance())
+                .setMarkerStopDistance(config.markerStopDistance())
                 .build();
     }
 
@@ -239,9 +214,20 @@ public class InferenceFileWriter implements InferenceWriter {
     private static WorldModel toProtoBuf(org.mmarini.wheelly.perception.WorldModel worldModel) {
         return WorldModel.newBuilder()
                 .setRobotStatus(toProtoBuf(worldModel.robotStatus()))
-                .setRadarMap(toProtoBuf(worldModel.radarMap()))
                 .addAllMarkers(toProtoBuf(worldModel.markers()))
+                .setOccupancyMap(toProtoBuf(worldModel.occupancyMap()))
                 .build();
+    }
+
+    private static OccupancyMap toProtoBuf(org.mmarini.wheelly.perception.OccupancyMap occupancyMap) {
+        OccupancyMap.Builder builder = OccupancyMap.newBuilder();
+        for (float value : occupancyMap.lidarLogOdds()) {
+            builder.addLidarLogOdds(value);
+        }
+        for (float value : occupancyMap.contactsLogOdds()) {
+            builder.addContactsLogOdds(value);
+        }
+        return builder.build();
     }
 
     /**
@@ -404,46 +390,11 @@ public class InferenceFileWriter implements InferenceWriter {
                 .build();
     }
 
-    /**
-     * Converts a domain {@link org.mmarini.wheelly.perception.RadarMap} into its
-     * Protocol Buffers {@link RadarMap} representation.
-     *
-     * @param radarMap the domain radar occupancy map
-     * @return the corresponding protobuf {@link RadarMap} message
-     */
-    private static RadarMap toProtoBuf(org.mmarini.wheelly.perception.RadarMap radarMap) {
-        return RadarMap.newBuilder()
-                .setCleanTimeStamp(radarMap.cleanTimestamp())
-                .addAllCells(toProtoBuf(radarMap.cells()))
-                .build();
-    }
-
-    /**
-     * Converts an array of domain {@link org.mmarini.wheelly.perception.MapCell}
-     * instances into a linearised list of Protocol Buffers {@link MapCell} messages.
-     *
-     * @param cells the array of domain map cells
-     * @return a {@link List} of protobuf {@link MapCell} messages
-     */
-    private static List<MapCell> toProtoBuf(org.mmarini.wheelly.perception.MapCell[] cells) {
-        return Arrays.stream(cells)
-                .map(InferenceFileWriter::toProtoBuf)
-                .toList();
-    }
-
-    /**
-     * Converts a domain {@link org.mmarini.wheelly.perception.MapCell} into its
-     * Protocol Buffers {@link MapCell} representation.
-     *
-     * @param mapCell the domain map cell
-     * @return the corresponding protobuf {@link MapCell} message
-     */
-    private static MapCell toProtoBuf(org.mmarini.wheelly.perception.MapCell mapCell) {
-        return MapCell.newBuilder()
-                .setContactTime(mapCell.contactTime())
-                .setEchoTime(mapCell.echoTime())
-                .setEchoWeight((float) mapCell.echoWeight())
-                .build();
+    private static InferenceHeader toProtoBufHeader(org.mmarini.wheelly.perception.WorldModelSpec worldModelSpec) {
+        WorldModelSpec protoWorldSpec = toProtoBuf(worldModelSpec);
+        return InferenceHeader.newBuilder()
+                .setType(HEADER_TYPE)
+                .setWorldSpec(protoWorldSpec).build();
     }
 
     private final Path file;
@@ -486,7 +437,8 @@ public class InferenceFileWriter implements InferenceWriter {
     public <T extends InferenceWriter> T write(org.mmarini.wheelly.behaviours.BehaviourState state,
                                                org.mmarini.wheelly.behaviours.BehaviourAction action) throws IOException {
         init();
-        writeHeader(state.worldModel().worldSpec(), state.worldModel().radarMap().topology());
+        org.mmarini.wheelly.perception.WorldModel worldModel = state.worldModel();
+        writeHeader(worldModel.worldSpec());
         InferenceRecord record = toProtoBuf(state, action);
         record.writeDelimitedTo(stream);
         return (T) this;
@@ -497,15 +449,13 @@ public class InferenceFileWriter implements InferenceWriter {
      * prior to persisting the first inference record.
      *
      * @param worldModelSpec the world model specification to record in the header
-     * @param topology       the spatial grid topology to record in the header
      * @throws IOException if an I/O error occurs whilst serialising or flushing
      *                     the header
      */
-    private void writeHeader(org.mmarini.wheelly.perception.WorldModelSpec worldModelSpec,
-                             org.mmarini.wheelly.perception.GridTopology topology) throws IOException {
+    private void writeHeader(org.mmarini.wheelly.perception.WorldModelSpec worldModelSpec) throws IOException {
         init();
         if (!headerWritten) {
-            InferenceHeader protoHeader = toProtoBuf(worldModelSpec, topology);
+            InferenceHeader protoHeader = toProtoBufHeader(worldModelSpec);
             protoHeader.writeDelimitedTo(stream);
             stream.flush();
             headerWritten = true;

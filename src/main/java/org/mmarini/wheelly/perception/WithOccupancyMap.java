@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025-2026 Marco Marini, marco.marini@mmarini.org
+ * Copyright (c) 2023-2026 Marco Marini, marco.marini@mmarini.org
  *
  *  Permission is hereby granted, free of charge, to any person
  * obtaining a copy of this software and associated documentation
@@ -28,38 +28,15 @@
 
 package org.mmarini.wheelly.perception;
 
-import org.mmarini.wheelly.control.RobotStatus;
-
 /**
- * Creates and updates the radar maps
+ * Represents an entity or state object that provides access to an {@link OccupancyMap}.
  */
-public interface RadarModeller {
+public interface WithOccupancyMap {
 
     /**
-     * Returns cleans up the map for timeout
+     * Returns the current occupancy map associated with this instance.
      *
-     * @param time the simulation markerTime instant
+     * @return the {@link OccupancyMap} instance
      */
-    RadarMap clean(RadarMap radarMap, long time);
-
-    /**
-     * Returns the empty radar map
-     */
-    default RadarMap empty() {
-        return RadarMap.empty(topology());
-    }
-
-    /**
-     * Returns the topology
-     */
-    GridTopology topology();
-
-    /**
-     * Returns the radar map updated with the radar status.
-     * It uses the localTime and signals from robot to update the status of radar map
-     *
-     * @param map    the radar map
-     * @param status the robot status
-     */
-    RadarMap update(RadarMap map, RobotStatus status);
+    OccupancyMap occupancyMap();
 }

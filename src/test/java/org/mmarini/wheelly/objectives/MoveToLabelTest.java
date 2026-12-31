@@ -52,7 +52,7 @@ class MoveToLabelTest {
     public static final int SEED = 1234;
     public static final int NUM_RANDOM_TEST_CASES = 100;
 
-    static BehaviourState createState(Point2D robotLocation, int robotDeg, Point2D marker) {
+    static BehaviourState createState(Point2D.Float robotLocation, int robotDeg, Point2D.Float marker) {
         return new MacroActionsState(new WorldModelBuilder<>()
                 .robotLocation(robotLocation)
                 .robotDir(robotDeg)
@@ -91,12 +91,12 @@ class MoveToLabelTest {
 
     @ParameterizedTest(name = "[{index}] robot R{0},{1} R{2} marker {3} m R{4} move {5} m R{6} reward {7}")
     @MethodSource("dataReward")
-    void testReward(double robotX, double robotY, int robotDeg, double markerDistance, int markerDeg, double moveDistance, int moveToTargetDeg, double matchReward) {
+    void testReward(float robotX, float robotY, int robotDeg, float markerDistance, int markerDeg, float moveDistance, int moveToTargetDeg, float matchReward) {
         // Given two states
-        Point2D.Double robotLocation0 = new Point2D.Double(robotX, robotY);
-        Point2D marker = Angle.fromDeg(markerDeg).at(robotLocation0, markerDistance);
+        Point2D.Float robotLocation0 = new Point2D.Float(robotX, robotY);
+        Point2D.Float marker = Angle.fromDeg(markerDeg).at(robotLocation0, markerDistance);
         BehaviourState s0 = createState(robotLocation0, robotDeg, marker);
-        Point2D robotLocation1 = Angle.fromDeg(markerDeg + moveToTargetDeg).at(robotLocation0, moveDistance);
+        Point2D.Float robotLocation1 = Angle.fromDeg(markerDeg + moveToTargetDeg).at(robotLocation0, moveDistance);
         BehaviourState s1 = createState(robotLocation1, robotDeg, marker);
 
         double reward = MoveToLabel.moveToLabel(matchReward).reward(s0, null, s1);
@@ -106,12 +106,12 @@ class MoveToLabelTest {
 
     @ParameterizedTest(name = "[{index}] robot R{0},{1} R{2} marker {3} m R{4} move {5} m R{6}")
     @MethodSource("dataReward0")
-    void testReward0(double robotX, double robotY, int robotDeg, double markerDistance, int markerDeg, double moveDistance, int moveToTargetDeg) {
+    void testReward0(float robotX, float robotY, int robotDeg, float markerDistance, int markerDeg, float moveDistance, int moveToTargetDeg) {
         // Given two states
-        Point2D.Double robotLocation0 = new Point2D.Double(robotX, robotY);
-        Point2D marker = Angle.fromDeg(markerDeg).at(robotLocation0, markerDistance);
+        Point2D.Float robotLocation0 = new Point2D.Float(robotX, robotY);
+        Point2D.Float marker = Angle.fromDeg(markerDeg).at(robotLocation0, markerDistance);
         BehaviourState s0 = createState(robotLocation0, robotDeg, marker);
-        Point2D robotLocation1 = Angle.fromDeg(markerDeg + moveToTargetDeg).at(robotLocation0, moveDistance);
+        Point2D.Float robotLocation1 = Angle.fromDeg(markerDeg + moveToTargetDeg).at(robotLocation0, moveDistance);
         BehaviourState s1 = createState(robotLocation1, robotDeg, marker);
 
         double reward = MoveToLabel.moveToLabel(1).reward(s0, null, s1);

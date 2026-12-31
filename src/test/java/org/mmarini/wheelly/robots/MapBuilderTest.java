@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2026 Marco Marini, marco.marini@mmarini.org
+ * Copyright (c) 2026 Marco Marini, marco.marini@mmarini.org
  *
  *  Permission is hereby granted, free of charge, to any person
  * obtaining a copy of this software and associated documentation
@@ -33,32 +33,36 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.mmarini.wheelly.perception.SquareGridTopology;
 import org.mmarini.wheelly.utils.Angle;
-import org.mmarini.wheelly.utils.AreaExpression;
+import org.mmarini.wheelly.utils.GeometryPredicates;
 import org.mmarini.yaml.Locator;
 
 import java.awt.geom.Point2D;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
 
-import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
+import static org.mmarini.Matchers.closeTo;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.Matchers.pointCloseTo;
-import static org.mmarini.wheelly.perception.RadarMapTest.GRID_SIZE;
+import static org.mmarini.wheelly.robots.MapBuilder.OBSTACLE_LABEL;
+import static org.mmarini.wheelly.robots.SimRobotObstacleTest.GRID_SIZE;
 import static org.mmarini.wheelly.utils.Utils.MM;
 
 class MapBuilderTest {
-    public static final long SEED = 1234;
-    public static final double RADIUS = 0.1;
+    public static final float RADIUS = 0.1f;
+    public static final int SEED = 1234;
     static final String YAML_HEADER = """
             ---
             $schema:""" + " " + MapBuilder.SCHEMA_NAME + "\n" +
             "class: " + MapBuilder.class.getName() + "\n" + """
             size: 41
-            gridSize: 0.2
+            resolution: 0.2
             """;
     static final String YAML_SINGLES = YAML_HEADER + """
             shapes:
@@ -67,6 +71,22 @@ class MapBuilderTest {
                   - [-1, -1]
                   - [1, 1]
             """;
+    static final String YAML_LINES = YAML_HEADER + """
+            shapes:
+              - components:
+                - lines:
+                  - [1, 1]
+                  - [1, 1.4]
+                  - [1.6, 1.4]
+                  - [1.6, 1]
+            """;
+    static final String YAML_RECT = YAML_HEADER + """
+            shapes:
+              - components:
+                - rect:
+                    corner: [1, 1]
+                    size: [0.6, 0.4]
+            """;
     static final String YAML_LABEL = YAML_HEADER + """
             shapes:
               - label: A
@@ -74,21 +94,6 @@ class MapBuilderTest {
                   - singles:
                     - [-1, -1]
                     - [1, 1]
-            """;
-    static final String YAML_RECT = YAML_HEADER + """
-            shapes:
-              - components:
-                - rect:
-                    corner: [1, 1]
-                    size: [0.2, 0.2]
-            """;
-    static final String YAML_LINES = YAML_HEADER + """
-            shapes:
-              - components:
-                - lines:
-                  - [1, 1]
-                  - [1.2, 1.2]
-                  - [1.4, 1]
             """;
     static final String YAML_MISSING_COORDINATE0 = YAML_HEADER + """
             shapes:
@@ -166,64 +171,78 @@ class MapBuilderTest {
     }
 
     @Test
-    void testCreateLabel() {
-        List<Obstacle> map = MapBuilder.empty(41, GRID_SIZE)
-                .addObstacle(0, 0, "A")
-                .addObstacle(1, 1, "B")
-                .build();
+    void testCreateLabels() throws IOException {
+        JsonNode node = org.mmarini.yaml.Utils.fromText(YAML_LABEL);
+        List<Obstacle> map = MapBuilder.create(node, Locator.root()).build();
         assertThat(map, hasSize(2));
 
         Obstacle obs = map.getFirst();
-        assertThat(obs.centre(), pointCloseTo(0, 0, MM));
+        assertThat(obs.centre(), pointCloseTo(-1, -1, MM));
         assertThat(obs.radius(), closeTo(RADIUS, MM));
-        assertEquals("A", obs.label());
 
         obs = map.get(1);
         assertThat(obs.centre(), pointCloseTo(1, 1, MM));
         assertThat(obs.radius(), closeTo(RADIUS, MM));
-        assertEquals("B", obs.label());
+        for (int i = 0; i < map.size(); i++) {
+            assertEquals("A", map.get(i).label(), "At index " + i);
+        }
     }
 
     @Test
     void testCreateLines() throws IOException {
         JsonNode node = org.mmarini.yaml.Utils.fromText(YAML_LINES);
         List<Obstacle> map = MapBuilder.create(node, Locator.root()).build();
-        assertThat(map, hasSize(3));
 
-        Obstacle obs = map.getFirst();
-        assertThat(obs.centre(), pointCloseTo(1, 1, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        List<Point2D.Float> centres = map.stream()
+                .map(Obstacle::centre)
+                .toList();
 
-        obs = map.get(1);
-        assertThat(obs.centre(), pointCloseTo(1.4, 1, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat(centres, hasItem(pointCloseTo(1, 1, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1, 1.2f, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1, 1.4f, MM)));
 
-        obs = map.get(2);
-        assertThat(obs.centre(), pointCloseTo(1.2, 1.2, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat(centres, hasItem(pointCloseTo(1.2f, 1.4f, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.4f, 1.4f, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.6f, 1.4f, MM)));
+
+        assertThat(centres, hasItem(pointCloseTo(1.6f, 1.2f, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.6f, 1, MM)));
+
+        assertThat(map, hasSize(8));
+
+        for (int i = 0; i < map.size(); i++) {
+            assertNull(map.get(i).label(), "At index " + i);
+        }
     }
 
     @Test
     void testCreateRect() throws IOException {
         JsonNode node = org.mmarini.yaml.Utils.fromText(YAML_RECT);
         List<Obstacle> map = MapBuilder.create(node, Locator.root()).build();
-        assertThat(map, hasSize(4));
 
-        Obstacle obs = map.getFirst();
-        assertThat(obs.centre(), pointCloseTo(1, 1, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        List<Point2D.Float> centres = map.stream()
+                .map(Obstacle::centre)
+                .toList();
 
-        obs = map.get(1);
-        assertThat(obs.centre(), pointCloseTo(1.2, 1, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat(centres, hasItem(pointCloseTo(1, 1, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.2f, 1, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.4f, 1, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.6f, 1, MM)));
 
-        obs = map.get(2);
-        assertThat(obs.centre(), pointCloseTo(1, 1.2, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat(centres, hasItem(pointCloseTo(1.6f, 1.2f, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.6f, 1.4f, MM)));
 
-        obs = map.get(3);
-        assertThat(obs.centre(), pointCloseTo(1.2, 1.2, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
+        assertThat(centres, hasItem(pointCloseTo(1.4f, 1.4f, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1.2f, 1.4f, MM)));
+        assertThat(centres, hasItem(pointCloseTo(1, 1.4f, MM)));
+
+        assertThat(centres, hasItem(pointCloseTo(1, 1.2f, MM)));
+
+        assertThat(map, hasSize(10));
+
+        for (int i = 0; i < map.size(); i++) {
+            assertNull(map.get(i).label(), "At index " + i);
+        }
     }
 
     @Test
@@ -239,44 +258,36 @@ class MapBuilderTest {
         obs = map.get(1);
         assertThat(obs.centre(), pointCloseTo(1, 1, MM));
         assertThat(obs.radius(), closeTo(RADIUS, MM));
-    }
-
-    @Test
-    void testCreateSingleLabel() throws IOException {
-        JsonNode node = org.mmarini.yaml.Utils.fromText(YAML_LABEL);
-        List<Obstacle> map = MapBuilder.create(node, Locator.root()).build();
-        assertThat(map, hasSize(2));
-
-        Obstacle obs = map.getFirst();
-        assertThat(obs.centre(), pointCloseTo(-1, -1, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
-        assertEquals("A", obs.label());
-
-        obs = map.get(1);
-        assertThat(obs.centre(), pointCloseTo(1, 1, MM));
-        assertThat(obs.radius(), closeTo(RADIUS, MM));
-        assertEquals("A", obs.label());
+        for (int i = 0; i < map.size(); i++) {
+            assertNull(map.get(i).label(), "At index " + i);
+        }
     }
 
     @Test
     void testRandomLabels() {
-        MapBuilder builder = MapBuilder.empty(7, GRID_SIZE)
-                .add(AreaExpression.rightHalfPlane(new Point2D.Double(), Angle.DEG90), null)
-                .rand(new Random(SEED), "A", new Point2D.Double(), 0.4, 2);
+        SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 7, GRID_SIZE);
+        MapBuilder builder = MapBuilder.empty(topology)
+                .addObstacles(OBSTACLE_LABEL, GeometryPredicates.halfPlane(0, 0, Angle.DEG180))
+                .rand(new Random(SEED), "A", new Point2D.Float(), 0.4f, 2);
         List<Obstacle> map = builder.build();
-        assertThat(map, hasSize(greaterThan(2)));
 
-        assertTrue(map.stream().allMatch(obs -> obs.radius() == RADIUS));
-        assertEquals(2, map.stream().filter(obs -> obs.label() != null).count());
+        List<Obstacle> wrong = map.stream().filter(o -> o.radius() != RADIUS).toList();
+        assertThat(wrong, empty());
+
+        assertEquals(RADIUS, map.getFirst().radius());
+        assertEquals(RADIUS, map.getLast().radius());
+
+        List<Obstacle> labels = new ArrayList<>(map.stream().filter(o -> "A".equals(o.label())).toList());
+        assertThat(labels, hasSize(2));
     }
 
     @Test
     void testRandomObstacles() {
-        MapBuilder builder = MapBuilder.empty(7, GRID_SIZE)
-                .rand(new Random(SEED), null, new Point2D.Double(), 0.4, 2);
+        SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 7, GRID_SIZE);
+        MapBuilder builder = MapBuilder.empty(topology)
+                .rand(new Random(SEED), OBSTACLE_LABEL, new Point2D.Float(), 0.4f, 2);
         List<Obstacle> map = builder.build();
         assertThat(map, hasSize(2));
-
         assertTrue(map.stream().allMatch(obs -> obs.label() == null));
         assertTrue(map.stream().allMatch(obs -> obs.radius() == RADIUS));
     }

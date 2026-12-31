@@ -79,7 +79,7 @@ import static org.mmarini.wheelly.swing.Utils.layHorizontally;
 public class MatrixMonitor {
     public static final String MONITOR_SCHEMA_YML = "https://mmarini.org/wheelly/monitor-schema-1.0";
     public static final int MAX_DISTANCE = 200;
-    public static final double CM = 0.01;
+    public static final float CM = 0.01f;
     private static final Logger logger = LoggerFactory.getLogger(MatrixMonitor.class);
 
     /**
@@ -539,10 +539,10 @@ public class MatrixMonitor {
      * @param robotStatus the current low-level telemetry status of the robot
      * @return the calculated {@link Point2D} representing the absolute target position in space
      */
-    private Point2D frontTrackTarget(RobotStatus robotStatus) {
+    private Point2D.Float frontTrackTarget(RobotStatus robotStatus) {
         Angle robotDir = robotStatus.direction();
-        Point2D location = robotStatus.location();
-        Point2D headLocation = robotStatus.robotSpec().headLocation(location, robotDir);
+        Point2D.Float location = robotStatus.location();
+        Point2D.Float headLocation = robotStatus.robotSpec().headLocation(location, robotDir);
         return robotDir.add(Angle.fromDeg(headRotationSlider.getValue()))
                 .at(headLocation, trackDistanceSlider.getValue() * CM);
     }
@@ -555,9 +555,9 @@ public class MatrixMonitor {
      * @param robotStatus the current low-level telemetry status of the robot
      * @return the calculated {@link Point2D} representing the absolute target position in space
      */
-    private Point2D motionTarget(RobotStatus robotStatus) {
+    private Point2D.Float motionTarget(RobotStatus robotStatus) {
         Angle robotDir = robotStatus.direction();
-        Point2D location = robotStatus.location();
+        Point2D.Float location = robotStatus.location();
         return robotDir.add(Angle.fromDeg(headRotationSlider.getValue()))
                 .at(location, motionDistanceSlider.getValue() * CM);
     }
@@ -569,7 +569,7 @@ public class MatrixMonitor {
      * @param actionEvent the action event triggered by the backward button component
      */
     private void onBackwardButton(ActionEvent actionEvent) {
-        Point2D target = motionTarget(robotStatus);
+        Point2D.Float target = motionTarget(robotStatus);
         motionStatus = MotionStatus.backward(target);
         controller.motionStatus(motionStatus);
         motionStatusField.setText(motionStatus.toString());
@@ -604,7 +604,7 @@ public class MatrixMonitor {
      * @param actionEvent the action event triggered by the forward toolbar button component
      */
     private void onForwardButton(ActionEvent actionEvent) {
-        Point2D target = motionTarget(robotStatus);
+        Point2D.Float target = motionTarget(robotStatus);
         motionStatus = MotionStatus.forward(target);
         controller.motionStatus(motionStatus);
         motionStatusField.setText(motionStatus.toString());
@@ -617,7 +617,7 @@ public class MatrixMonitor {
      * @param ev the action event triggered by the front track toolbar button component
      */
     private void onFrontTrackButton(ActionEvent ev) {
-        Point2D target = frontTrackTarget(robotStatus);
+        Point2D.Float target = frontTrackTarget(robotStatus);
         headStatus = HeadStatus.trackFrontFace(target);
         controller.headStatus(headStatus);
         headStatusField.setText(headStatus.toString());
@@ -665,7 +665,7 @@ public class MatrixMonitor {
      * @param actionEvent the action event triggered by the rear track toolbar button component
      */
     private void onRearTrackButton(ActionEvent actionEvent) {
-        Point2D target = rearTrackTarget(robotStatus);
+        Point2D.Float target = rearTrackTarget(robotStatus);
         headStatus = HeadStatus.trackRearFace(target);
         controller.headStatus(headStatus);
         headStatusField.setText(headStatus.toString());
@@ -762,10 +762,10 @@ public class MatrixMonitor {
      * @param robotStatus the current low-level telemetry status of the robot
      * @return the calculated {@link Point2D} representing the absolute target position in space
      */
-    private Point2D rearTrackTarget(RobotStatus robotStatus) {
+    private Point2D.Float rearTrackTarget(RobotStatus robotStatus) {
         Angle robotDir = robotStatus.direction();
-        Point2D location = robotStatus.location();
-        Point2D headLocation = robotStatus.robotSpec().headLocation(location, robotDir);
+        Point2D.Float location = robotStatus.location();
+        Point2D.Float headLocation = robotStatus.robotSpec().headLocation(location, robotDir);
         return robotDir.opposite()
                 .add(Angle.fromDeg(headRotationSlider.getValue()))
                 .at(headLocation, trackDistanceSlider.getValue() * CM);

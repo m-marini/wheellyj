@@ -136,8 +136,8 @@ public class FaceMarker extends AbstractStateNode {
         // Search for the nearest fiducial marker
         WorldModel worldModel = ctx.state().worldModel();
         RobotStatus robotStatus = worldModel.robotStatus();
-        Point2D robotLocation = robotStatus.location();
-        Point2D markerLocation = worldModel.markers().values().stream()
+        Point2D.Float robotLocation = robotStatus.location();
+        Point2D.Float markerLocation = worldModel.markers().values().stream()
                 .map(FiducialMarker::location)
                 .min(Comparator.comparingDouble(robotLocation::distanceSq))
                 .orElse(null);

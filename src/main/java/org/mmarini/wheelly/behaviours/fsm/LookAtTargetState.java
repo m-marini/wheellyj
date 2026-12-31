@@ -93,7 +93,7 @@ public class LookAtTargetState extends AbstractCompletableState<HeadStatus> {
      * @param target      the target co-ordinates to lock the sensor gaze onto
      * @param frontFacing {@code true} to track via the front-facing sensor profile; {@code false} for rear-facing
      */
-    public void init(FSMContext context, Point2D target, boolean frontFacing) {
+    public void init(FSMContext context, Point2D.Float target, boolean frontFacing) {
         super.init(context);
         this.targetStatus = frontFacing
                 ? HeadStatus.trackFrontFace(target)
@@ -120,9 +120,9 @@ public class LookAtTargetState extends AbstractCompletableState<HeadStatus> {
         }
         // Compute target direction
         RobotStatus robotStatus = context.worldModel().robotStatus();
-        Point2D robotLocation = robotStatus.location();
+        Point2D.Float robotLocation = robotStatus.location();
         Angle robotDir = robotStatus.direction();
-        Point2D headLocation = robotStatus.robotSpec().headLocation(robotLocation, robotDir);
+        Point2D.Float headLocation = robotStatus.robotSpec().headLocation(robotLocation, robotDir);
         Angle targetDir = Angle.direction(headLocation, targetStatus.target());
         Angle targetRelDir = targetDir.sub(robotDir);
         Angle targetHeadDirection = FRONT_TRACK.equals(targetStatus.status())

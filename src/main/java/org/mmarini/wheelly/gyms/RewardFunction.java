@@ -65,7 +65,7 @@ public interface RewardFunction {
      */
     private static RewardFunction composeObjective(List<RewardFunction> objectives) {
         return (state0, action, state1) -> {
-            double value = 0;
+            float value = 0;
             for (RewardFunction objective : objectives) {
                 value = objective.reward(state0, action, state1);
                 if (value != 0) {
@@ -110,5 +110,5 @@ public interface RewardFunction {
      * @param state1 the resulting post-execution {@link BehaviourState} profile snapshot
      * @return the computed performance scalar reward value utilised for policy optimisation updates
      */
-    double reward(BehaviourState state, BehaviourAction action, BehaviourState state1);
+    float reward(BehaviourState state, BehaviourAction action, BehaviourState state1);
 }

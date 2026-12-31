@@ -42,7 +42,6 @@ import org.mmarini.wheelly.engines.ProcessorContextApi;
 import org.mmarini.wheelly.engines.StateMachineAgent;
 import org.mmarini.wheelly.mqtt.MqttRobot;
 import org.mmarini.wheelly.perception.FiducialMarker;
-import org.mmarini.wheelly.perception.GridMap;
 import org.mmarini.wheelly.perception.Perceptor;
 import org.mmarini.wheelly.perception.WorldModel;
 import org.mmarini.wheelly.robots.Obstacle;
@@ -460,7 +459,7 @@ public class RobotExecutor {
      *
      * @param path the ordered list of spatial coordinate points mapping the route target
      */
-    private void onPath(List<Point2D> path) {
+    private void onPath(List<Point2D.Float> path) {
         envPanel.path(PATH_COLOR, path.toArray(Point2D[]::new));
     }
 
@@ -503,7 +502,7 @@ public class RobotExecutor {
         }
         sensorMonitor.onStatus(status);
         envPanel.robotStatus(status);
-        envPanel.radarMap(worldModel.radarMap());
+        envPanel.occupancyMap(worldModel.occupancyMap());
         envPanel.markers(worldModel.markers().values());
         long robotClock = status.robotTime();
         long robotElapsed = robotClock - robotStartTimestamp;
@@ -517,20 +516,18 @@ public class RobotExecutor {
         this.prevRealStep = clock;
 
         Map<Integer, FiducialMarker> markers = worldModel.markers();
-        GridMap map = worldModel.gridMap();
         Angle robotDir = status.direction();
         /*
          * Transforms the marker locations to grid map coordinates
          */
-        AffineTransform tr = AffineTransform.getRotateInstance(map.direction().toRad());
-        Point2D center = map.center();
+        AffineTransform tr = AffineTransform.getRotateInstance(robotDir.toRad());
+        Point2D center = status.location();
         tr.translate(-center.getX(), -center.getY());
         List<Point2D> mks = markers.values().stream()
                 .map(p -> tr.transform(p.location(), null))
                 .toList();
 
-        gridPanel.setGridMap(map);
-        gridPanel.setRobotDirection(robotDir.sub(map.direction()));
+        gridPanel.occupancyMap(worldModel.egocentricMap());
         gridPanel.setMarkers(mks);
 
         if (robotElapsed > sessionDuration) {

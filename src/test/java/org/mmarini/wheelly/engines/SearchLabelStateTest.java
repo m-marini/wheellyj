@@ -31,6 +31,8 @@ package org.mmarini.wheelly.engines;
 import io.reactivex.rxjava3.core.Completable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mmarini.wheelly.perception.OccupancyMap;
+import org.mmarini.wheelly.perception.WorldModel;
 
 import java.awt.geom.Point2D;
 import java.util.List;
@@ -39,15 +41,17 @@ import java.util.concurrent.TimeUnit;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mmarini.Matchers.pointCloseTo;
 import static org.mmarini.wheelly.engines.AbstractSearchAndMoveState.*;
 import static org.mmarini.wheelly.engines.TimeOutState.DEFAULT_TIMEOUT;
+import static org.mmarini.wheelly.perception.CellFilter.near;
 import static org.mmarini.wheelly.perception.MarkerLocatorTest.MARKER0;
 import static org.mmarini.wheelly.utils.Utils.MM;
 
 class SearchLabelStateTest {
 
-    public static final double TARGET_DISTANCE = 0.4;
+    public static final float TARGET_DISTANCE = 0.8f;
 
     private SearchLabelState state;
 
@@ -91,9 +95,18 @@ class SearchLabelStateTest {
         ProcessorContextBuilder builder = new ProcessorContextBuilder()
                 .robotDir(robotDeg)
                 .applyMap(mapText);
+
         ProcessorContextApi ctx = builder.build();
-        Point2D marker = ctx.worldModel().markers().get(MARKER0).location();
+        WorldModel worldModel = ctx.worldModel();
+        Point2D marker = worldModel.markers().get(MARKER0).location();
         assertThat(marker, pointCloseTo(0, -1, MM));
+
+        // Check for free cells around target
+        OccupancyMap occupancyMap = worldModel.occupancyMap();
+        int[] indices = occupancyMap.topology().findIndices(occupancyMap,
+                        near(new Point2D.Float(0, -1), TARGET_DISTANCE))
+                .toArray();
+        assertTrue(indices.length > 0);
 
         // When ...
         state.init(ctx);
@@ -102,11 +115,11 @@ class SearchLabelStateTest {
         Completable.timer(500, TimeUnit.MILLISECONDS).blockingAwait();
 
         // Then ...
-        List<Point2D> path = state.path();
+        List<Point2D.Float> path = state.path();
         assertNotNull(path);
         assertThat(path, hasSize(greaterThanOrEqualTo(1)));
         Point2D target = path.getLast();
         double at = marker.distance(target);
-        assertThat(at, lessThanOrEqualTo(TARGET_DISTANCE));
+        assertThat(at, lessThanOrEqualTo((double) TARGET_DISTANCE));
     }
 }

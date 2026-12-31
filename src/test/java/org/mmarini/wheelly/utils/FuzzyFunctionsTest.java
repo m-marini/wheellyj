@@ -36,21 +36,19 @@ import org.mmarini.RandomArgumentsGenerator;
 
 import java.util.stream.Stream;
 
-import static java.lang.Math.max;
-import static java.lang.Math.min;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.closeTo;
+import static org.mmarini.Matchers.closeTo;
 import static org.mmarini.wheelly.utils.FuzzyFunctions.*;
 
 class FuzzyFunctionsTest {
-    private static final double RANGE = 100;
-    private static final double MIN_DELTA = 0.1;
-    private static final double MAX_DELTA = 10;
-    private static final double X0 = 2;
-    private static final double X1 = 4;
-    private static final double X2 = 6;
-    private static final double X3 = 8;
     public static final int SEED = 1234;
+    private static final float RANGE = 100;
+    private static final float MIN_DELTA = 0.1f;
+    private static final float MAX_DELTA = 10;
+    private static final float X0 = 2;
+    private static final float X1 = 4;
+    private static final float X2 = 6;
+    private static final float X3 = 8;
 
     static Stream<Arguments> argPositive() {
         return RandomArgumentsGenerator.create(SEED)
@@ -71,21 +69,21 @@ class FuzzyFunctionsTest {
             "8,0",
             "10,0",
     })
-    void testBetween(double x, double expected) {
-        assertThat(between(x, X0, X1, X2, X3), closeTo(expected, 1e-3));
+    void testBetween(float x, float expected) {
+        assertThat(between(x, X0, X1, X2, X3), closeTo(expected, 1e-3f));
     }
 
     @ParameterizedTest
     @MethodSource("argPositive")
-    void testNegative(double x, double delta) {
-        double expected = min(max(-x / delta, 0), 1);
-        assertThat(negative(x, delta), closeTo(expected, 1e-3));
+    void testNegative(float x, float delta) {
+        float expected = Math.clamp(-x / delta, 0, 1);
+        assertThat(negative(x, delta), closeTo(expected, 1e-3f));
     }
 
     @ParameterizedTest
     @MethodSource("argPositive")
-    void testPositive(double x, double delta) {
-        double expected = min(max(x / delta, 0), 1);
-        assertThat(positive(x, delta), closeTo(expected, 1e-3));
+    void testPositive(float x, float delta) {
+        float expected = Math.clamp(x / delta, 0, 1);
+        assertThat(positive(x, delta), closeTo(expected, 1e-3f));
     }
 }

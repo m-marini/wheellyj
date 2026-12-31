@@ -41,7 +41,7 @@ import org.mmarini.yaml.Locator;
 public interface AvoidContact {
     String SCHEMA_NAME = "https://mmarini.org/wheelly/objective-avoid-contact-schema-0.1";
 
-    static RewardFunction avoid(double reward) {
+    static RewardFunction avoid(float reward) {
         return (s0, a, s1) -> {
             RobotStatus status = s1.worldModel().robotStatus();
             return !status.canMoveForward() || !status.canMoveBackward()
@@ -58,7 +58,7 @@ public interface AvoidContact {
      */
     static RewardFunction create(JsonNode root, Locator locator) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
-        double reward = locator.path("reward").getNode(root).asDouble(-1d);
+        float reward = (float) locator.path("reward").getNode(root).asDouble(-1d);
         return avoid(reward);
     }
 }

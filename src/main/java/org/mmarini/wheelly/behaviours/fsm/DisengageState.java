@@ -58,7 +58,7 @@ public class DisengageState extends AbstractCompletableState<MotionStatus> {
     /**
      * The minimum safety distance to maintain between the robot and the detected obstacle.
      */
-    private final double safetyDistance;
+    private final float safetyDistance;
 
     /**
      * The robot status recorded in the previous execution cycle (tick).
@@ -76,7 +76,7 @@ public class DisengageState extends AbstractCompletableState<MotionStatus> {
      *
      * @param safeDistance the safe clearance distance to guarantee (in metres)
      */
-    public DisengageState(double safeDistance) {
+    public DisengageState(float safeDistance) {
         super();
         this.safetyDistance = safeDistance;
     }
@@ -90,7 +90,7 @@ public class DisengageState extends AbstractCompletableState<MotionStatus> {
      * @return the {@link MotionStatus} configured with the computed geometric target
      */
     private MotionStatus computeCommandToSafetyTarget(RobotStatus robotStatus, boolean forward) {
-        double distance = safetyDistance + robotStatus.robotSpec().targetRange();
+        float distance = safetyDistance + robotStatus.robotSpec().targetRange();
         return forward
                 ? MotionStatus.forward(robotStatus.direction().at(robotStatus.location(), distance))
                 : MotionStatus.backward(robotStatus.direction().opposite().at(robotStatus.location(), distance));
@@ -138,7 +138,7 @@ public class DisengageState extends AbstractCompletableState<MotionStatus> {
             // disengaged rear contact
             this.command = computeCommandToSafetyTarget(robotStatus, true);
         } else if (command == null) {
-            // No previuos contacts
+            // No previous contacts
             this.command = complete(context, MotionStatus.halt());
         } else if (HALT.equals(command.status())) {
             // Robot blocked

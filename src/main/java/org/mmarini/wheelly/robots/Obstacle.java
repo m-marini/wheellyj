@@ -39,8 +39,8 @@ import static java.util.Objects.requireNonNull;
  * @param radius the radius of obstacle (m)
  * @param label  the obstacle label or null if not labelled
  */
-public record Obstacle(Point2D centre, double radius, String label) {
-    public static final double DEFAULT_OBSTACLE_RADIUS = 0.1;
+public record Obstacle(Point2D.Float centre, float radius, String label) {
+    public static final float DEFAULT_OBSTACLE_RADIUS = 0.1f;
 
     /**
      * Returns the obstacle
@@ -50,8 +50,8 @@ public record Obstacle(Point2D centre, double radius, String label) {
      * @param radius the radius (m)
      * @param label  the obstacle label or null if not labelled
      */
-    public static Obstacle create(double x, double y, double radius, String label) {
-        return new Obstacle(new Point2D.Double(x, y), radius, label);
+    public static Obstacle create(float x, float y, float radius, String label) {
+        return new Obstacle(new Point2D.Float(x, y), radius, label);
     }
 
     /**
@@ -61,9 +61,7 @@ public record Obstacle(Point2D centre, double radius, String label) {
      * @param radius the radius (m)
      * @param label  the obstacle label or null if not labelled
      */
-    public Obstacle(Point2D centre, double radius, String label) {
-        this.centre = requireNonNull(centre);
-        this.radius = radius;
-        this.label = label;
+    public Obstacle {
+        requireNonNull(centre);
     }
 }

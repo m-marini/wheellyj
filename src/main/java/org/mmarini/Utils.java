@@ -28,8 +28,6 @@
 
 package org.mmarini;
 
-import io.reactivex.rxjava3.core.Flowable;
-
 import java.awt.geom.Point2D;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -47,14 +45,8 @@ import static java.util.Map.entry;
 
 public interface Utils {
 
-    /**
-     * Returns the sum of 2 points vectors (a + b)
-     *
-     * @param a the first point
-     * @param b the second point
-     */
-    static Point2D add(Point2D a, Point2D b) {
-        return new Point2D.Double(a.getX() + b.getX(), a.getY() + b.getY());
+    static Point2D.Float add(Point2D.Float a, Point2D.Float b) {
+        return new Point2D.Float(a.x + b.x, a.y + b.y);
     }
 
     static void deleteRecursive(Path file) throws IOException {
@@ -124,8 +116,8 @@ public interface Utils {
      * @param a      the point vector
      * @param lambda the scalar
      */
-    static Point2D mul(Point2D a, double lambda) {
-        return new Point2D.Double(a.getX() * lambda, a.getY() * lambda);
+    static Point2D.Float mul(Point2D.Float a, float lambda) {
+        return new Point2D.Float(a.x * lambda, a.y * lambda);
     }
 
     /**
@@ -134,8 +126,8 @@ public interface Utils {
      * @param a the point vector
      * @param b the second point
      */
-    static double mul(Point2D a, Point2D b) {
-        return a.getX() * b.getX() + b.getX() + a.getY() * b.getY();
+    static float mul(Point2D.Float a, Point2D.Float b) {
+        return a.x * b.x + a.y * b.y;
     }
 
     /**
@@ -144,9 +136,9 @@ public interface Utils {
      * @param random the random generator
      * @param cdf    the cumulative distribution function values must be monotonic increasing
      */
-    static int nextCdf(Random random, double... cdf) {
+    static int nextCdf(Random random, float... cdf) {
         assert cdf.length > 0;
-        double p = random.nextDouble() * cdf[cdf.length - 1];
+        float p = random.nextFloat() * cdf[cdf.length - 1];
         int n = cdf.length - 1;
         for (int i = 0; i < n; i++) {
             if (p < cdf[i]) {
@@ -154,46 +146,6 @@ public interface Utils {
             }
         }
         return n;
-    }
-
-    /**
-     * Returns a number with a Poisson distribution probability
-     *
-     * @param random the random generator
-     * @param lambda the mean value
-     */
-    static int nextPoison(Random random, final double lambda) {
-        int k = -1;
-        double p = 1;
-        final double l = Math.exp(-lambda);
-        do {
-            ++k;
-            p *= random.nextDouble();
-        } while (p > l);
-        return k;
-    }
-
-    /**
-     * @param opt
-     * @param <T>
-     */
-    static <T> Flowable<T> optionalToFlow(Optional<T> opt) {
-        return opt.map(Flowable::just).orElse(Flowable.empty());
-    }
-
-    /**
-     * Returns the preferences from cumulative function values
-     *
-     * @param cdf the cumulative function values
-     */
-    static double[] preferences(double... cdf) {
-        int n = cdf.length;
-        double[] preferences = new double[n];
-        preferences[0] = cdf[0];
-        for (int i = 1; i < n; i++) {
-            preferences[i] = cdf[i] - cdf[i - 1];
-        }
-        return preferences;
     }
 
     /**

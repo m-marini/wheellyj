@@ -45,7 +45,7 @@ import static java.lang.Math.round;
  */
 public interface Utils {
     Logger logger = LoggerFactory.getLogger(Utils.class);
-    double MM = 1e-3;
+    float MM = 1e-3f;
 
     static void close(Map<String, ? extends AutoCloseable>... maps) throws Exception {
         for (Map<?, ? extends AutoCloseable> map : maps) {
@@ -104,8 +104,8 @@ public interface Utils {
      *
      * @param distance the distance (m)
      */
-    static int m2mm(double distance) {
-        return (int) round(distance / MM);
+    static int m2mm(float distance) {
+        return round(distance / MM);
     }
 
     /**
@@ -113,7 +113,16 @@ public interface Utils {
      *
      * @param distance the distance (mm)
      */
-    static double mm2m(int distance) {
+    static float mm2m(int distance) {
+        return distance * MM;
+    }
+
+    /**
+     * Returns the distance in meters from millimeters
+     *
+     * @param distance the distance (mm)
+     */
+    static float mm2m(float distance) {
         return distance * MM;
     }
 
@@ -126,9 +135,5 @@ public interface Utils {
         vec2.x = x;
         vec2.y = y;
         return vec2;
-    }
-
-    static Vec2 vec2(double x, double y) {
-        return vec2((float) x, (float) y);
     }
 }

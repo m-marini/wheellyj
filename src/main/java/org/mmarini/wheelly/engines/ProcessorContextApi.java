@@ -264,12 +264,12 @@ public interface ProcessorContextApi {
      *
      * @param path the path
      */
-    ProcessorContextApi path(List<Point2D> path);
+    ProcessorContextApi path(List<Point2D.Float> path);
 
     /**
      * Notify the target
      *
      * @param target the target location
      */
-    ProcessorContextApi target(Point2D target);
+    ProcessorContextApi target(Point2D.Float target);
 }

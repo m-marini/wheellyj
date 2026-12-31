@@ -84,8 +84,8 @@ class ObstacleMapTest {
                 0, 0,
                 1, 1);
         assertThat(map.hindered().toList(), containsInAnyOrder(
-                pointCloseTo(0, 0, 1e-3),
-                pointCloseTo(0.2, 0.2, 1e-3)));
+                pointCloseTo(0, 0, 1e-3f),
+                pointCloseTo(0.2f, 0.2f, 1e-3f)));
     }
 
     @Test

@@ -44,10 +44,10 @@ import org.mmarini.yaml.Utils;
 import java.io.IOException;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.closeTo;
+import static org.mmarini.Matchers.closeTo;
 
 class StuckTest {
-    static BehaviourState createEnvironment(int sensorDir, double distance) {
+    static BehaviourState createEnvironment(int sensorDir, float distance) {
         return new MacroActionsState(new WorldModelBuilder<>()
                 .headAngle(sensorDir)
                 .frontDistance(distance)
@@ -74,9 +74,9 @@ class StuckTest {
             "0,0,0",
             "0,0,3",
     })
-    void testCreate(double expected,
+    void testCreate(float expected,
                     int sensorDir,
-                    double distance) throws IOException {
+                    float distance) throws IOException {
         JsonNode root = Utils.fromText(TestFunctions.text("---",
                 "$schema: " + Stuck.SCHEMA_NAME,
                 "class: " + Stuck.class.getName(),
@@ -87,8 +87,8 @@ class StuckTest {
                 "sensorRange: 20"));
         RewardFunction f = Stuck.create(root, Locator.root());
         BehaviourState env = createEnvironment(sensorDir, distance);
-        double result = f.reward(null, null, env);
-        assertThat(result, closeTo(expected, 1e-3));
+        float result = f.reward(null, null, env);
+        assertThat(result, closeTo(expected, 1e-3f));
     }
 
     @ParameterizedTest
@@ -108,19 +108,19 @@ class StuckTest {
             "0,0,0",
             "0,0,3",
     })
-    void testStuck(double expected,
+    void testStuck(float expected,
                    int sensorDir,
-                   double distance) {
-        double x1 = 0.5;
-        double x2 = 0.9;
-        double x3 = 1.1;
-        double x4 = 1.5;
+                   float distance) {
+        float x1 = 0.5f;
+        float x2 = 0.9f;
+        float x3 = 1.1f;
+        float x4 = 1.5f;
         int directionRange = 20;
         RewardFunction f = Stuck.stuck(x1, x2, x3, x4, directionRange);
         BehaviourState state = createEnvironment(sensorDir, distance);
 
-        double result = f.reward(state, null, state);
+        float result = f.reward(state, null, state);
 
-        assertThat(result, closeTo(expected, 1e-3));
+        assertThat(result, closeTo(expected, 1e-3f));
     }
 }

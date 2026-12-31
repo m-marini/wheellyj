@@ -52,24 +52,24 @@ import static org.mmarini.wheelly.robots.MotionStatusId.HALT;
 import static org.mmarini.wheelly.utils.Utils.MM;
 
 class MoveStateTest {
-    public static final double MOVEMENT_DISTANCE = 0.5;
+    public static final float MOVEMENT_DISTANCE = 0.5f;
     public static final int SEED = 1234;
     public static final int NUM_RANDOM_TEST_CASES = 30;
 
     public static Stream<Arguments> dataTestBackward() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-3.0, 3.0, 100)
-                .uniform(-3.0, 3.0, 100)
+                .uniform(-3.0f, 3.0f, 100)
+                .uniform(-3.0f, 3.0f, 100)
                 .uniform(-180, 179)
                 .uniform(91, 269)
-                .exponential(0.1, MOVEMENT_DISTANCE, 10)
+                .exponential(0.1f, MOVEMENT_DISTANCE, 10)
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
     static Stream<Arguments> dataTestForward() {
         return RandomArgumentsGenerator.create(SEED)
-                .uniform(-3.0, 3.0, 100)
-                .uniform(-3.0, 3.0, 100)
+                .uniform(-3.0f, 3.0f, 100)
+                .uniform(-3.0f, 3.0f, 100)
                 .uniform(-180, 179)
                 .uniform(-90, 90)
                 .exponential(0.1, MOVEMENT_DISTANCE, 10)
@@ -99,16 +99,16 @@ class MoveStateTest {
 
     @ParameterizedTest
     @MethodSource("dataTestBackward")
-    void testBackward(double x, double y, int robotDeg, int targetDeg, double movementDistance) {
+    void testBackward(float x, float y, int robotDeg, int targetDeg, float movementDistance) {
         // Given o robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And a target direction
         Angle targetDir = Angle.fromDeg(targetDeg + robotDeg);
         // And target distance = targetRange + movementDistance
         RobotStatus robotStatus = builder.buildWorldModel().robotStatus();
-        double distance = robotStatus.robotSpec().targetRange() + movementDistance;
+        float distance = robotStatus.robotSpec().targetRange() + movementDistance;
         // and target location
-        Point2D targetPosition = targetDir.at(robotLocation, distance);
+        Point2D.Float targetPosition = targetDir.at(robotLocation, distance);
         // And context
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - Init
@@ -169,16 +169,16 @@ class MoveStateTest {
 
     @ParameterizedTest
     @MethodSource("dataTestForward")
-    void testForward(double x, double y, int robotDeg, int targetDeg, double movementDistance) {
+    void testForward(float x, float y, int robotDeg, int targetDeg, float movementDistance) {
         // Given o robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And a target direction
         Angle targetDir = Angle.fromDeg(targetDeg + robotDeg);
         // And target distance = targetRange + movementDistance
         RobotStatus robotStatus = builder.buildWorldModel().robotStatus();
-        double distance = robotStatus.robotSpec().targetRange() + movementDistance;
+        float distance = robotStatus.robotSpec().targetRange() + movementDistance;
         // and target location
-        Point2D targetPosition = targetDir.at(robotLocation, distance);
+        Point2D.Float targetPosition = targetDir.at(robotLocation, distance);
         builder.robotLocation(robotLocation).robotDir(robotDeg);
         // And context
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
@@ -256,17 +256,17 @@ class MoveStateTest {
 
     @ParameterizedTest
     @MethodSource("dataTestForward")
-    void testFrontContact(double x, double y, int robotDeg, int targetDeg, double movementDistance) {
+    void testFrontContact(float x, float y, int robotDeg, int targetDeg, float movementDistance) {
         // Given a micro action
         // Given o robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And a target direction
         Angle targetDir = Angle.fromDeg(targetDeg + robotDeg);
         // And target distance = targetRange + movementDistance
         RobotStatus robotStatus = builder.buildWorldModel().robotStatus();
-        double distance = robotStatus.robotSpec().targetRange() + movementDistance;
+        float distance = robotStatus.robotSpec().targetRange() + movementDistance;
         // and target location
-        Point2D targetPosition = targetDir.at(robotLocation, distance);
+        Point2D.Float targetPosition = targetDir.at(robotLocation, distance);
         // And context
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init
@@ -332,16 +332,16 @@ class MoveStateTest {
 
     @ParameterizedTest
     @MethodSource("dataTestBackward")
-    void testRearContact(double x, double y, int robotDeg, int targetDeg, double movementDistance) {
+    void testRearContact(float x, float y, int robotDeg, int targetDeg, float movementDistance) {
         // Given o robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And a target direction
         Angle targetDir = Angle.fromDeg(targetDeg + robotDeg);
         // And target distance = targetRange + movementDistance
         RobotStatus robotStatus = builder.buildWorldModel().robotStatus();
-        double distance = robotStatus.robotSpec().targetRange() + movementDistance;
+        float distance = robotStatus.robotSpec().targetRange() + movementDistance;
         // and target location
-        Point2D targetPosition = targetDir.at(robotLocation, distance);
+        Point2D.Float targetPosition = targetDir.at(robotLocation, distance);
         // And context
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
                 // 0 - init

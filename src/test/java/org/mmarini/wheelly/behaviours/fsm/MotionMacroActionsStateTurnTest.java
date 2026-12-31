@@ -53,18 +53,18 @@ import static org.mmarini.Matchers.angleCloseTo;
 import static org.mmarini.wheelly.behaviours.MoveActionId.*;
 import static org.mmarini.wheelly.behaviours.fsm.MacroActionConfig.*;
 import static org.mmarini.wheelly.perception.MarkerLocatorTest.MARKER0;
-import static org.mmarini.wheelly.perception.RadarMapBuilder.GRID_SIZE;
-import static org.mmarini.wheelly.perception.RadarMapBuilder.TOPOLOGY;
 import static org.mmarini.wheelly.robots.MotionStatusId.ROTATE;
 import static org.mmarini.wheelly.robots.RobotSpec.DEFAULT_DIRECTION_RANGE;
 import static org.mmarini.wheelly.robots.RobotSpec.MAX_RADAR_DISTANCE;
+import static org.mmarini.wheelly.rrt.OccupancyMapBuilder.RESOLUTION;
+import static org.mmarini.wheelly.rrt.OccupancyMapBuilder.TOPOLOGY;
 import static org.mmarini.wheelly.utils.Utils.MM;
 
 class MotionMacroActionsStateTurnTest {
     public static final int SEED = 1234;
     public static final int NUM_RANDOM_TEST_CASES = 30;
-    public static final double MAX_TARGET_DISTANCE = 1;
-    public static final double MAX_COODINATE = MAX_RADAR_DISTANCE - MAX_TARGET_DISTANCE;
+    public static final float MAX_TARGET_DISTANCE = 1;
+    public static final float MAX_COODINATE = MAX_RADAR_DISTANCE - MAX_TARGET_DISTANCE;
 
 
     static Stream<Arguments> dataRobot() {
@@ -91,7 +91,7 @@ class MotionMacroActionsStateTurnTest {
                 .uniform(-MAX_COODINATE, MAX_COODINATE, 10)
                 .uniform(-180, 179)
                 .uniform(-180 + DEFAULT_DIRECTION_RANGE + 1, 179 - DEFAULT_DIRECTION_RANGE)
-                .exponential(DEFAULT_MIN_OBSTACLE_DISTANCE + MM + GRID_SIZE / sqrt(2), MAX_TARGET_DISTANCE, 10)
+                .exponential(DEFAULT_MIN_OBSTACLE_DISTANCE + MM + RESOLUTION / (float)sqrt(2), MAX_TARGET_DISTANCE, 10)
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
@@ -111,7 +111,7 @@ class MotionMacroActionsStateTurnTest {
                 .uniform(-MAX_COODINATE, MAX_COODINATE, 10)
                 .uniform(-180, 179)
                 .uniform(DEFAULT_DIRECTION_RANGE * 2, 360 - DEFAULT_DIRECTION_RANGE * 2)
-                .exponential(DEFAULT_MIN_OBSTACLE_DISTANCE + MM + GRID_SIZE / sqrt(2), MAX_TARGET_DISTANCE, 10)
+                .exponential(DEFAULT_MIN_OBSTACLE_DISTANCE + MM + RESOLUTION / (float) sqrt(2), MAX_TARGET_DISTANCE, 10)
                 .build(NUM_RANDOM_TEST_CASES);
     }
 
@@ -145,9 +145,9 @@ class MotionMacroActionsStateTurnTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testMicroLeft(double x, double y, int robotDeg) {
+    void testMicroLeft(float x, float y, int robotDeg) {
         // Given robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
         Angle targetRobotDir = robotDir.sub(DEFAULT_MICRO_ANGLE);
         // And rotation target
@@ -212,9 +212,9 @@ class MotionMacroActionsStateTurnTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testMicroRight(double x, double y, int robotDeg) {
+    void testMicroRight(float x, float y, int robotDeg) {
         // Given robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
         Angle targetRobotDir = robotDir.add(DEFAULT_MICRO_ANGLE);
         // And rotation target
@@ -278,9 +278,9 @@ class MotionMacroActionsStateTurnTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testMicroRightContact(double x, double y, int robotDeg) {
+    void testMicroRightContact(float x, float y, int robotDeg) {
         // Given robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
         Angle targetRobotDir = robotDir.add(DEFAULT_MICRO_ANGLE);
         // And rotation target
@@ -345,9 +345,9 @@ class MotionMacroActionsStateTurnTest {
             "0,0,0, 90, 1"
     })
     @MethodSource("dataRobotWithLateralRearMarker")
-    void testTurnFaceMarker(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
+    void testTurnFaceMarker(float x, float y, int robotDeg, int targetDeg, float targetDistance) {
         // Given robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
         // And target
         builder.robotLocation(robotLocation)
@@ -411,9 +411,9 @@ class MotionMacroActionsStateTurnTest {
             "0,0,0, 90, 0"
     })
     @MethodSource("dataRobotWithNearMarker")
-    void testTurnFaceMarkerNone(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
+    void testTurnFaceMarkerNone(float x, float y, int robotDeg, int targetDeg, float targetDistance) {
         // Given robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         // And target
         builder.robotLocation(robotLocation)
                 .robotDir(robotDeg)
@@ -465,11 +465,11 @@ class MotionMacroActionsStateTurnTest {
             "0,0,0, 90, 1"
     })
     @MethodSource("dataRobotWithLateralRearObstacle")
-    void testTurnFaceOstacle(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
+    void testTurnFaceOstacle(float x, float y, int robotDeg, int targetDeg, float targetDistance) {
         // Given robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
-        Point2D target = TOPOLOGY.outerSnap(robotDir.addDeg(targetDeg).at(robotLocation, targetDistance));
+        Point2D.Float target = TOPOLOGY.outerSnap(robotDir.addDeg(targetDeg).at(robotLocation, targetDistance));
         Angle targetBearing = Angle.direction(robotLocation, target);
 
         // And target
@@ -533,9 +533,9 @@ class MotionMacroActionsStateTurnTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testTurnLeftScan(double x, double y, int robotDeg) {
+    void testTurnLeftScan(float x, float y, int robotDeg) {
         // Given robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
         Angle targetRobotDir = robotDir.sub(DEFAULT_TURN_SCAN_ANGLE);
         // And rotation target
@@ -600,9 +600,9 @@ class MotionMacroActionsStateTurnTest {
             "0,0,0, 90, 1"
     })
     @MethodSource("dataRobotWithLateralFrontMarker")
-    void testTurnRearMarker(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
+    void testTurnRearMarker(float x, float y, int robotDeg, int targetDeg, float targetDistance) {
         // Given robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
         // And target
         builder.robotLocation(robotLocation)
@@ -666,11 +666,11 @@ class MotionMacroActionsStateTurnTest {
             "0,0,0, 90, 1"
     })
     @MethodSource("dataRobotWithLateralFrontObstacle")
-    void testTurnRearOstacle(double x, double y, int robotDeg, int targetDeg, double targetDistance) {
+    void testTurnRearOstacle(float x, float y, int robotDeg, int targetDeg, float targetDistance) {
         // Given robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
-        Point2D target = TOPOLOGY.outerSnap(robotDir.addDeg(targetDeg).at(robotLocation, targetDistance));
+        Point2D.Float target = TOPOLOGY.outerSnap(robotDir.addDeg(targetDeg).at(robotLocation, targetDistance));
         Angle targetBearing = Angle.direction(robotLocation, target);
 
         // And target
@@ -734,9 +734,9 @@ class MotionMacroActionsStateTurnTest {
             "0,0,0"
     })
     @MethodSource("dataRobot")
-    void testTurnRightScan(double x, double y, int robotDeg) {
+    void testTurnRightScan(float x, float y, int robotDeg) {
         // Given robot location
-        Point2D robotLocation = new Point2D.Double(x, y);
+        Point2D.Float robotLocation = new Point2D.Float(x, y);
         Angle robotDir = Angle.fromDeg(robotDeg);
         Angle targetRobotDir = robotDir.add(DEFAULT_TURN_SCAN_ANGLE);
         // And rotation target
