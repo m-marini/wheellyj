@@ -32,6 +32,7 @@ import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
+import static java.lang.Math.round;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -42,12 +43,18 @@ import static java.util.Objects.requireNonNull;
  * positive values indicate likely occupancy, and negative values indicate likely free space.
  * </p>
  *
- * @param topology        the spatial layout, resolution, and dimensions of the grid
- * @param lidarLogOdds    the flattened array of log-odds occupancy values for each grid cell
- * @param contactsLogOdds
+ * @param topology                the spatial layout, resolution, and dimensions of the grid
+ * @param lidarLogOddScale        the scaling factor converting LiDAR log-odds units to internal integer values
+ * @param contactsLogOddScale     the scaling factor converting contact-sensor log-odds units to internal integer values
+ * @param lidarLogOddThreshold    the scaled log-odds threshold above which a cell is treated as occupied by LiDAR
+ * @param contactsLogOddThreshold the scaled log-odds threshold above which a cell is treated as occupied by contacts
+ * @param lidarLogOdds            the flattened array of log-odds occupancy values for each grid cell
+ * @param contactsLogOdds         the flattened array of scaled contact-sensor log-odds occupancy values for each grid cell
  */
-public record OccupancyMap(SquareGridTopology topology, float[] lidarLogOdds,
-                           float[] contactsLogOdds) implements WithTopology {
+public record OccupancyMap(SquareGridTopology topology, float lidarLogOddScale, float contactsLogOddScale,
+                           int lidarLogOddThreshold, int contactsLogOddThreshold, int[] lidarLogOdds,
+                           int[] contactsLogOdds
+) implements WithTopology {
 
     /**
      * The log-odds magnitude threshold used to classify grid cells: values above {@code +1}
@@ -60,35 +67,69 @@ public record OccupancyMap(SquareGridTopology topology, float[] lidarLogOdds,
      * Creates a new, empty {@link OccupancyMap} initialised with zero log-odds
      * for both LiDAR and contact sensors across all cells in the specified topology.
      *
-     * @param topology the grid topology defining the spatial layout and number of cells
+     * @param topology      the grid topology defining the spatial layout and number of cells
+     * @param lidarScale    the scaling factor for LiDAR log-odds values
+     * @param contactsScale the scaling factor for contact-sensor log-odds values
      * @return a newly initialised {@link OccupancyMap} instance
      * @throws NullPointerException if {@code topology} is {@code null}
      */
-    public static OccupancyMap create(SquareGridTopology topology) {
-        float[] lidarLogOdds = new float[topology.numCells()];
-        float[] contactsLogOdds = new float[topology.numCells()];
-        return new OccupancyMap(topology, lidarLogOdds, contactsLogOdds);
+    public static OccupancyMap create(SquareGridTopology topology, float lidarScale, float contactsScale) {
+        int[] lidarLogOdds = new int[topology.numCells()];
+        int[] contactsLogOdds = new int[topology.numCells()];
+        return create(topology, lidarScale, contactsScale, lidarLogOdds, contactsLogOdds);
     }
 
     /**
-     * Compact constructor validating that neither the topology nor the log-odds array is {@code null}.
+     * Creates an {@link OccupancyMap} backed by the given log-odds arrays and scales,
+     * computing integer occupancy thresholds from {@link #LOG_ODD_THRESHOLD}.
      *
-     * @throws NullPointerException if {@code topology} or {@code lidarLogOdds} is {@code null}
+     * @param topology        the grid topology defining the spatial layout and number of cells
+     * @param lidarScale      the scaling factor for LiDAR log-odds values
+     * @param contactsScale   the scaling factor for contact-sensor log-odds values
+     * @param lidarLogOdds    the pre-allocated array of scaled LiDAR log-odds values
+     * @param contactsLogOdds the pre-allocated array of scaled contact-sensor log-odds values
+     * @return a newly initialised {@link OccupancyMap} instance
+     * @throws NullPointerException if {@code topology}, {@code lidarLogOdds}, or {@code contactsLogOdds} is {@code null}
+     */
+    public static OccupancyMap create(SquareGridTopology topology, float lidarScale, float contactsScale,
+                                      int[] lidarLogOdds, int[] contactsLogOdds) {
+        int lidarThreshold = round(LOG_ODD_THRESHOLD / lidarScale);
+        int contactsThreshold = round(LOG_ODD_THRESHOLD / contactsScale);
+        return new OccupancyMap(topology, lidarScale, contactsScale, lidarThreshold, contactsThreshold, lidarLogOdds, contactsLogOdds);
+    }
+
+    /**
+     * Compact constructor validating that the topology and log-odds arrays are non-null
+     * and that the array lengths match the number of cells in the topology.
+     *
+     * @throws NullPointerException     if {@code topology}, {@code lidarLogOdds}, or {@code contactsLogOdds} is {@code null}
+     * @throws IllegalArgumentException if the length of {@code lidarLogOdds} or {@code contactsLogOdds}
+     *                                  does not match {@code topology.numCells()}
      */
     public OccupancyMap {
         requireNonNull(topology);
         requireNonNull(lidarLogOdds);
         requireNonNull(contactsLogOdds);
+        if (lidarLogOdds.length != topology.numCells()) {
+            throw new IllegalArgumentException(
+                    "Invalid lidarLogOdds length: expected %d, got %d"
+                            .formatted(topology.numCells(), lidarLogOdds.length));
+        }
+        if (contactsLogOdds.length != topology.numCells()) {
+            throw new IllegalArgumentException(
+                    "Invalid contactsLogOdds length: expected %d, got %d"
+                            .formatted(topology.numCells(), contactsLogOdds.length));
+        }
     }
 
     /**
-     * Retrieves the contact sensor log-odds occupancy value for the cell containing the specified coordinates.
+     * Retrieves the contact-sensor log-odds occupancy value for the cell containing the specified coordinates.
      *
      * @param location the {@link Point2D.Float} coordinates within the map to query
      * @return the contact log-odds occupancy value at the specified location
      * @throws AssertionError if {@code location} lies outside the bounds of the map topology
      */
-    public float contactsLogOdd(Point2D.Float location) {
+    public int contactsLogOdd(Point2D.Float location) {
         int idx = topology.indexOf(location);
         if (idx == -1) {
             throw new AssertionError("location out of map");
@@ -186,26 +227,28 @@ public record OccupancyMap(SquareGridTopology topology, float[] lidarLogOdds,
     /**
      * Determines whether the cell at the specified linear index is occupied.
      * <p>
-     * A cell is considered occupied if either its LiDAR log-odds value or its
-     * contact sensor log-odds value exceeds the defined {@code LOG_ODD_THRESHOLD}.
+     * A cell is considered occupied if either its LiDAR log-odds value exceeds
+     * {@code lidarLogOddThreshold} or its contact-sensor log-odds value exceeds
+     * {@code contactsLogOddThreshold}.
+     * </p>
      *
      * @param index the linear index of the cell within the grid
      * @return {@code true} if the cell is occupied; {@code false} otherwise
-     * @throws IndexOutOfBoundsException if the {@code index} is out of range for the log-odds arrays
+     * @throws IndexOutOfBoundsException if {@code index} is out of range for the log-odds arrays
      */
     public boolean isOccupied(int index) {
-        return lidarLogOdds[index] > LOG_ODD_THRESHOLD
-                || contactsLogOdds[index] > LOG_ODD_THRESHOLD;
+        return lidarLogOdds[index] > lidarLogOddThreshold
+                || contactsLogOdds[index] > contactsLogOddThreshold;
     }
 
     /**
      * Retrieves the LiDAR log-odds occupancy value for the cell containing the specified coordinates.
      *
      * @param location the {@link Point2D.Float} coordinates within the map to query
-     * @return the log-odds occupancy value at the specified location
+     * @return the LiDAR log-odds occupancy value at the specified location
      * @throws AssertionError if {@code location} lies outside the bounds of the map topology
      */
-    public float lidarLogOdd(Point2D.Float location) {
+    public int lidarLogOdd(Point2D.Float location) {
         int idx = topology.indexOf(location);
         if (idx == -1) {
             throw new AssertionError("location out of map");

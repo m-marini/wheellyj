@@ -14,25 +14,27 @@ import static java.lang.Math.ceil;
 import static java.lang.Math.max;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.wheelly.perception.OccupancyMapper.DEFAULT_OCCUPANCY_MAPPER;
+import static org.mmarini.wheelly.perception.WorldModeller.DEFAULT_CONTACTS_LOG_ODD_SCALE;
+import static org.mmarini.wheelly.perception.WorldModeller.DEFAULT_LIDAR_LOG_ODD_SCALE;
 import static org.mmarini.wheelly.utils.Angle.*;
 
 class OccupancyMapperLidarsTest {
 
     public static final SquareGridTopology TOPOLOGY = SquareGridTopology.fromCentre(0, 0, 5, 0.2f);
     public static final SquareGridTopology EGO_TOPOLOGY = SquareGridTopology.fromCentre(0, 0, 7, 0.2f);
-    static final float i = DEFAULT_OCCUPANCY_MAPPER.lidarLogFree();
-    static final float I = DEFAULT_OCCUPANCY_MAPPER.lidarLogMin();
-    static final float x = DEFAULT_OCCUPANCY_MAPPER.lidarLogOcc();
-    static final float X = DEFAULT_OCCUPANCY_MAPPER.lidarLogMax();
+    static final int i = DEFAULT_OCCUPANCY_MAPPER.lidarLogFree();
+    static final int I = DEFAULT_OCCUPANCY_MAPPER.lidarLogMin();
+    static final int x = DEFAULT_OCCUPANCY_MAPPER.lidarLogOcc();
+    static final int X = DEFAULT_OCCUPANCY_MAPPER.lidarLogMax();
 
     public static Stream<Arguments> dataEgocentric() {
-        OccupancyMap map = new OccupancyMap(TOPOLOGY, new float[]{
+        OccupancyMap map = OccupancyMap.create(TOPOLOGY, DEFAULT_LIDAR_LOG_ODD_SCALE, DEFAULT_CONTACTS_LOG_ODD_SCALE, new int[]{
                 0, 0, x, 0, 0,
                 0, 0, i, 0, 0,
                 0, 0, i, 0, 0,
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0
-        }, new float[]{
+        }, new int[]{
                 0, 0, x, 0, 0,
                 0, 0, i, 0, 0,
                 0, 0, i, 0, 0,
@@ -42,7 +44,7 @@ class OccupancyMapperLidarsTest {
         return Stream.of(Arguments.of(
                 // Case 1
                 map, new Point2D.Float(0, 0), DEG0,
-                new float[]{
+                new int[]{
                         // -0.6 - X, X, X, X, X, X, X,  X, X, X, X, X, X, X,
                         // -0.4 - 0, 0, x, 0, 0, X, X,  0, 0, 0, x, 0, 0, X,
                         // -0.2 - X, 0, 0, i, 0, 0, X,  X, 0, 0, i, 0, 0, X,
@@ -60,7 +62,7 @@ class OccupancyMapperLidarsTest {
                 }), Arguments.of(
                 // Case 2
                 map, new Point2D.Float(0.4f, -0.4f), DEG0,
-                new float[]{
+                new int[]{
                         X, X, X, X, X, X, X,
                         X, X, X, X, X, X, X,
                         X, X, X, X, X, X, X,
@@ -71,7 +73,7 @@ class OccupancyMapperLidarsTest {
                 }), Arguments.of(
                 // Case 3
                 map, new Point2D.Float(-0.4f, -0.2f), DEG90,
-                new float[]{
+                new int[]{
                         // -0.6 - X, X, X, X, X, X, X,  X, X, X, X, X, X, X,
                         // -0.4 - X, 0, 0, x, 0, X, X,  X, X, X, X, X, X, X,
                         // -0.2 - X, >, 0, i, 0, 0, X,  X, X, X, X, X, X, X,
@@ -94,7 +96,7 @@ class OccupancyMapperLidarsTest {
 
     @BeforeEach
     void setUp() {
-        this.map = OccupancyMap.create(TOPOLOGY);
+        this.map = OccupancyMap.create(TOPOLOGY, DEFAULT_LIDAR_LOG_ODD_SCALE, DEFAULT_CONTACTS_LOG_ODD_SCALE);
         this.mapper = DEFAULT_OCCUPANCY_MAPPER;
     }
 
@@ -108,9 +110,9 @@ class OccupancyMapperLidarsTest {
                 new Point2D.Float(), 0.4f, true,
                 new Point2D.Float(), 0.2f, true);
         assertNotNull(updated);
-        float i = mapper.lidarLogFree() * 2;
-        float x = mapper.lidarLogOcc() * 2;
-        assertArrayEquals(new float[]{
+        int i = mapper.lidarLogFree() * 2;
+        int x = mapper.lidarLogOcc() * 2;
+        assertArrayEquals(new int[]{
                 0, 0, 0, 0, 0,
                 0, 0, x, 0, 0,
                 0, 0, i, 0, 0,
@@ -121,7 +123,7 @@ class OccupancyMapperLidarsTest {
 
     @ParameterizedTest
     @MethodSource("dataEgocentric")
-    void testEgocentric(OccupancyMap map, Point2D.Float centre, Angle dir, float[] expected) {
+    void testEgocentric(OccupancyMap map, Point2D.Float centre, Angle dir, int[] expected) {
         OccupancyMap egoMap = mapper.egocentricMap(map, centre, dir, EGO_TOPOLOGY);
         assertEquals(EGO_TOPOLOGY, egoMap.topology());
         assertArrayEquals(expected, egoMap.lidarLogOdds());
@@ -130,15 +132,15 @@ class OccupancyMapperLidarsTest {
     @Test
     void testUpdateLidarClamped() {
         OccupancyMap updated = map;
-        int n = (int) ceil(max(mapper.lidarLogMin() / mapper.lidarLogFree(),
-                mapper.lidarLogMax() / mapper.lidarLogOcc()));
+        int n = (int) ceil(max((float) mapper.lidarLogMin() / mapper.lidarLogFree(),
+                (float) mapper.lidarLogMax() / mapper.lidarLogOcc()));
         for (int i = 0; i < n; i++) {
             updated = mapper.updateLidars(updated, DEG0,
                     new Point2D.Float(), 0.4f, true,
                     new Point2D.Float(), 0.2f, true);
         }
         assertNotNull(updated);
-        assertArrayEquals(new float[]{
+        assertArrayEquals(new int[]{
                 0, 0, 0, 0, 0,
                 0, 0, X, 0, 0,
                 0, 0, I, 0, 0,
@@ -157,7 +159,7 @@ class OccupancyMapperLidarsTest {
                 from, d, true,
                 from, 1, false);
         assertNotNull(updated);
-        assertArrayEquals(new float[]{
+        assertArrayEquals(new int[]{
                 i, i, 0, 0, 0,
                 0, 0, i, i, 0,
                 0, 0, 0, 0, x,
@@ -176,7 +178,7 @@ class OccupancyMapperLidarsTest {
                 from, d, true,
                 from, 1, false);
         assertNotNull(updated);
-        assertArrayEquals(new float[]{
+        assertArrayEquals(new int[]{
                 i, 0, 0, 0, 0,
                 i, 0, 0, 0, 0,
                 0, i, 0, 0, 0,
@@ -191,7 +193,7 @@ class OccupancyMapperLidarsTest {
                 new Point2D.Float(), 0.4f, false,
                 new Point2D.Float(), 0.2f, false);
         assertNotNull(updated);
-        assertArrayEquals(new float[]{
+        assertArrayEquals(new int[]{
                 0, 0, 0, 0, 0,
                 0, 0, i, 0, 0,
                 0, 0, i, 0, 0,
@@ -206,7 +208,7 @@ class OccupancyMapperLidarsTest {
                 new Point2D.Float(), 0.4f, false,
                 new Point2D.Float(), 0.2f, false);
         assertNotNull(updated);
-        assertArrayEquals(new float[]{
+        assertArrayEquals(new int[]{
                 0, 0, i, 0, 0,
                 0, 0, i, 0, 0,
                 0, 0, i, 0, 0,
@@ -221,7 +223,7 @@ class OccupancyMapperLidarsTest {
                 new Point2D.Float(), 0.4f, false,
                 new Point2D.Float(), 0.2f, false);
         assertNotNull(updated);
-        assertArrayEquals(new float[]{
+        assertArrayEquals(new int[]{
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
                 i, i, i, i, 0,
@@ -236,7 +238,7 @@ class OccupancyMapperLidarsTest {
                 new Point2D.Float(), 0.4f, false,
                 new Point2D.Float(), 0.2f, false);
         assertNotNull(updated);
-        assertArrayEquals(new float[]{
+        assertArrayEquals(new int[]{
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
                 0, i, i, i, i,
@@ -251,7 +253,7 @@ class OccupancyMapperLidarsTest {
                 new Point2D.Float(), 0.4f, true,
                 new Point2D.Float(), 0.2f, true);
         assertNotNull(updated);
-        assertArrayEquals(new float[]{
+        assertArrayEquals(new int[]{
                 0, 0, 0, 0, 0,
                 0, 0, x, 0, 0,
                 0, 0, i, 0, 0,
@@ -266,7 +268,7 @@ class OccupancyMapperLidarsTest {
                 new Point2D.Float(), 0.4f, true,
                 new Point2D.Float(), 0.2f, true);
         assertNotNull(updated);
-        assertArrayEquals(new float[]{
+        assertArrayEquals(new int[]{
                 0, 0, x, 0, 0,
                 0, 0, i, 0, 0,
                 0, 0, i, 0, 0,
@@ -281,7 +283,7 @@ class OccupancyMapperLidarsTest {
                 new Point2D.Float(), 0.4f, true,
                 new Point2D.Float(), 0.2f, true);
         assertNotNull(updated);
-        assertArrayEquals(new float[]{
+        assertArrayEquals(new int[]{
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
                 x, i, i, x, 0,
@@ -296,7 +298,7 @@ class OccupancyMapperLidarsTest {
                 new Point2D.Float(), 0.4f, true,
                 new Point2D.Float(), 0.2f, true);
         assertNotNull(updated);
-        assertArrayEquals(new float[]{
+        assertArrayEquals(new int[]{
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
                 0, x, i, i, x,
@@ -311,7 +313,7 @@ class OccupancyMapperLidarsTest {
                 new Point2D.Float(-1, 0), 2, true,
                 new Point2D.Float(-1, 0), 2, true);
         assertNotNull(updated);
-        assertArrayEquals(new float[]{
+        assertArrayEquals(new int[]{
                 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0,
                 i, i, i, i, i,

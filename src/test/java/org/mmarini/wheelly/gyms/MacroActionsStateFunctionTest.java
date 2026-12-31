@@ -54,9 +54,9 @@ import java.util.stream.Stream;
 
 import static java.lang.Math.*;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.*;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.hasKey;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.wheelly.TestFunctions.matrixCloseTo;
 import static org.mmarini.wheelly.behaviours.HeadActionId.LOOK_STRAIGHT_ACTION;
 import static org.mmarini.wheelly.behaviours.MoveActionId.HALT_ACTION;
@@ -277,7 +277,7 @@ class MacroActionsStateFunctionTest {
                 () -> 0);
         OccupancyMap occupancyMap = model.occupancyMap();
 
-        assertThat(occupancyMap.contactsLogOdd(cellLocation), greaterThan(OccupancyMap.LOG_ODD_THRESHOLD));
+        assertTrue(occupancyMap.contactsLogOdd(cellLocation) > OccupancyMap.LOG_ODD_THRESHOLD);
 
         // When ...
         Map<String, INDArray> signals = stateFunc.signals(state, state);
@@ -345,7 +345,7 @@ class MacroActionsStateFunctionTest {
                 () -> 0);
 
         OccupancyMap map = model.occupancyMap();
-        assertThat(map.lidarLogOdd(cellLocation), greaterThanOrEqualTo(OccupancyMap.LOG_ODD_THRESHOLD));
+        assertTrue(map.lidarLogOdd(cellLocation) > map.lidarLogOddThreshold());
 
         // When ...
         Map<String, INDArray> signals = stateFunc.signals(state, state);
@@ -412,7 +412,8 @@ class MacroActionsStateFunctionTest {
                 true, true,
                 () -> 0);
 
-        assertThat(model.occupancyMap().lidarLogOdd(cellLocation), lessThan(-OccupancyMap.LOG_ODD_THRESHOLD));
+        OccupancyMap occupancyMap = model.occupancyMap();
+        assertTrue(occupancyMap.lidarLogOdd(cellLocation) < occupancyMap.lidarLogOddThreshold());
 
         // When ...
         Map<String, INDArray> signals = stateFunc.signals(state, state);
@@ -425,7 +426,7 @@ class MacroActionsStateFunctionTest {
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));
         Point2D.Float mapCellLocation = cellDirRobotRelative.at(new Point2D.Float(), (float) cellLocation.distance(robotLocation));
-        OccupancyMap gridMap = model.occupancyMap();
+        OccupancyMap gridMap = occupancyMap;
         SquareGridTopology topology = gridMap.topology();
         int idx = topology.indexOf(mapCellLocation);
         assertThat(idx, greaterThanOrEqualTo(0));
@@ -480,7 +481,8 @@ class MacroActionsStateFunctionTest {
                 () -> 0);
         //        WorldModel model = createModeller().updateForInference(createModelLabelMap(directionDeg, robotLocation, cellLocation));
 
-        assertThat(model.occupancyMap().lidarLogOdd(cellLocation), greaterThanOrEqualTo(OccupancyMap.LOG_ODD_THRESHOLD));
+        OccupancyMap occupancyMap = model.occupancyMap();
+        assertTrue(occupancyMap.lidarLogOdd(cellLocation) >= occupancyMap.lidarLogOddThreshold());
 
         // When ...
         Map<String, INDArray> signals = stateFunc.signals(state, state);
@@ -493,7 +495,7 @@ class MacroActionsStateFunctionTest {
         Angle cellDir = Angle.direction(robotLocation, cellLocation);
         Angle cellDirRobotRelative = cellDir.sub(Angle.fromDeg(directionDeg));
         Point2D.Float mapCellLocation = cellDirRobotRelative.at(new Point2D.Float(), (float) cellLocation.distance(robotLocation));
-        OccupancyMap gridMap = model.occupancyMap();
+        OccupancyMap gridMap = occupancyMap;
         SquareGridTopology topology = gridMap.topology();
         int idx = topology.indexOf(mapCellLocation);
         assertThat(idx, greaterThanOrEqualTo(0));

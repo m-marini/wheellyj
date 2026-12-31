@@ -319,8 +319,9 @@ public class MacroActionsStateFunction implements StateFunction {
         OccupancyMap map = model.egocentricMap();
         int m = map.topology().dimension();
         INDArray mapSignals = Nd4j.zeros(DataType.FLOAT, n, NUM_MAP_CHANNELS, m, m);
-        float[] lidarLogOdds = map.lidarLogOdds();
-        float[] contactLogOdds = map.contactsLogOdds();
+        // TODO convert directly to probability
+        int[] lidarLogOdds = map.lidarLogOdds();
+        int[] contactLogOdds = map.contactsLogOdds();
         for (int k = 0; k < n; k++) {
             int idx = 0;
             for (int i = 0; i < m; i++) {

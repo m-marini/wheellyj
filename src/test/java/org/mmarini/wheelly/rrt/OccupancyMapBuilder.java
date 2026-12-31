@@ -40,6 +40,8 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.mmarini.wheelly.perception.OccupancyMapper.*;
+import static org.mmarini.wheelly.perception.WorldModeller.DEFAULT_CONTACTS_LOG_ODD_SCALE;
+import static org.mmarini.wheelly.perception.WorldModeller.DEFAULT_LIDAR_LOG_ODD_SCALE;
 
 public class OccupancyMapBuilder {
     public static final float RESOLUTION = 0.2f;
@@ -113,7 +115,7 @@ public class OccupancyMapBuilder {
     }
 
     public OccupancyMapBuilder(SquareGridTopology topology) {
-        map = OccupancyMap.create(topology);
+        map = OccupancyMap.create(topology,DEFAULT_LIDAR_LOG_ODD_SCALE,DEFAULT_CONTACTS_LOG_ODD_SCALE);
     }
 
     public OccupancyMap build() {
@@ -125,8 +127,8 @@ public class OccupancyMapBuilder {
     }
 
     public OccupancyMapBuilder mapContacts(CellMapper mapper) {
-        float[] lidars = map.lidarLogOdds();
-        float[] contacts = map.contactsLogOdds();
+        int[] lidars = map.lidarLogOdds();
+        int[] contacts = map.contactsLogOdds();
         for (int i = 0; i < lidars.length; i++) {
             Point2D.Float p = map.topology().location(i);
             contacts[i] = mapper.apply(p, lidars[i], contacts[i]);
@@ -135,8 +137,8 @@ public class OccupancyMapBuilder {
     }
 
     public OccupancyMapBuilder mapLidars(CellMapper mapper) {
-        float[] lidars = map.lidarLogOdds();
-        float[] contacts = map.contactsLogOdds();
+        int[] lidars = map.lidarLogOdds();
+        int[] contacts = map.contactsLogOdds();
         for (int i = 0; i < lidars.length; i++) {
             Point2D.Float p = map.topology().location(i);
             lidars[i] = mapper.apply(p, lidars[i], contacts[i]);
@@ -148,8 +150,8 @@ public class OccupancyMapBuilder {
                                         String mapText) {
         // Creates the cell mapper by cell index
         SquareGridTopology topology1 = map.topology();
-        float[] lidars = map.lidarLogOdds();
-        float[] contacts = map.contactsLogOdds();
+        int[] lidars = map.lidarLogOdds();
+        int[] contacts = map.contactsLogOdds();
         parseMapByIndices(topology1, mapText)
                 .forEach(t -> {
                     Integer idx = t.v1();
@@ -208,7 +210,7 @@ public class OccupancyMapBuilder {
     }
 
     public OccupancyMapBuilder setTopology(SquareGridTopology topology) {
-        map = OccupancyMap.create(topology);
+        map = OccupancyMap.create(topology, DEFAULT_LIDAR_LOG_ODD_SCALE, DEFAULT_CONTACTS_LOG_ODD_SCALE);
         return this;
     }
 
@@ -218,6 +220,6 @@ public class OccupancyMapBuilder {
 
     @FunctionalInterface
     public interface CellMapper {
-        float apply(Point2D.Float p, float lidarLogOdd, float contactsLogOdd);
+        int apply(Point2D.Float p, int lidarLogOdd, int contactsLogOdd);
     }
 }

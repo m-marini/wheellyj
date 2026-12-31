@@ -35,22 +35,21 @@ import java.util.Objects;
 import static java.util.Objects.requireNonNull;
 
 /**
- * World model specifications.
+ * Encapsulates the structural and scaling specifications of a world model.
  *
- * @param robotSpec          the robot specification (may be null)
- * @param mapTopology        the map grid topology
- * @param egocentricTopology the egocentric grid topology
+ * @param robotSpec           the physical and kinematic specification of the robot (may be {@code null})
+ * @param mapTopology         the grid topology defining the global occupancy map
+ * @param egocentricTopology  the grid topology defining the robot-relative egocentric occupancy map
+ * @param lidarLogOddScale    the scaling factor converting LiDAR log-odds units to internal integer values
+ * @param contactsLogOddScale the scaling factor converting contact-sensor log-odds units to internal integer values
  */
 public record WorldModelSpec(RobotSpec robotSpec, SquareGridTopology mapTopology,
-                             SquareGridTopology egocentricTopology) {
+                             SquareGridTopology egocentricTopology, float lidarLogOddScale, float contactsLogOddScale) {
 
     /**
-     * Creates a {@link WorldModelSpec} instance validating non-null topologies.
+     * Compact constructor validating that the map and egocentric grid topologies are non-null.
      *
-     * @param robotSpec          the robot specification (may be null)
-     * @param mapTopology        the map grid topology
-     * @param egocentricTopology the egocentric grid topology
-     * @throws NullPointerException if {@code mapTopology} or {@code egocentricTopology} is null
+     * @throws NullPointerException if {@code mapTopology} or {@code egocentricTopology} is {@code null}
      */
     public WorldModelSpec {
         requireNonNull(mapTopology);
@@ -58,14 +57,16 @@ public record WorldModelSpec(RobotSpec robotSpec, SquareGridTopology mapTopology
     }
 
     /**
-     * Returns the world model specification with the given robot specification.
+     * Returns a {@link WorldModelSpec} configured with the given robot specification.
      *
-     * @param robotSpec the robot specification
-     * @return the updated world model specification
+     * @param robotSpec the non-null robot specification to assign
+     * @return this instance if {@code robotSpec} equals the current specification, or a new
+     * {@link WorldModelSpec} instance otherwise
+     * @throws NullPointerException if {@code robotSpec} is {@code null}
      */
     public WorldModelSpec setRobotSpec(RobotSpec robotSpec) {
         return Objects.equals(requireNonNull(robotSpec), this.robotSpec)
                 ? this
-                : new WorldModelSpec(robotSpec, mapTopology, egocentricTopology);
+                : new WorldModelSpec(robotSpec, mapTopology, egocentricTopology, lidarLogOddScale, contactsLogOddScale);
     }
 }

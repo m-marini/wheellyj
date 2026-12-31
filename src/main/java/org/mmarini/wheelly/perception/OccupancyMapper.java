@@ -43,38 +43,39 @@ import static java.lang.Math.clamp;
 import static org.mmarini.wheelly.utils.Geometry.forEachSectorPoints;
 
 /**
- * Updates and transforms occupancy grid maps using log-odds probability representation.
+ * Updates and transforms occupancy grid maps using scaled integer log-odds probability values.
  * <p>
- * This record encapsulates the log-odds parameters used to integrate both LiDAR range
+ * This record encapsulates the scaled log-odds parameters used to integrate both LiDAR range
  * measurements via ray casting and physical bumper contact events, as well as to extract
  * local egocentric views from global maps.
  * </p>
  *
- * @param lidarLogOcc    the log-odds increment applied to a cell when a LiDAR obstacle is detected
- * @param lidarLogFree   the log-odds decrement applied to cells traversed by a free LiDAR ray
+ * @param lidarLogOcc    the scaled log-odds increment applied to a cell when a LiDAR obstacle is detected
+ * @param lidarLogFree   the scaled log-odds decrement applied to cells traversed by a free LiDAR ray
  * @param lidarLogMin    the minimum clamping threshold for LiDAR log-odds values (maximum certainty of free space)
  * @param lidarLogMax    the maximum clamping threshold for LiDAR log-odds values (maximum certainty of occupancy)
- * @param contactLogOcc  the log-odds increment applied to bumper arc cells when a physical contact is detected
- * @param contactLogFree the log-odds decrement applied to bumper arc cells when no contact is detected
+ * @param contactLogOcc  the scaled log-odds increment applied to bumper arc cells when a physical contact is detected
+ * @param contactLogFree the scaled log-odds decrement applied to bumper arc cells when no contact is detected
  * @param contactLogMin  the minimum clamping threshold for contact log-odds values
  * @param contactLogMax  the maximum clamping threshold for contact log-odds values
  */
-public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidarLogMin, float lidarLogMax,
-                              float contactLogOcc, float contactLogFree, float contactLogMin, float contactLogMax) {
-    public static final float DEFAULT_LIDAR_LOG_OCC = 0.7f;
-    public static final float DEFAULT_LIDAR_LOG_FREE = -0.2f;
-    public static final float DEFAULT_LIDAR_LOG_MIN = -3.5f;
-    public static final float DEFAULT_LIDAR_LOG_MAX = 3.5f;
-    public static final float DEFAULT_CONTACT_LOG_OCC = 2.5f;
-    public static final float DEFAULT_CONTACT_LOG_FREE = -0.05f;
-    public static final float DEFAULT_CONTACT_LOG_MIN = -3.5f;
-    public static final float DEFAULT_CONTACT_LOG_MAX = 3.5f;
+public record OccupancyMapper(int lidarLogOcc, int lidarLogFree, int lidarLogMin, int lidarLogMax,
+                              int contactLogOcc, int contactLogFree, int contactLogMin, int contactLogMax) {
+
+    public static final int DEFAULT_LIDAR_LOG_OCC = 70;
+    public static final int DEFAULT_LIDAR_LOG_FREE = -20;
+    public static final int DEFAULT_LIDAR_LOG_MIN = -350;
+    public static final int DEFAULT_LIDAR_LOG_MAX = 350;
+    public static final int DEFAULT_CONTACT_LOG_OCC = 250;
+    public static final int DEFAULT_CONTACT_LOG_FREE = -5;
+    public static final int DEFAULT_CONTACT_LOG_MIN = -350;
+    public static final int DEFAULT_CONTACT_LOG_MAX = 350;
 
     /**
-     * Default occupancy mapper configured with standard log-odds parameters for LiDAR
-     * ({@code lidarLogOcc = 0.7f}, {@code lidarLogFree = -0.2f}, {@code lidarLogMin = -3.5f}, {@code lidarLogMax = 3.5f})
+     * Default occupancy mapper configured with standard scaled log-odds parameters for LiDAR
+     * ({@code lidarLogOcc = 70}, {@code lidarLogFree = -20}, {@code lidarLogMin = -350}, {@code lidarLogMax = 350})
      * and bumper contacts
-     * ({@code contactLogOcc = 2.5f}, {@code contactLogFree = -0.05f}, {@code contactLogMin = -3.5f}, {@code contactLogMax = 3.5f}).
+     * ({@code contactLogOcc = 250}, {@code contactLogFree = -5}, {@code contactLogMin = -350}, {@code contactLogMax = 350}).
      */
     public static final OccupancyMapper DEFAULT_OCCUPANCY_MAPPER = new OccupancyMapper(
             DEFAULT_LIDAR_LOG_OCC, DEFAULT_LIDAR_LOG_FREE, DEFAULT_LIDAR_LOG_MIN, DEFAULT_LIDAR_LOG_MAX,
@@ -90,24 +91,25 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
     public static final String CONTACT_LOG_MAX_ID = "contactLogMax";
 
     /**
-     * Creates an {@code OccupancyMapper} instance from a JSON configuration node.
+     * Creates an {@link OccupancyMapper} instance from a JSON configuration node.
      * <p>
-     * Reads the log-odds update parameters and clamping thresholds for both LiDAR and contact
+     * Reads the scaled log-odds update parameters and clamping thresholds for both LiDAR and contact
      * sensors, falling back to the class default constants if any field is omitted.
+     * </p>
      *
      * @param root    the root JSON document
      * @param locator the locator pointing to the mapper configuration within the document
-     * @return a configured {@code OccupancyMapper} instance
+     * @return a configured {@link OccupancyMapper} instance
      */
     public static OccupancyMapper create(JsonNode root, Locator locator) {
-        float lidarLogOcc = (float) locator.path(LIDAR_LOG_OCC_ID).getNode(root).asDouble(DEFAULT_LIDAR_LOG_OCC);
-        float lidarLogFree = (float) locator.path(LIDAR_LOG_FREE_ID).getNode(root).asDouble(DEFAULT_LIDAR_LOG_FREE);
-        float lidarLogMin = (float) locator.path(LIDAR_LOG_MIN_ID).getNode(root).asDouble(DEFAULT_LIDAR_LOG_MIN);
-        float lidarLogMax = (float) locator.path(LIDAR_LOG_MAX_ID).getNode(root).asDouble(DEFAULT_LIDAR_LOG_MAX);
-        float contactLogOcc = (float) locator.path(CONTACT_LOG_OCC_ID).getNode(root).asDouble(DEFAULT_CONTACT_LOG_OCC);
-        float contactLogFree = (float) locator.path(CONTACT_LOG_FREE_ID).getNode(root).asDouble(DEFAULT_CONTACT_LOG_FREE);
-        float contactLogMin = (float) locator.path(CONTACT_LOG_MIN_ID).getNode(root).asDouble(DEFAULT_CONTACT_LOG_MIN);
-        float contactLogMax = (float) locator.path(CONTACT_LOG_MAX_ID).getNode(root).asDouble(DEFAULT_CONTACT_LOG_MAX);
+        int lidarLogOcc = locator.path(LIDAR_LOG_OCC_ID).getNode(root).asInt(DEFAULT_LIDAR_LOG_OCC);
+        int lidarLogFree = locator.path(LIDAR_LOG_FREE_ID).getNode(root).asInt(DEFAULT_LIDAR_LOG_FREE);
+        int lidarLogMin = locator.path(LIDAR_LOG_MIN_ID).getNode(root).asInt(DEFAULT_LIDAR_LOG_MIN);
+        int lidarLogMax = locator.path(LIDAR_LOG_MAX_ID).getNode(root).asInt(DEFAULT_LIDAR_LOG_MAX);
+        int contactLogOcc = locator.path(CONTACT_LOG_OCC_ID).getNode(root).asInt(DEFAULT_CONTACT_LOG_OCC);
+        int contactLogFree = locator.path(CONTACT_LOG_FREE_ID).getNode(root).asInt(DEFAULT_CONTACT_LOG_FREE);
+        int contactLogMin = locator.path(CONTACT_LOG_MIN_ID).getNode(root).asInt(DEFAULT_CONTACT_LOG_MIN);
+        int contactLogMax = locator.path(CONTACT_LOG_MAX_ID).getNode(root).asInt(DEFAULT_CONTACT_LOG_MAX);
         return new OccupancyMapper(lidarLogOcc, lidarLogFree, lidarLogMin, lidarLogMax,
                 contactLogOcc, contactLogFree, contactLogMin, contactLogMax);
     }
@@ -116,7 +118,8 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
      * Generates an egocentric occupancy map centred on a specific pose by sampling a global map.
      * <p>
      * Cells in the resulting egocentric grid that fall outside the bounds of the source global map
-     * are assigned the {@link #lidarLogMax} value (assumed occupied).
+     * are assigned {@link #lidarLogMax} for LiDAR log-odds and {@link #contactLogMax} for contact
+     * log-odds (assumed occupied).
      * </p>
      *
      * @param map      the source global occupancy map
@@ -127,11 +130,11 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
      */
     public OccupancyMap egocentricMap(OccupancyMap map, Point2D.Float centre, Angle dir, SquareGridTopology topology) {
         SquareGridTopology mapTopology = map.topology();
-        float[] mapLogOdds = map.lidarLogOdds();
-        float[] mapContactLogOdds = map.contactsLogOdds();
-        OccupancyMap result = OccupancyMap.create(topology);
-        float[] egoLogOdds = result.lidarLogOdds();
-        float[] egoContactLogOdds = result.contactsLogOdds();
+        int[] mapLogOdds = map.lidarLogOdds();
+        int[] mapContactLogOdds = map.contactsLogOdds();
+        OccupancyMap result = OccupancyMap.create(topology, map.lidarLogOddScale(), map.contactsLogOddScale());
+        int[] egoLogOdds = result.lidarLogOdds();
+        int[] egoContactLogOdds = result.contactsLogOdds();
         AffineTransform tr = AffineTransform.getTranslateInstance(centre.getX(), centre.getY());
         tr.rotate(-dir.toRad());
         for (int i = 0; i < egoLogOdds.length; i++) {
@@ -150,15 +153,17 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
     }
 
     /**
-     * Updates the occupancy map by processing contact sensor readings (front and rear bumpers)
+     * Updates the occupancy map by processing contact-sensor readings (front and rear bumpers)
      * around a specified position.
      * <p>
      * The method evaluates two semicircular sectors (angular width of {@code PI}) centred at
      * {@code centre} with a radius of {@code distance}, oriented along {@code dir} (front sector)
      * and {@code dir.opposite()} (rear sector), respectively. Depending on the clearance flags,
      * it updates the contact log-odds values by adding {@code contactLogFree} for clear cells or
-     * {@code contactLogOcc} for occupied cells. Each grid cell is updated at most once per call,
+     * {@code contactLogOcc} for occupied cells, clamping the result within
+     * {@code [contactLogMin, contactLogMax]}. Each grid cell is updated at most once per call,
      * giving priority to front occupied cells if boundary cells overlap.
+     * </p>
      *
      * @param map            the current occupancy map to update (remains unmodified)
      * @param centre         the central point from which the detection sectors are calculated
@@ -173,7 +178,7 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
      */
     public OccupancyMap updateContacts(OccupancyMap map, Point2D.Float centre, Angle dir, float distance, boolean frontClearance, boolean rearClearance) {
         SquareGridTopology topology = map.topology();
-        float[] contactsLogOdds = Arrays.copyOf(map.contactsLogOdds(), map.contactsLogOdds().length);
+        int[] contactsLogOdds = Arrays.copyOf(map.contactsLogOdds(), map.contactsLogOdds().length);
         boolean[] visited = new boolean[topology.numCells()];
         Consumer<Point2D.Float> clearConsumer = p -> {
             int i = topology.indexOf(p);
@@ -198,14 +203,15 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
         if (frontClearance) {
             forEachSectorPoints(centre, distance, dir, (float) PI, topology.resolution(), clearConsumer);
         }
-        return new OccupancyMap(topology, map.lidarLogOdds(), contactsLogOdds);
+        return OccupancyMap.create(topology,
+                map.lidarLogOddScale(), map.contactsLogOddScale(),
+                map.lidarLogOdds(), contactsLogOdds);
     }
-
     /**
      * Updates the LiDAR log-odds occupancy grid using new measurements from both front and rear LiDAR sensors.
      * <p>
      * For each sensor, a ray is traced along the beam trajectory using Bresenham's line algorithm.
-     * Cells along the free path have their occupancy log-odds decreased by {@code lidarLogFree}, whereas
+     * Cells along the free path have their occupancy log-odds adjusted by {@code lidarLogFree}, whereas
      * the terminal target cell has its log-odds increased by {@code lidarLogOcc} if an obstacle echo
      * ({@code frontSignal} or {@code rearSignal}) was detected. When both beams intersect the same cell,
      * the update is applied only once. All resulting log-odds values are clamped within
@@ -223,12 +229,12 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
      * @param rearSignal    {@code true} if the rear LiDAR detected an obstacle echo at {@code rearDistance};
      *                      {@code false} if the beam reached maximum range without a hit
      * @return a new {@link OccupancyMap} containing the updated LiDAR log-odds values and unchanged contact log-odds
-     * @throws NullPointerException if {@code map}, {@code dir}, {@code frontLocation}, or {@code rearLocation} is null
+     * @throws NullPointerException if {@code map}, {@code dir}, {@code frontLocation}, or {@code rearLocation} is {@code null}
      */
     public OccupancyMap updateLidars(OccupancyMap map, Angle dir,
                                      Point2D.Float frontLocation, float frontDistance, boolean frontSignal,
                                      Point2D.Float rearLocation, float rearDistance, boolean rearSignal) {
-        float[] oddCells = Arrays.copyOf(map.lidarLogOdds(), map.lidarLogOdds().length);
+        int[] oddCells = Arrays.copyOf(map.lidarLogOdds(), map.lidarLogOdds().length);
 
         Point2D.Float frontTo = dir.at(frontLocation, frontDistance);
         int frontTarget = map.topology().indexOf(frontTo);
@@ -239,7 +245,7 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
         int rearTarget = map.topology().indexOf(rearTo);
         IntConsumer consumer = i -> {
             if (!visited[i]) {
-                float deltaLog = (i == frontTarget && frontSignal)
+                int deltaLog = (i == frontTarget && frontSignal)
                         || (i == rearTarget && rearSignal)
                         ? lidarLogOcc
                         : lidarLogFree;
@@ -250,6 +256,8 @@ public record OccupancyMapper(float lidarLogOcc, float lidarLogFree, float lidar
         map.topology().bresenham(frontLocation, frontTo, consumer);
         map.topology().bresenham(rearLocation, rearTo, consumer);
 
-        return new OccupancyMap(map.topology(), oddCells, map.contactsLogOdds());
+        return OccupancyMap.create(map.topology(),
+                map.lidarLogOddScale(), map.contactsLogOddScale(),
+                oddCells, map.contactsLogOdds());
     }
 }

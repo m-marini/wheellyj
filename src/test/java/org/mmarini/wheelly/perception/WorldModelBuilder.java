@@ -38,6 +38,9 @@ import org.mmarini.wheelly.utils.Angle;
 import java.awt.geom.Point2D;
 import java.util.Map;
 
+import static org.mmarini.wheelly.perception.WorldModeller.DEFAULT_CONTACTS_LOG_ODD_SCALE;
+import static org.mmarini.wheelly.perception.WorldModeller.DEFAULT_LIDAR_LOG_ODD_SCALE;
+
 public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
     public static final float MARKER_SIZE = 0.3f;
     public static final String ROBOT_ID = "^";
@@ -120,14 +123,18 @@ public class WorldModelBuilder<T extends WorldModelBuilder<T>> {
      */
     public WorldModel buildWorldModel() {
         RobotStatus robotStatus = robotStatusBuilder.build();
-        WorldModelSpec worldSpec = new WorldModelSpec(robotStatus.robotSpec(), mapBuilder.topology(), mapBuilder.topology());
+        WorldModelSpec worldSpec = new WorldModelSpec(robotStatus.robotSpec(),
+                mapBuilder.topology(), mapBuilder.topology(),
+                DEFAULT_LIDAR_LOG_ODD_SCALE, DEFAULT_CONTACTS_LOG_ODD_SCALE);
         Map<Integer, FiducialMarker> markers = markersBuilder.build();
         OccupancyMap map = mapBuilder.build();
         CollisionMap collisionMap = CollisionMap.create(map);
 
         MarkerLocator markerLocator = new MarkerLocator(1000, 1000, 1000, 1, MARKER_SIZE);
         WorldModel model = new WorldModel(worldSpec, robotStatus, map, collisionMap, null, markers, null);
-        return new WorldModeller(markerLocator, OccupancyMapper.DEFAULT_OCCUPANCY_MAPPER, map.topology(), map.topology(), null)
+        return new WorldModeller(markerLocator, OccupancyMapper.DEFAULT_OCCUPANCY_MAPPER,
+                DEFAULT_LIDAR_LOG_ODD_SCALE, DEFAULT_CONTACTS_LOG_ODD_SCALE,
+                map.topology(), map.topology(), null)
                 .updateForInference(model);
     }
 

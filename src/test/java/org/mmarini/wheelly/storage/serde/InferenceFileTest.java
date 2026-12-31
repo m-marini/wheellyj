@@ -53,6 +53,8 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.hasKey;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.Matchers.*;
+import static org.mmarini.wheelly.perception.WorldModeller.DEFAULT_CONTACTS_LOG_ODD_SCALE;
+import static org.mmarini.wheelly.perception.WorldModeller.DEFAULT_LIDAR_LOG_ODD_SCALE;
 import static org.mmarini.wheelly.robots.RobotSpec.*;
 import static org.mmarini.wheelly.storage.serde.InferenceFileReader.DEFAULT_DECODE_VOLTAGE;
 import static org.mmarini.wheelly.storage.serde.InferenceFileReader.DEFAULT_SUPPLY_MESSAGE;
@@ -76,11 +78,11 @@ class InferenceFileTest {
     public static final RobotStatus ROBOT_STATUS = new RobotStatus(DEFAULT_ROBOT_SPEC, 1, MOTION_MESSAGE,
             CONTACTS_MESSAGE, DEFAULT_SUPPLY_MESSAGE, DEFAULT_DECODE_VOLTAGE, CORRELATED_CAMERA_EVENT, LIDAR_MESSAGE);
     public static final WorldModelSpec WORLD_MODEL_SPEC = new WorldModelSpec(DEFAULT_ROBOT_SPEC,
-            SQUARE_TOPOLOGY, EGOCENTRIC_TOPOLOGY);
+            SQUARE_TOPOLOGY, EGOCENTRIC_TOPOLOGY, DEFAULT_LIDAR_LOG_ODD_SCALE, DEFAULT_CONTACTS_LOG_ODD_SCALE);
     public static final MacroAction AGENT_ACTION = new MacroAction(MoveActionId.MICRO_FORWARD_ACTION, HeadActionId.SCAN_ACTION);
     public static final int NUM_RANDOM_TEST_CASES = 30;
     public static final long SEED = 1234L;
-    public static final OccupancyMap MAP = OccupancyMap.create(SQUARE_TOPOLOGY);
+    public static final OccupancyMap MAP = OccupancyMap.create(SQUARE_TOPOLOGY, DEFAULT_LIDAR_LOG_ODD_SCALE, DEFAULT_CONTACTS_LOG_ODD_SCALE);
     private static final Map<Integer, FiducialMarker> MARKERS = Map.of(
             UNKNOWN_MARKER, new FiducialMarker(UNKNOWN_MARKER, new Point2D.Float(1, 2), 1, 2, 3));
     public static final WorldModel MODEL = new WorldModel(WORLD_MODEL_SPEC, ROBOT_STATUS, MAP, null, null, MARKERS, null);
@@ -416,6 +418,6 @@ class InferenceFileTest {
         writer.write(MACRO_ENV_STATE, AGENT_ACTION);
         writer.close();
         // header size reduced from 115 to 85 bytes with protobuf
-        assertEquals(21022, Files.size(FILE));
+        assertEquals(5422, Files.size(FILE));
     }
 }

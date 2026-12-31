@@ -40,6 +40,7 @@ import org.mmarini.wheelly.protobuf.robot.ContactsTelemetry;
 import org.mmarini.wheelly.protobuf.robot.LidarTelemetry;
 import org.mmarini.wheelly.protobuf.robot.MotionTelemetry;
 import org.mmarini.wheelly.robots.*;
+import org.nd4j.shade.guava.primitives.Floats;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -53,7 +54,7 @@ import java.util.stream.Collectors;
 
 import static java.lang.String.format;
 import static java.util.Objects.requireNonNull;
-import static org.nd4j.shade.guava.primitives.Floats.toArray;
+import static org.nd4j.shade.guava.primitives.Ints.toArray;
 
 /**
  * Reads and deserialises AI inference and training records from a binary
@@ -134,7 +135,8 @@ public class InferenceFileReader implements InferenceReader {
         org.mmarini.wheelly.robots.RobotSpec robotSpec = fromProto(worldSpec.getRobotSpec());
         org.mmarini.wheelly.perception.SquareGridTopology mapTopology = fromProto(worldSpec.getOccupancyTopology());
         org.mmarini.wheelly.perception.SquareGridTopology egocentricTopology = fromProto(worldSpec.getEgocentricTopology());
-        return new org.mmarini.wheelly.perception.WorldModelSpec(robotSpec, mapTopology, egocentricTopology);
+        return new org.mmarini.wheelly.perception.WorldModelSpec(robotSpec, mapTopology, egocentricTopology,
+                worldSpec.getLidarLogOddScale(), worldSpec.getContactsLogOddScale());
     }
 
     /**
@@ -171,7 +173,7 @@ public class InferenceFileReader implements InferenceReader {
      * @return a primitive {@code double[]} containing the converted coordinates
      */
     private static float[] fromProto(List<Integer> coordsList) {
-        return toArray(coordsList);
+        return Floats.toArray(coordsList);
     }
 
     /**
@@ -313,11 +315,25 @@ public class InferenceFileReader implements InferenceReader {
                 null);
     }
 
+    /**
+     * Converts a Protocol Buffers {@link OccupancyMap} message into a domain
+     * {@link org.mmarini.wheelly.perception.OccupancyMap} instance using the topologies and
+     * log-odds scaling factors defined in {@code worldSpec}.
+     *
+     * @param occupancyMap the Protocol Buffers occupancy map message to deserialise
+     * @return the corresponding domain {@link org.mmarini.wheelly.perception.OccupancyMap} instance
+     * @throws NullPointerException     if {@code occupancyMap} is {@code null}
+     * @throws IllegalArgumentException if the deserialised log-odds array lengths do not match
+     *                                  the cell count of {@code worldSpec.mapTopology()}
+     */
     private org.mmarini.wheelly.perception.OccupancyMap fromProtoBuf(OccupancyMap occupancyMap) {
-        float[] lidars = toArray(occupancyMap.getLidarLogOddsList());
-        float[] contacts = toArray(occupancyMap.getContactsLogOddsList());
+        int[] lidars = toArray(occupancyMap.getLidarLogOddsList());
+        int[] contacts = toArray(occupancyMap.getContactsLogOddsList());
         org.mmarini.wheelly.perception.SquareGridTopology topology = worldSpec.mapTopology();
-        return new org.mmarini.wheelly.perception.OccupancyMap(topology, lidars, contacts);
+        float lidarScale = worldSpec.lidarLogOddScale();
+        float contactsScale = worldSpec.contactsLogOddScale();
+        return org.mmarini.wheelly.perception.OccupancyMap.create(topology, lidarScale, contactsScale,
+                lidars, contacts);
     }
 
     /**
@@ -424,6 +440,20 @@ public class InferenceFileReader implements InferenceReader {
         this.worldSpec = fromProto(header.getWorldSpec());
     }
 
+    /**
+     * Reads and deserializes the next macro-action step from the underlying input stream.
+     * <p>
+     * Ensures the reader is initialised before parsing a length-delimited
+     * {@link InferenceRecord} message and converting it into a domain
+     * {@link org.mmarini.wheelly.behaviours.BehaviourState} and
+     * {@link org.mmarini.wheelly.behaviours.BehaviourAction} pair.
+     * </p>
+     *
+     * @return a {@link Tuple2} containing the deserialised behaviour state and action,
+     * or {@code null} if the end of the stream has been reached
+     * @throws IOException if an I/O error occurs while initialising or reading from the stream,
+     *                     or if the Protocol Buffers message is malformed
+     */
     @Override
     public Tuple2<org.mmarini.wheelly.behaviours.BehaviourState, org.mmarini.wheelly.behaviours.BehaviourAction> readMacroActionStep() throws IOException {
         init();

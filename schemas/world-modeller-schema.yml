@@ -7,9 +7,6 @@ properties:
   $schema:
     type: string
     const: https://mmarini.org/wheelly/world-modeller-schema-1.0
-  contactPersistence:
-    type: integer
-    minimum: 1
   correlationInterval:
     type: integer
     minimum: 1
@@ -37,12 +34,31 @@ properties:
   mapResolution:
     type: number
     exclusiveMinimum: 0
+  lidarLogOddScale:
+    type: number
+    exclusiveMinimum: 0
+  contactsLogOddScale:
+    type: number
+    exclusiveMinimum: 0
+  lidarLogOddsOcc:
+    type: integer
+  lidarLogOddsFree:
+    type: integer
+  lidarLogOddsMin:
+    type: integer
+  lidarLogOddsMax:
+    type: integer
+  contactsLogOddsOcc:
+    type: integer
+  contactsLogOddsFree:
+    type: integer
+  contactsLogOddsMin:
+    type: integer
+  contactsLogOddsMax:
+    type: integer
 required:
   - $schema
   - correlationInterval
-  - obstaclePersistence
-  - contactPersistence
-  - radarDecay
   - markerDecay
   - markerCleanDecay
   - markerSize

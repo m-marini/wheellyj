@@ -99,6 +99,8 @@ message WorldModelSpec {
   RobotSpec robotSpec = 1;
   SquareGridTopology occupancyTopology = 3;
   SquareGridTopology egocentricTopology = 4;
+  float lidarLogOddScale = 5;
+  float contactsLogOddScale = 6;
 }
 
 // Metadata header for an inference stream or file.
@@ -154,9 +156,9 @@ message FiducialMarker {
 // Local occupancy map of the environment surrounding the robot.
 message OccupancyMap {
   // Linearised list of lidar log odds
-  repeated float lidarLogOdds = 1;
+  repeated sint32 lidarLogOdds = 1;
   // Linearised list of contacts log odds
-  repeated float contactsLogOdds = 2;
+  repeated sint32 contactsLogOdds = 2;
 }
 
 // Complete representation of the robot's perception and knowledge of the

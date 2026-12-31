@@ -86,6 +86,8 @@ public class InferenceFileWriter implements InferenceWriter {
         RobotSpec protoRobotSpec = toProtoBuf(worldModelSpec.robotSpec());
         return WorldModelSpec.newBuilder()
                 .setRobotSpec(protoRobotSpec)
+                .setLidarLogOddScale(worldModelSpec.lidarLogOddScale())
+                .setContactsLogOddScale(worldModelSpec.contactsLogOddScale())
                 .setOccupancyTopology(toProtoBuf(worldModelSpec.mapTopology()))
                 .setEgocentricTopology(toProtoBuf(worldModelSpec.egocentricTopology()))
                 .build();
@@ -110,13 +112,13 @@ public class InferenceFileWriter implements InferenceWriter {
                 .setMaxRotPps(robotSpec.maxRotPps())
                 .setMaxSpeed(robotSpec.maxSpeed())
                 .setHeadLocation(toProtoBuf(robotSpec.headLocation()))
-                .setMaxRadarDistance((float) robotSpec.maxRadarDistance())
-                .setContactRadius((float) robotSpec.contactRadius())
-                .setFrontLidarDistance((float) robotSpec.frontLidarDistance())
-                .setRearLidarDistance((float) robotSpec.rearLidarDistance())
-                .setCameraDistance((float) robotSpec.cameraDistance())
-                .setTargetRange((float) robotSpec.targetRange())
-                .setDecelerateDistance((float) robotSpec.decelerateDistance())
+                .setMaxRadarDistance(robotSpec.maxRadarDistance())
+                .setContactRadius(robotSpec.contactRadius())
+                .setFrontLidarDistance(robotSpec.frontLidarDistance())
+                .setRearLidarDistance(robotSpec.rearLidarDistance())
+                .setCameraDistance(robotSpec.cameraDistance())
+                .setTargetRange(robotSpec.targetRange())
+                .setDecelerateDistance(robotSpec.decelerateDistance())
                 .build();
     }
 
@@ -219,12 +221,20 @@ public class InferenceFileWriter implements InferenceWriter {
                 .build();
     }
 
+    /**
+     * Converts a domain {@link org.mmarini.wheelly.perception.OccupancyMap} instance into its
+     * corresponding Protocol Buffers {@link OccupancyMap} message.
+     *
+     * @param occupancyMap the domain occupancy map to serialise
+     * @return the serialised Protocol Buffers {@link OccupancyMap} message
+     * @throws NullPointerException if {@code occupancyMap} is {@code null}
+     */
     private static OccupancyMap toProtoBuf(org.mmarini.wheelly.perception.OccupancyMap occupancyMap) {
         OccupancyMap.Builder builder = OccupancyMap.newBuilder();
-        for (float value : occupancyMap.lidarLogOdds()) {
+        for (int value : occupancyMap.lidarLogOdds()) {
             builder.addLidarLogOdds(value);
         }
-        for (float value : occupancyMap.contactsLogOdds()) {
+        for (int value : occupancyMap.contactsLogOdds()) {
             builder.addContactsLogOdds(value);
         }
         return builder.build();
@@ -257,16 +267,16 @@ public class InferenceFileWriter implements InferenceWriter {
     private static MotionTelemetry toProtoBuf(WheellyMotionMessage motion) {
         return MotionTelemetry.newBuilder()
                 .setTimestamp(motion.time())
-                .setX((float) motion.xPulses())
-                .setY((float) motion.yPulses())
+                .setX(motion.xPulses())
+                .setY(motion.yPulses())
                 .setRobotDeg(motion.directionDeg())
-                .setLeftPps((float) motion.leftPps())
-                .setRightPps((float) motion.rightPps())
+                .setLeftPps(motion.leftPps())
+                .setRightPps(motion.rightPps())
                 .setImuFailure(motion.imuFailure())
                 .setStatusIdValue(motion.status().ordinal())
                 .setTargetDeg(motion.targetDeg())
-                .setXTarget((float) motion.xTarget())
-                .setYTarget((float) motion.yTarget())
+                .setXTarget(motion.xTarget())
+                .setYTarget(motion.yTarget())
                 .setLeftTargetPps(motion.leftTargetPps())
                 .setRightTargetPps(motion.rightTargetPps())
                 .setLeftPower(motion.leftPower())
@@ -286,14 +296,14 @@ public class InferenceFileWriter implements InferenceWriter {
                 .setTimestamp(lidar.time())
                 .setFrontDistance(lidar.frontDistance())
                 .setRearDistance(lidar.rearDistance())
-                .setX((float) lidar.xPulses())
-                .setY((float) lidar.yPulses())
+                .setX(lidar.xPulses())
+                .setY(lidar.yPulses())
                 .setRobotYaw(lidar.robotYawDeg())
                 .setHeadDirection(lidar.headDirectionDeg())
                 .setHeadStatusValue(lidar.trackingState().ordinal())
                 .setHeadTarget(lidar.headTargetDeg())
-                .setXTarget((float) lidar.xTarget())
-                .setYTarget((float) lidar.yTarget())
+                .setXTarget(lidar.xTarget())
+                .setYTarget(lidar.yTarget())
                 .build();
     }
 
@@ -384,12 +394,21 @@ public class InferenceFileWriter implements InferenceWriter {
         return FiducialMarker.newBuilder()
                 .setId(fiducialMarker.markerId())
                 .setLocation(toProtoBuf(fiducialMarker.location()))
-                .setWeight((float) fiducialMarker.weight())
+                .setWeight(fiducialMarker.weight())
                 .setMarkerTime(fiducialMarker.markerTime())
                 .setCleanTime(fiducialMarker.cleanTime())
                 .build();
     }
 
+    /**
+     * Builds a Protocol Buffers {@link InferenceHeader} message from a domain
+     * {@link org.mmarini.wheelly.perception.WorldModelSpec} instance, setting the header type
+     * to {@value #HEADER_TYPE}.
+     *
+     * @param worldModelSpec the domain world model specification to serialise
+     * @return the constructed Protocol Buffers {@link InferenceHeader} message
+     * @throws NullPointerException if {@code worldModelSpec} is {@code null}
+     */
     private static InferenceHeader toProtoBufHeader(org.mmarini.wheelly.perception.WorldModelSpec worldModelSpec) {
         WorldModelSpec protoWorldSpec = toProtoBuf(worldModelSpec);
         return InferenceHeader.newBuilder()

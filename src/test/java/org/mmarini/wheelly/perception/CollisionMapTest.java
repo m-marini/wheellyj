@@ -37,6 +37,8 @@ import java.awt.geom.Point2D;
 import static java.lang.Math.sqrt;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mmarini.wheelly.perception.WorldModeller.DEFAULT_CONTACTS_LOG_ODD_SCALE;
+import static org.mmarini.wheelly.perception.WorldModeller.DEFAULT_LIDAR_LOG_ODD_SCALE;
 
 class CollisionMapTest {
     static final float D0 = 0;
@@ -121,9 +123,9 @@ class CollisionMapTest {
 
     @Test
     void testCreateByMap() {
-        OccupancyMap map = OccupancyMap.create(TOPOLOGY);
-        map.lidarLogOdds()[map.topology().indexOf(-0.4f, -0.2f)] = 3.5f;
-        map.lidarLogOdds()[map.topology().indexOf(0.4f, 0.4f)] = 3.5f;
+        OccupancyMap map = OccupancyMap.create(TOPOLOGY, DEFAULT_LIDAR_LOG_ODD_SCALE, DEFAULT_CONTACTS_LOG_ODD_SCALE);
+        map.lidarLogOdds()[map.topology().indexOf(-0.4f, -0.2f)] = 350;
+        map.lidarLogOdds()[map.topology().indexOf(0.4f, 0.4f)] = 350;
         CollisionMap checker = CollisionMap.create(map);
 
         assertArrayEquals(new float[]{
@@ -133,6 +135,16 @@ class CollisionMapTest {
                 D2, D12, D12, D11, D1,
                 D3, D3, D2, D1, 0,
         }, checker.distanceMap());
+    }
+
+    @Test
+    void testEdt1DDominatedParabola() {
+        float[] f = {0f, 10f, 0f};
+        float[] expected = {0f, 1f, 0f};
+
+        float[] result = CollisionMap.edt1D(f);
+
+        assertArrayEquals(expected, result, 1e-5f);
     }
 
     @ParameterizedTest
@@ -180,9 +192,9 @@ class CollisionMapTest {
     })
     void testIsTrajectoryCollidingMap(float x0, float y0, float x1, float y1, float margin,
                                       boolean expected) {
-        OccupancyMap map = OccupancyMap.create(TOPOLOGY);
-        map.lidarLogOdds()[map.topology().indexOf(-0.4f, -0.2f)] = 3.5f;
-        map.lidarLogOdds()[map.topology().indexOf(0.4f, 0.4f)] = 3.5f;
+        OccupancyMap map = OccupancyMap.create(TOPOLOGY, DEFAULT_LIDAR_LOG_ODD_SCALE, DEFAULT_CONTACTS_LOG_ODD_SCALE);
+        map.lidarLogOdds()[map.topology().indexOf(-0.4f, -0.2f)] = 350;
+        map.lidarLogOdds()[map.topology().indexOf(0.4f, 0.4f)] = 350;
         CollisionMap checker = CollisionMap.create(map);
 
 
@@ -193,16 +205,6 @@ class CollisionMapTest {
         assertEquals(expected, result1);
         assertEquals(expected, result2);
         assertEquals(expected, result3);
-    }
-
-    @Test
-    void testEdt1DDominatedParabola() {
-        float[] f = {0f, 10f, 0f};
-        float[] expected = {0f, 1f, 0f};
-
-        float[] result = CollisionMap.edt1D(f);
-
-        assertArrayEquals(expected, result, 1e-5f);
     }
 
 }

@@ -37,6 +37,8 @@ import java.awt.geom.Point2D;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.Matchers.pointCloseTo;
+import static org.mmarini.wheelly.perception.WorldModeller.DEFAULT_CONTACTS_LOG_ODD_SCALE;
+import static org.mmarini.wheelly.perception.WorldModeller.DEFAULT_LIDAR_LOG_ODD_SCALE;
 import static org.mmarini.wheelly.utils.Utils.MM;
 
 class OccupancyMapTest {
@@ -44,12 +46,14 @@ class OccupancyMapTest {
 
     @Test
     void testCreate() {
-        float[] logOdds = {
-                -1, -1, -1,
+        int[] logOdds = {
+                -100, -100, -100,
                 0, 0, 0,
-                1, 1, 1,
+                100, 100, 100,
         };
-        OccupancyMap map = new OccupancyMap(TOPOLOGY, logOdds, logOdds);
+        OccupancyMap map = OccupancyMap.create(TOPOLOGY,
+                DEFAULT_LIDAR_LOG_ODD_SCALE, DEFAULT_CONTACTS_LOG_ODD_SCALE,
+                logOdds, logOdds);
         assertNotNull(map);
         assertEquals(logOdds, map.lidarLogOdds());
     }
@@ -57,9 +61,9 @@ class OccupancyMapTest {
     @Test
     void testCreateOccupiedGrid() {
         SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 5, 0.2f);
-        OccupancyMap map = OccupancyMap.create(topology);
-        map.lidarLogOdds()[2] = 3.5f;
-        map.lidarLogOdds()[11] = 3.5f;
+        OccupancyMap map = OccupancyMap.create(topology, DEFAULT_LIDAR_LOG_ODD_SCALE, DEFAULT_CONTACTS_LOG_ODD_SCALE);
+        map.lidarLogOdds()[2] = 350;
+        map.contactsLogOdds()[11] = 350;
 
         boolean[] occ = map.createOccupiedGrid();
         assertArrayEquals(new boolean[]{
@@ -73,14 +77,14 @@ class OccupancyMapTest {
 
     @Test
     void testEmpty() {
-        OccupancyMap map = OccupancyMap.create(TOPOLOGY);
+        OccupancyMap map = OccupancyMap.create(TOPOLOGY, DEFAULT_LIDAR_LOG_ODD_SCALE, DEFAULT_CONTACTS_LOG_ODD_SCALE);
         assertNotNull(map);
-        assertArrayEquals(new float[]{
+        assertArrayEquals(new int[]{
                 0, 0, 0,
                 0, 0, 0,
                 0, 0, 0
         }, map.lidarLogOdds());
-        assertArrayEquals(new float[]{
+        assertArrayEquals(new int[]{
                 0, 0, 0,
                 0, 0, 0,
                 0, 0, 0
@@ -102,9 +106,9 @@ class OccupancyMapTest {
         float ox1 = 0.4f;
         float oy1 = 0.4f;
         SquareGridTopology topology = SquareGridTopology.fromCentre(0, 0, 5, 0.2f);
-        OccupancyMap map = OccupancyMap.create(topology);
-        map.lidarLogOdds()[topology.indexOf(ox, oy)] = 3.5f;
-        map.lidarLogOdds()[topology.indexOf(ox1, oy1)] = 3.5f;
+        OccupancyMap map = OccupancyMap.create(topology, DEFAULT_LIDAR_LOG_ODD_SCALE, DEFAULT_CONTACTS_LOG_ODD_SCALE);
+        map.lidarLogOdds()[topology.indexOf(ox, oy)] = 350;
+        map.lidarLogOdds()[topology.indexOf(ox1, oy1)] = 350;
 
         CellFilter<OccupancyMap> filter = (m, i) ->
                 m.lidarLogOdds()[i] > OccupancyMap.LOG_ODD_THRESHOLD;

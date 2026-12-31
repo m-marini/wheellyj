@@ -58,6 +58,10 @@ public class WorldModeller implements Perceptor {
     public static final String MAP_SIZE_ID = "mapSize";
     public static final String EGOCENTRIC_MAP_SIZE_ID = "egocentricMapSize";
     public static final String MAP_RESOLUTION_ID = "mapResolution";
+    public static final String LIDAR_LOG_ODD_SCALE_ID = "lidarLogOddScale";
+    public static final String CONTACTS_LOG_ODD_SCALE_ID = "contactsLogOddScale";
+    public static final float DEFAULT_LIDAR_LOG_ODD_SCALE = 0.01f;
+    public static final float DEFAULT_CONTACTS_LOG_ODD_SCALE = 0.01f;
 
     /**
      * Creates a {@code WorldModeller} instance from the root of a JSON configuration document.
@@ -71,15 +75,18 @@ public class WorldModeller implements Perceptor {
     }
 
     /**
-     * Creates a {@code WorldModeller} instance from a JSON configuration node.
+     * Creates a {@link WorldModeller} instance from a JSON configuration node.
      * <p>
      * The JSON node is validated against {@value #SCHEMA_NAME} before initialising the marker
-     * locator, occupancy mapper, and grid topologies for both the global radar map and the
-     * robot-relative egocentric map.
+     * locator, occupancy mapper, log-odds scaling factors, and grid topologies for both the
+     * global radar map and the robot-relative egocentric map.
+     * </p>
      *
      * @param root    the root JSON document
      * @param locator the locator pointing to the world modeller definition within the document
-     * @return a configured {@code WorldModeller} instance
+     * @return a configured {@link WorldModeller} instance
+     * @throws NullPointerException     if {@code root} or {@code locator} is {@code null}
+     * @throws IllegalArgumentException if the configuration node fails validation against {@value #SCHEMA_NAME}
      */
     public static WorldModeller create(JsonNode root, Locator locator) {
         WheellyJsonSchemas.instance().validateOrThrow(locator.getNode(root), SCHEMA_NAME);
@@ -87,10 +94,12 @@ public class WorldModeller implements Perceptor {
         int mapSize = locator.path(MAP_SIZE_ID).getNode(root).asInt();
         int egocentricMapSize = locator.path(EGOCENTRIC_MAP_SIZE_ID).getNode(root).asInt();
         float mapResolution = (float) (locator.path(MAP_RESOLUTION_ID).getNode(root).asDouble(DEFAULT_RESOLUTION));
+        float lidarLogOddScale = (float) (locator.path(LIDAR_LOG_ODD_SCALE_ID).getNode(root).asDouble(DEFAULT_LIDAR_LOG_ODD_SCALE));
+        float contactsLogOddScale = (float) (locator.path(CONTACTS_LOG_ODD_SCALE_ID).getNode(root).asDouble(DEFAULT_CONTACTS_LOG_ODD_SCALE));
         SquareGridTopology radarTopology = SquareGridTopology.fromCentre(0, 0, mapSize, mapResolution);
         SquareGridTopology egocentricTopology = SquareGridTopology.fromCentre(0, 0, egocentricMapSize, mapResolution);
         OccupancyMapper mapper = OccupancyMapper.create(root, locator);
-        return new WorldModeller(markerModeller, mapper, radarTopology, egocentricTopology, null);
+        return new WorldModeller(markerModeller, mapper, lidarLogOddScale, contactsLogOddScale, radarTopology, egocentricTopology, null);
     }
 
     /**
@@ -115,21 +124,27 @@ public class WorldModeller implements Perceptor {
     private DecisionMaker<WorldModel, RobotCommand> decisionMaker;
 
     /**
-     * Constructs a {@code WorldModeller} with the specified perception components and grid topologies.
+     * Constructs a {@link WorldModeller} with the specified marker locator, occupancy mapper,
+     * log-odds scaling factors, grid topologies, and optional decision callback.
      *
-     * @param markerLocator      the locator responsible for detecting and updating fiducial markers
-     * @param mapper             the occupancy mapper used to integrate sensor readings
-     * @param radarTopology      the square grid topology for the global occupancy radar map
-     * @param egocentricTopology the square grid topology for the robot-relative egocentric map
-     * @param onDecision         an optional initial callback invoked whenever a decision is made
+     * @param markerLocator       the locator used to estimate robot pose from visual markers
+     * @param mapper              the occupancy mapper used to update and transform occupancy grids
+     * @param lidarLogOddScale    the scaling factor for LiDAR log-odds values
+     * @param contactsLogOddScale the scaling factor for contact-sensor log-odds values
+     * @param radarTopology       the grid topology defining the global radar map
+     * @param egocentricTopology  the grid topology defining the robot-relative egocentric map
+     * @param onDecision          an optional callback invoked with the updated {@link WorldModel} and
+     *                            generated {@link RobotCommand} upon each decision step; may be {@code null}
+     * @throws NullPointerException if {@code markerLocator}, {@code mapper}, {@code radarTopology},
+     *                              or {@code egocentricTopology} is {@code null}
      */
-    protected WorldModeller(MarkerLocator markerLocator, OccupancyMapper mapper, SquareGridTopology radarTopology, SquareGridTopology egocentricTopology,
+    protected WorldModeller(MarkerLocator markerLocator, OccupancyMapper mapper, float lidarLogOddScale, float contactsLogOddScale, SquareGridTopology radarTopology, SquareGridTopology egocentricTopology,
                             Consumer<Tuple2<WorldModel, RobotCommand>> onDecision) {
         this.mapper = requireNonNull(mapper);
         this.radarTopology = requireNonNull(radarTopology);
         this.egocentricTopology = requireNonNull(egocentricTopology);
         this.onDecision = onDecision;
-        this.worldSpec = new WorldModelSpec(null, radarTopology, egocentricTopology);
+        this.worldSpec = new WorldModelSpec(null, radarTopology, egocentricTopology, lidarLogOddScale, contactsLogOddScale);
         this.markerLocator = requireNonNull(markerLocator);
     }
 
@@ -142,7 +157,7 @@ public class WorldModeller implements Perceptor {
     public WorldModel clearRadarMap() {
         WorldModel model = currentModel;
         if (model != null) {
-            OccupancyMap clearMap = OccupancyMap.create(radarTopology);
+            OccupancyMap clearMap = OccupancyMap.create(radarTopology, worldSpec.lidarLogOddScale(), worldSpec.contactsLogOddScale());
             model = model.occupancyMap(clearMap)
                     .markers(Map.of());
             currentModel = model;
@@ -244,7 +259,7 @@ public class WorldModeller implements Perceptor {
     public void onLatch(RobotStatus robotStatus) {
         WorldModel model = currentModel;
         if (model == null) {
-            OccupancyMap map = OccupancyMap.create(radarTopology);
+            OccupancyMap map = OccupancyMap.create(radarTopology, worldSpec.lidarLogOddScale(), worldSpec.contactsLogOddScale());
             Map<Integer, FiducialMarker> markers = Map.of();
             model = new WorldModel(worldSpec, robotStatus, map, null, null, markers, null);
         }
