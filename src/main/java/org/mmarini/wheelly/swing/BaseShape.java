@@ -57,9 +57,6 @@ public interface BaseShape {
     Color ROBOT_COLOR = new Color(255, 255, 0);
     Color GRID_COLOR = new Color(50, 50, 50);
     BasicStroke BORDER_STROKE = new BasicStroke(0);
-    Color EMPTY_COLOR = new Color(64, 64, 64, 128);
-    Color FILLED_COLOR = new Color(200, 0, 0, 128);
-    Color CONTACT_COLOR = new Color(200, 0, 200, 128);
     Color LABELED_COLOR = new Color(0, 200, 200);
     Color TARGET_COLOR = new Color(0, 200, 0);
     Color PING_COLOR = new Color(255, 0, 0);
@@ -129,17 +126,6 @@ public interface BaseShape {
             shape.lineTo(-halfSize, -s);
         }
         return new SingleShape(shape, GRID_COLOR, BORDER_STROKE, false);
-    }
-
-    /**
-     * Returns the grid shape for the given topology
-     *
-     * @param topology the topology
-     * @param gridSize the grid size (m)
-     */
-    static BaseShape createGridShape(GridTopology topology, float gridSize) {
-        float size = (float) (max(topology.width(), topology.height()) * topology.cellSize());
-        return createGridShape(size, gridSize);
     }
 
     static BaseShape createGridShape(SquareGridTopology topology, float gridSize) {

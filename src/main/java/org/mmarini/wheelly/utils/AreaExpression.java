@@ -28,8 +28,6 @@
 
 package org.mmarini.wheelly.utils;
 
-import org.mmarini.wheelly.perception.GridTopology;
-
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -37,10 +35,8 @@ import java.util.List;
 import java.util.function.IntFunction;
 import java.util.function.IntPredicate;
 import java.util.function.Predicate;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import static java.lang.Math.abs;
 import static java.util.Objects.requireNonNull;
 import static org.mmarini.wheelly.utils.QVect.from;
 
@@ -92,24 +88,6 @@ public interface AreaExpression {
     static AreaExpression angle(Point2D.Float a, Angle direction, Angle width) {
         return and(rightHalfPlane(a, direction.sub(width)),
                 rightHalfPlane(a, direction.add(width).opposite()));
-    }
-
-    /**
-     * Returns the angle area from center to the given direction and field of view with the given lateral band
-     *
-     * @param center    the point
-     * @param direction the direction
-     * @param fov       the field of view
-     * @param size      the size of lateral bend (m)
-     */
-    static AreaExpression angle(Point2D.Float center, Angle direction, Angle fov, float size) {
-        Angle halfFov = fov.div(2);
-        Angle rightDir = direction.sub(halfFov);
-        Point2D.Float rightPoint = rightDir.add(Angle.DEG270).at(center, size);
-        Angle leftDir = direction.add(halfFov);
-        Point2D.Float leftPoint = leftDir.add(Angle.DEG90).at(center, size);
-        return and(rightHalfPlane(rightPoint, rightDir),
-                rightHalfPlane(leftPoint, leftDir.opposite()));
     }
 
     /**
@@ -278,42 +256,6 @@ public interface AreaExpression {
     }
 
     /**
-     * Returns the area of the radial sensor
-     *
-     * @param from        the sensor location
-     * @param direction   the direction
-     * @param fov         the field of view
-     * @param minDistance the minimum distance (m)
-     * @param maxDistance the maximum distance (m)
-     */
-    static AreaExpression radialSensorArea(Point2D.Float from, Angle direction, Angle fov, float minDistance, float maxDistance) {
-        return AreaExpression.and(
-                AreaExpression.angle(from, direction, fov.div(2)),
-                AreaExpression.circle(from, maxDistance),
-                AreaExpression.not(
-                        AreaExpression.circle(from, minDistance)));
-    }
-
-    /**
-     * Returns the area of the radial sensor
-     *
-     * @param from        the sensor location
-     * @param direction   the direction
-     * @param fov         the field of view
-     * @param size        the lateral band size (m)
-     * @param innerRadius the radius of sensitive inner area (m)
-     * @param outerRadius the radius of sensitive outer area (m)
-     */
-    static AreaExpression radialSensorArea(Point2D.Float from, Angle direction, Angle fov, float size, float innerRadius, float outerRadius) {
-        return AreaExpression.and(
-                AreaExpression.angle(from, direction, fov, size),
-                AreaExpression.rightHalfPlane(from, direction.add(Angle.DEG270)),
-                AreaExpression.circle(from, outerRadius),
-                AreaExpression.not(
-                        AreaExpression.circle(from, innerRadius)));
-    }
-
-    /**
      * Returns the rectangular area from point A to point B for the given half width
      *
      * @param a         A point
@@ -324,7 +266,7 @@ public interface AreaExpression {
         Angle direction = Angle.direction(a, b);
         Angle left = direction.add(Angle.DEG270);
         Point2D.Float leftPoint = new Point2D.Float(
-                a.x+ left.sin() * halfWidth,
+                a.x + left.sin() * halfWidth,
                 a.y + left.cos() * halfWidth
         );
         Point2D.Float rightPoint = new Point2D.Float(
@@ -347,157 +289,6 @@ public interface AreaExpression {
     static AreaExpression.Leaf rightHalfPlane(Point2D.Float point, Angle direction) {
         QVect matrix = QVect.line(point, direction);
         return ineq(matrix);
-    }
-
-    /**
-     * Returns the area expression of the segment with round cap
-     *
-     * @param end1      the first segment end
-     * @param end2      the second segment end
-     * @param halfWidth the segment half width (m)
-     */
-    static AreaExpression roundSegment(Point2D.Float end1, Point2D.Float end2, float halfWidth) {
-        return AreaExpression.or(
-                rectangle(end1, end2, halfWidth),
-                circle(end1, halfWidth),
-                circle(end2, halfWidth)
-        );
-    }
-
-    /**
-     * Returns the indices of cells intersected by segment from given extremes
-     *
-     * @param topology the grid topology
-     * @param p0       the extreme
-     * @param p1       the extreme
-     */
-    static IntStream segment(GridTopology topology, Point2D.Float p0, Point2D.Float p1) {
-        if (p0.equals(p1)) {
-            int idx = topology.indexOf(p0);
-            return idx >= 0 ? IntStream.of(idx) : IntStream.empty();
-        }
-        float dx = p1.x- p0.x;
-        float dy = p1.y - p0.y;
-        int w = topology.width();
-        IntStream.Builder builder = IntStream.builder();
-        if (abs(dx) >= abs(dy)) {
-            // Scan horizontally along x
-            if (dx < 0) {
-                Point2D.Float tmp = p1;
-                p1 = p0;
-                p0 = tmp;
-                dy = -dy;
-            }
-            int idx = topology.indexOf(p0);
-            if (idx >= 0) {
-                builder.add(idx);
-            }
-            int i = idx % w;
-            int j = idx / w;
-            float grid = topology.cellSize();
-            float ox = -w * grid / 2;
-            float oy = -topology.height() * grid / 2;
-            float x0 = p0.x;
-            float y0 = p0.y;
-            float x1 = p1.x;
-            float y1 = p1.y;
-            float m = (y1 - y0) / (x1 - x0);
-            float p = -x0 * m + y0;
-            for (; ; ) {
-                i++;
-                // Compute x left edge
-                float x = i * grid + ox;
-                if (x > x1) {
-                    break;
-                }
-                x = (i + 1) * grid + ox;
-                // Compute y intersection
-                float y = x * m + p;
-                if (topology.contains(j, i)) {
-                    builder.add(i + j * w);
-                }
-                if (dy >= 0) {
-                    // Compute upper y edge
-                    float yc = (j + 1) * grid + oy;
-                    if (y >= yc) {
-                        // intersect in upper cell
-                        j++;
-                        if (topology.contains(j, i)) {
-                            builder.add(i + j * w);
-                        }
-                    }
-                } else {
-                    // Compute lower y edge
-                    float yc = j * grid + oy;
-                    if (y <= yc) {
-                        // intersect in upper cell
-                        j--;
-                        if (topology.contains(j, i)) {
-                            builder.add(i + j * w);
-                        }
-                    }
-                }
-            }
-        } else {
-            // Scan vertically along y
-            if (dy < 0) {
-                Point2D.Float tmp = p1;
-                p1 = p0;
-                p0 = tmp;
-                dx = -dx;
-            }
-            int idx = topology.indexOf(p0);
-            if (idx >= 0) {
-                builder.add(idx);
-            }
-            int i = idx % w;
-            int j = idx / w;
-            float grid = topology.cellSize();
-            float ox = -w * grid / 2;
-            float oy = -topology.height() * grid / 2;
-            float x0 = p0.x;
-            float y0 = p0.y;
-            float x1 = p1.x;
-            float y1 = p1.y;
-            float m = (x1 - x0) / (y1 - y0);
-            float p = -y0 * m + x0;
-            for (; ; ) {
-                j++;
-                // Compute y upper edge
-                float y = j * grid + oy;
-                if (y > y1) {
-                    break;
-                }
-                y = (j + 1) * grid + oy;
-                // Compute x intersection
-                float x = y * m + p;
-                if (topology.contains(j, i)) {
-                    builder.add(i + j * w);
-                }
-                if (dx >= 0) {
-                    // Compute left x edge
-                    float xc = (i + 1) * grid + ox;
-                    if (x >= xc) {
-                        // intersect in upper cell
-                        i++;
-                        if (topology.contains(j, i)) {
-                            builder.add(i + j * w);
-                        }
-                    }
-                } else {
-                    // Compute right x edge
-                    float xc = i * grid + ox;
-                    if (x <= xc) {
-                        // intersect in upper cell
-                        i--;
-                        if (topology.contains(j, i)) {
-                            builder.add(i + j * w);
-                        }
-                    }
-                }
-            }
-        }
-        return builder.build();
     }
 
     /**

@@ -40,10 +40,7 @@ import org.jbox2d.collision.shapes.CircleShape;
 import org.jbox2d.common.Vec2;
 import org.jbox2d.dynamics.*;
 import org.jbox2d.dynamics.contacts.Contact;
-import org.mmarini.wheelly.utils.Angle;
-import org.mmarini.wheelly.utils.AreaExpression;
-import org.mmarini.wheelly.utils.Utils;
-import org.mmarini.wheelly.utils.WheellyJsonSchemas;
+import org.mmarini.wheelly.utils.*;
 import org.mmarini.yaml.Locator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -368,14 +365,20 @@ public class SimRobot implements RobotApi {
     }
 
     /**
-     * Generates a structural radial geometric bounding region representing the current active
-     * vision matrix field of view tracking ahead of the camera sensor hardware.
+     * Builds a spatial predicate representing the effective detection region of the robot's camera.
+     * <p>
+     * The region forms an annular sector originating at {@link #cameraLocation()} and pointing
+     * along {@link #headAbsDirection()}, spanning the camera's field of view with a lateral
+     * clearance margin of {@code DEFAULT_OBSTACLE_RADIUS}, an inner blind-spot radius of
+     * {@code ROBOT_RADIUS}, and an outer range limit defined by {@link RobotSpec#maxRadarDistance()}.
+     * </p>
      *
-     * @return the initialised {@link AreaExpression} representing the spatial cone area slice covered by the camera sensor
+     * @return a {@link Predicate} that evaluates to {@code true} for coordinates inside the camera detection area
+     * @see GeometryPredicates#inAnnularSector(Point2D.Float, Angle, Angle, float, float, float)
      */
-    public AreaExpression cameraSensorArea() {
+    public Predicate<Point2D.Float> cameraSensorArea() {
         RobotSpec robotSpec = robotSpec();
-        return AreaExpression.radialSensorArea(
+        return GeometryPredicates.inAnnularSector(
                 cameraLocation(),
                 headAbsDirection(),
                 robotSpec.cameraFOV(),
@@ -418,10 +421,9 @@ public class SimRobot implements RobotApi {
 
         // Finds the nearest obstacle in front lidar range
         float currentFrontDistance;
-        AreaExpression.Parser frontParser = frontLidarArea()
-                .createParser();
+        Predicate<Point2D.Float> frontFilter = frontLidarArea();
         Obstacle nearestFrontObstacle = obstacleMap.stream()
-                .filter(o -> frontParser.test(o.centre()))
+                .filter(o -> frontFilter.test(o.centre()))
                 .min(Comparator.comparingDouble(o -> o.centre().distanceSq(position)))
                 .orElse(null);
         if (nearestFrontObstacle != null) {
@@ -435,9 +437,9 @@ public class SimRobot implements RobotApi {
 
         // Finds the nearest obstacle in front lidar range
         float currentRearDistance;
-        AreaExpression.Parser rearParser = rearLidarArea().createParser();
+        Predicate<Point2D.Float> rearFilter = rearLidarArea();
         Obstacle nearestRearObstacle = obstacleMap.stream()
-                .filter(o -> rearParser.test(o.centre()))
+                .filter(o -> rearFilter.test(o.centre()))
                 .min(Comparator.comparingDouble(o -> o.centre().distanceSq(position)))
                 .orElse(null);
         if (nearestRearObstacle != null) {
@@ -609,13 +611,19 @@ public class SimRobot implements RobotApi {
     }
 
     /**
-     * Formulates a structural geometric bounding sector tracking the absolute range
-     * matrix slice mapped directly ahead of the front lidar sensor hardware component.
+     * Builds a spatial predicate representing the effective detection region of the front LiDAR sensor.
+     * <p>
+     * The region is modelled as an annular sector originating at {@link #frontLidarLocation()} and
+     * oriented along {@link #headAbsDirection()}, spanning the LiDAR's field of view with a lateral
+     * clearance margin and inner exclusion radius of {@code DEFAULT_OBSTACLE_RADIUS}, and an outer
+     * range limit of {@link RobotSpec#maxRadarDistance()} extended by {@code DEFAULT_OBSTACLE_RADIUS}.
+     * </p>
      *
-     * @return the newly constructed front lidar {@link AreaExpression} spatial matrix
+     * @return a {@link Predicate} returning {@code true} for coordinates inside the front LiDAR detection area
+     * @see GeometryPredicates#inAnnularSector(Point2D.Float, Angle, Angle, float, float, float)
      */
-    private AreaExpression frontLidarArea() {
-        return AreaExpression.radialSensorArea(
+    private Predicate<Point2D.Float> frontLidarArea() {
+        return GeometryPredicates.inAnnularSector(
                 frontLidarLocation(), headAbsDirection(), config.robotSpec().lidarFOV(),
                 DEFAULT_OBSTACLE_RADIUS,
                 DEFAULT_OBSTACLE_RADIUS,
@@ -1080,14 +1088,20 @@ public class SimRobot implements RobotApi {
     }
 
     /**
-     * Formulates a structural geometric bounding sector tracking the absolute range
-     * matrix slice mapped directly behind the rear lidar sensor hardware component.
+     * Builds a spatial predicate representing the effective detection region of the rear LiDAR sensor.
+     * <p>
+     * The region is modelled as an annular sector originating at {@link #rearLidarLocation()} and
+     * oriented opposite to {@link #headAbsDirection()}, spanning the LiDAR's field of view with a
+     * lateral clearance margin and inner exclusion radius of {@code DEFAULT_OBSTACLE_RADIUS}, and an
+     * outer range limit of {@link RobotSpec#maxRadarDistance()} extended by {@code DEFAULT_OBSTACLE_RADIUS}.
+     * </p>
      *
-     * @return the newly constructed rear lidar {@link AreaExpression} spatial matrix
+     * @return a {@link Predicate} returning {@code true} for coordinates inside the rear LiDAR detection area
+     * @see GeometryPredicates#inAnnularSector(Point2D.Float, Angle, Angle, float, float, float)
      */
-    public AreaExpression rearLidarArea() {
+    public Predicate<Point2D.Float> rearLidarArea() {
         RobotSpec robotSpec = robotSpec();
-        return AreaExpression.radialSensorArea(
+        return GeometryPredicates.inAnnularSector(
                 rearLidarLocation(), headAbsDirection().opposite(), robotSpec.lidarFOV(),
                 DEFAULT_OBSTACLE_RADIUS,
                 DEFAULT_OBSTACLE_RADIUS,
@@ -1218,8 +1232,7 @@ public class SimRobot implements RobotApi {
         Point2D.Float cameraLocation = location();
         Angle cameraAzimuth = direction().add(headDirection);
         // Extracts the obstacles intersecting the camera fov
-        Predicate<Point2D.Float> areaParser = cameraSensorArea()
-                .createParser()::test;
+        Predicate<Point2D.Float> areaParser = cameraSensorArea();
         Point2D.Float markerLocation = obstacleMap.stream()
                 .filter(o -> o.label() != null)
                 .map(Obstacle::centre)

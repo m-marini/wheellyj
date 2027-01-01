@@ -32,6 +32,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import org.mmarini.wheelly.robots.CorrelatedCameraEvent;
 import org.mmarini.wheelly.robots.RobotSpec;
 import org.mmarini.wheelly.utils.Angle;
+import org.mmarini.wheelly.utils.GeometryPredicates;
 import org.mmarini.yaml.Locator;
 
 import java.awt.geom.Point2D;
@@ -40,11 +41,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static java.lang.Math.min;
 import static java.util.Objects.requireNonNull;
-import static org.mmarini.wheelly.utils.AreaExpression.*;
 
 /**
  * Computes the label marker locator
@@ -90,20 +91,9 @@ public record MarkerLocator(float locationDecay, float cleanDecay, long correlat
         return create(decay, cleanDecay, correlationInterval, markerSize, minNumberEvents);
     }
 
-    /**
-     * Returns the cleaning area.
-     * It is a circular sector of the given angle directed to the given direction of given radius
-     *
-     * @param centre    the centre of the area
-     * @param direction the direction of area
-     * @param radius    the signal distance (m)
-     * @param fov       the field of view
-     */
-    private static Parser createCleaningArea(Point2D.Float centre, Angle direction, float radius, Angle fov) {
-        return and(
-                circle(centre, radius),
-                angle(centre, direction, fov.div(2))
-        ).createParser();
+    private static Predicate<Point2D.Float> createCleaningArea(Point2D.Float centre, Angle direction, float radius, Angle fov) {
+        return GeometryPredicates.circle(centre, radius).and(
+                GeometryPredicates.inFov(centre, direction, fov));
     }
 
     /**
@@ -147,17 +137,17 @@ public record MarkerLocator(float locationDecay, float cleanDecay, long correlat
      * @param map       the map of marker
      * @param centre    the centre of cleaning area
      * @param direction the direction of cleaning area
-     * @param fov       the receptive sensor angle
+     * @param fov       the receptive sensor angle (rad)
      * @param time      the current time (ms)
      */
     private Map<Integer, FiducialMarker> filterCleaningArea(Map<Integer, FiducialMarker> map,
                                                             Point2D.Float centre, Angle direction, float distance,
                                                             Angle fov, long time) {
         List<FiducialMarker> markers = map.values().stream().toList();
-        Parser parser = createCleaningArea(centre, direction, distance, fov);
+        Predicate<Point2D.Float> filter = createCleaningArea(centre, direction, distance, fov);
         return markers.stream()
                 .map(marker -> {
-                    if (parser.test(marker.location())) {
+                    if (filter.test(marker.location())) {
                         // clean marker
                         long dt = time - marker.cleanTime();
                         float alpha = min(dt / cleanDecay, 1);

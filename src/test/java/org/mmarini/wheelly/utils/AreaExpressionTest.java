@@ -31,9 +31,7 @@ package org.mmarini.wheelly.utils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.mmarini.RandomArgumentsGenerator;
 import org.mmarini.wheelly.perception.GridTopology;
 
 import java.awt.geom.Point2D;
@@ -41,20 +39,15 @@ import java.io.IOException;
 import java.util.List;
 import java.util.function.IntPredicate;
 import java.util.function.Predicate;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import static java.lang.Math.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mmarini.Matchers.pointCloseTo;
 import static org.mmarini.wheelly.TestFunctions.ArgumentJsonParser.allIndicesByValue;
 import static org.mmarini.wheelly.TestFunctions.jsonFileArguments;
-import static org.mmarini.wheelly.robots.Obstacle.DEFAULT_OBSTACLE_RADIUS;
-import static org.mmarini.wheelly.robots.RobotSpec.*;
 import static org.mmarini.wheelly.utils.AreaExpression.*;
-import static org.mmarini.wheelly.utils.Utils.MM;
 
 class AreaExpressionTest {
 
@@ -63,34 +56,6 @@ class AreaExpressionTest {
     public static final float GRID_SIZE = 1;
     public static final GridTopology GRID_TOPOLOGY = GridTopology.create(new Point2D.Float(), WIDTH, HEIGHT, GRID_SIZE);
     public static final int SEED = 1234;
-    public static final float MAX_RADIAL_DISTANCE = 1.0f;
-    // distance between the centre and the sized centre
-    static final float CENTRES_DISTANCE = DEFAULT_OBSTACLE_RADIUS / (float) sin(toRadians((float) DEFAULT_LIDAR_FOV_DEG / 2));
-    /**
-     * <pre>
-     *  C      B
-     *  +---+
-     *  |\  |
-     *  \ \ |
-     *   \ \+ O
-     *    \ |
-     *     \|
-     *      + A
-     *
-     *  OA = CENTRES_DISTANCE
-     *  OC = MAX_RADAR_DISTANCE
-     *  ^BOC = DEFAULT_LIFAR_FOV / 2
-     *  AC^2 = AB^2 + BC^2
-     *  AB = OA + OB
-     *  BC = OC sin(alpha)
-     *  OB = OC cos(alpha)
-     *  BC = OA + OB
-     *  AC = sqrt(OA^2 + OC^2 + 2 OA OC cos(alpha))
-     * </pre>
-     */
-    static final float MAX_RADIAL_DISTANCE1 = (float) sqrt(MAX_RADAR_DISTANCE * MAX_RADIAL_DISTANCE
-            + CENTRES_DISTANCE * CENTRES_DISTANCE
-            + 2 * CENTRES_DISTANCE * MAX_RADAR_DISTANCE * cos((float) DEFAULT_LIDAR_FOV_DEG / 2));
 
     public static Stream<Arguments> andNotTestDataset() throws IOException {
         return jsonFileArguments("/org/mmarini/wheelly/apis/AreaExpressionTest/andNotTest.yml")
@@ -133,56 +98,6 @@ class AreaExpressionTest {
                 .addFloat("y0")
                 .addFloat("radius")
                 .parse();
-    }
-
-    public static Stream<Arguments> dataRadialBehind() {
-        return RandomArgumentsGenerator.create(SEED)
-                .uniform(-1.0f, 1.0f, 17) // x
-                .uniform(-1.0f, 1.0f, 17) // y
-                .uniform(0, 359) // dirDeg
-                .uniform(DEFAULT_LIDAR_FOV_DEG / 2 + 1, 360 - DEFAULT_LIDAR_FOV_DEG / 2 - 1) // ptDir
-                .exponential(max(ROBOT_RADIUS, DEFAULT_OBSTACLE_RADIUS) + MM, MAX_RADIAL_DISTANCE1, 17) // ptDist
-                .build(100);
-    }
-
-    public static Stream<Arguments> dataRadialFar() {
-        return RandomArgumentsGenerator.create(SEED)
-                .uniform(-1.0f, 1.0f, 17) // x
-                .uniform(-1.0f, 1.0f, 17) // y
-                .uniform(0, 359) // dirDeg
-                .uniform(0, 359) // ptDir
-                .exponential(MAX_RADIAL_DISTANCE1 + 2 * MM, 3.0f, 17) // ptDist
-                .build(100);
-    }
-
-    public static Stream<Arguments> dataRadialInner() {
-        return RandomArgumentsGenerator.create(SEED)
-                .uniform(-1.0f, 1.0f, 17) // x
-                .uniform(-1.0f, 1.0f, 17) // y
-                .uniform(0, 359) // dirDeg
-                .uniform(-DEFAULT_LIDAR_FOV_DEG / 2 + 1, DEFAULT_LIDAR_FOV_DEG / 2 - 1) // ptDir
-                .exponential(ROBOT_RADIUS, MAX_RADAR_DISTANCE - 10 * MM, 17) // ptDist
-                .build(100);
-    }
-
-    public static Stream<Arguments> dataRadialNear() {
-        return RandomArgumentsGenerator.create(SEED)
-                .uniform(-1.0f, 1.0f, 17) // x
-                .uniform(-1.0f, 1.0f, 17) // y
-                .uniform(0, 359) // dirDeg
-                .uniform(0, 359) // ptDir
-                .uniform(0.08f, DEFAULT_OBSTACLE_RADIUS - MM, 17) // ptDist
-                .build(100);
-    }
-
-    public static Stream<Arguments> dataRadialRight() {
-        return RandomArgumentsGenerator.create(SEED)
-                .uniform(-1.0f, 1.0f, 17) // x
-                .uniform(-1.0f, 1.0f, 17) // y
-                .uniform(-180, 179) // dirDeg
-                .uniform(DEFAULT_LIDAR_FOV_DEG / 2 + 1, 179) // ptDir
-                .exponential(max(ROBOT_RADIUS, DEFAULT_OBSTACLE_RADIUS) + MM, MAX_RADIAL_DISTANCE1, 17) // ptDist
-                .build(100);
     }
 
     public static Stream<Arguments> notTestDataset() throws IOException {
@@ -431,74 +346,5 @@ class AreaExpressionTest {
 
         // Then ...
         assertEquals(expected, result);
-    }
-
-    @ParameterizedTest(name = "[{index}] O({0},{1}) R{2}, P {3} DEG, D {4} m")
-    @MethodSource("dataRadialInner")
-    void testRadialInner(float x, float y, int dirDeg, int ptDir, float ptDist) {
-        Point2D.Float centre = new Point2D.Float(x, y);
-        Angle dir = Angle.fromDeg(dirDeg);
-        AreaExpression exp = radialSensorArea(centre,
-                dir, Angle.fromDeg(DEFAULT_LIDAR_FOV_DEG),
-                DEFAULT_OBSTACLE_RADIUS, ROBOT_RADIUS, MAX_RADAR_DISTANCE);
-        // sized centre
-        Point2D.Float p0 = dir.opposite().at(centre, CENTRES_DISTANCE);
-        // target point
-        Point2D.Float p = dir.add(Angle.fromDeg(ptDir)).at(p0, ptDist + CENTRES_DISTANCE);
-        assertTrue(exp.createParser().test(p));
-    }
-
-    @ParameterizedTest(name = "[{index}] O({0},{1}) R{2} P{3},D{4}")
-    @MethodSource({
-            "dataRadialNear",
-            "dataRadialFar",
-            "dataRadialBehind",
-    })
-    void testRadialOuter(float x, float y, int dirDeg, int ptDir, float ptDist) {
-        Point2D.Float centre = new Point2D.Float(x, y);
-        Angle dir = Angle.fromDeg(dirDeg);
-        AreaExpression exp = radialSensorArea(centre,
-                dir, Angle.fromDeg(DEFAULT_LIDAR_FOV_DEG),
-                DEFAULT_OBSTACLE_RADIUS,
-                DEFAULT_OBSTACLE_RADIUS, MAX_RADAR_DISTANCE);
-        // sized centre
-        Point2D.Float p0 = dir.opposite().at(centre, CENTRES_DISTANCE);
-        // target point
-        Point2D.Float p = dir.add(Angle.fromDeg(ptDir)).at(p0, ptDist + CENTRES_DISTANCE);
-
-        assertFalse(exp.createParser().test(p));
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-            "-3.9,-3.9,  -3.9,-3.9,  0,-1,-1,-1,-1,-1,-1,-1,-1",
-            "-2.5,-2.2,  2.5,-2.2,   9,10,11,12,13,14,-1,-1,-1",
-            "2.5,-2.2,  -2.5,-2.2,   9,10,11,12,13,14,-1,-1,-1",
-            "-2.5,-2.5, -0.5,-1.5,   9,10,18,19,-1,-1,-1,-1,-1",
-            "-0.5,-1.5, -2.5,-2.5,   9,10,18,19,-1,-1,-1,-1,-1",
-            "-2.5,-2.5, -0.5,-3.5,   9,10,2,3,-1,-1,-1,-1,-1",
-            "-0.5,-3.5, -2.5,-2.5,   9,10,2,3,-1,-1,-1,-1,-1",
-            "0.75,-0.25, 2.75,1.75, 28,29,37,38,46,-1,-1,-1,-1",
-            "0.5,-3.5,    0.5,0.5,   4,12,20,28,36,-1,-1,-1,-1",
-            "0.5,0.5,     0.5,-3.5,  4,12,20,28,36,-1,-1,-1,-1",
-            "-2.5,-1.5,  -1.5,0.5,    17,25,26,34,-1,-1,-1,-1,-1",
-            "-1.5,0.5,   -2.5,-1.5,   17,25,26,34,-1,-1,-1,-1,-1",
-            "-2.5,-1.5,  -3.5,0.5,    17,25,24,32,-1,-1,-1,-1,-1",
-            "-3.5,0.5,   -2.5,-1.5,   17,25,24,32,-1,-1,-1,-1,-1",
-    })
-    void testSegment(float x0, float y0, float x1, float y1, int c0, int c1, int c2, int c3, int c4, int c5, int c6, int c7, int c8) {
-        // Given a grid topology
-        // and the extremes of a segment
-        Point2D.Float p0 = new Point2D.Float(x0, y0);
-        Point2D.Float p1 = new Point2D.Float(x1, y1);
-
-        // When computes the intersection cells
-        int[] cells = AreaExpression.segment(GRID_TOPOLOGY, p0, p1).toArray();
-
-        // Then should return the intersected cells
-        int[] expected = IntStream.of(c0, c1, c2, c3, c4, c5, c6, c7, c8)
-                .filter(x -> x >= 0)
-                .toArray();
-        assertArrayEquals(expected, cells);
     }
 }

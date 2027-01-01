@@ -31,7 +31,11 @@ package org.mmarini.wheelly.utils;
 import java.awt.geom.Point2D;
 import java.util.function.Predicate;
 
+import static org.mmarini.wheelly.utils.Angle.DEG270;
+import static org.mmarini.wheelly.utils.Angle.DEG90;
+
 public interface GeometryPredicates {
+
     static Predicate<Point2D.Float> box(Point2D.Float centre, float width, float height) {
         return box(centre.x - width / 2, centre.x + width / 2, centre.y - height / 2, centre.y + height / 2);
     }
@@ -103,10 +107,92 @@ public interface GeometryPredicates {
      * @return a {@link GeometryPredicates} representing the defined closed half-plane
      */
     static Predicate<Point2D.Float> halfPlane(float x, float y, Angle normalAngle) {
-        float a = (float) normalAngle.sin();
-        float b = (float) normalAngle.cos();
+        float a = normalAngle.sin();
+        float b = normalAngle.cos();
         float c = -(a * x + b * y);
         return halfPlane(a, b, c);
+    }
+
+    /**
+     * Creates a spatial predicate that tests whether a point lies within a forward-facing
+     * annular sector (a ring-shaped wedge bounded by inner and outer radii).
+     * <p>
+     * The region is defined as the intersection of:
+     * <ul>
+     *   <li>the expanded field-of-view sector {@link #inFov(Point2D.Float, Angle, Angle, float)},</li>
+     *   <li>the forward half-plane {@link #halfPlane(Point2D.Float, Angle)} at {@code from} along {@code direction},</li>
+     *   <li>the outer bounding circle of radius {@code outerRadius}, and</li>
+     *   <li>the exterior of the inner exclusion circle of radius {@code innerRadius}.</li>
+     * </ul>
+     *
+     * @param from        the centre coordinates of the annular sector
+     * @param direction   the central heading {@link Angle} of the sector
+     * @param fov         the total angular width of the field of view
+     * @param size        the outward perpendicular margin applied to the lateral sector boundaries
+     * @param innerRadius the inner exclusion radius (blind-spot distance from {@code from})
+     * @param outerRadius the maximum outer radius of the sector
+     * @return a {@link Predicate} returning {@code true} if a point lies within the annular sector
+     * @throws NullPointerException if {@code from}, {@code direction}, or {@code fov} is {@code null}
+     */
+    static Predicate<Point2D.Float> inAnnularSector(Point2D.Float from, Angle direction, Angle fov, float size, float innerRadius, float outerRadius) {
+        return inFov(from, direction, fov, size).and(
+                halfPlane(from, direction)).and(
+                circle(from, outerRadius)).and(
+                circle(from, innerRadius).negate());
+    }
+
+    /**
+     * Creates a predicate that determines whether a given point lies within a
+     * two-dimensional field of view (FOV) sector.
+     * <p>
+     * The field of view is defined as an infinite angular wedge originating from
+     * the specified {@code centre}, symmetric around the {@code direction} vector,
+     * and spanning the total angular width given by {@code fov}. This is
+     * constructed as the intersection of two bounding half-planes.
+     *
+     * @param centre    the origin point (vertex) from which the field of view emanates
+     * @param direction the central orientation angle representing the line of sight
+     * @param fov       the total angular width of the field of view
+     * @return a {@link Predicate} returning {@code true} if a tested
+     * {@link Point2D.Float} falls within the angular bounds, or
+     * {@code false} otherwise
+     */
+    static Predicate<Point2D.Float> inFov(Point2D.Float centre, Angle direction, Angle fov) {
+        Angle halfFov = fov.div(2).abs();
+        Predicate<Point2D.Float> left = halfPlane(centre, direction.sub(halfFov).add(DEG90));
+        Predicate<Point2D.Float> right = halfPlane(centre, direction.add(halfFov).add(DEG270));
+        return fov.negative()
+                ? left.or(right)
+                : left.and(right);
+    }
+
+    /**
+     * Creates a spatial predicate that tests whether a point lies within a field-of-view (FOV)
+     * angular sector expanded by a lateral margin.
+     * <p>
+     * The region is defined as the intersection of two half-planes bounding the left and right
+     * edges of the sector centred at {@code center}, oriented along {@code direction} with angular
+     * width {@code fov}, and shifted outward by {@code size} perpendicular to each boundary ray.
+     * </p>
+     *
+     * @param center    the apex coordinates of the field-of-view sector
+     * @param direction the central heading {@link Angle} of the field of view
+     * @param fov       the total angular width of the field of view
+     * @param margin    the outward perpendicular margin applied to the sector boundaries
+     * @return a {@link Predicate} returning {@code true} if a point lies within the expanded FOV region
+     * @throws NullPointerException if {@code center}, {@code direction}, or {@code fov} is {@code null}
+     */
+    static Predicate<Point2D.Float> inFov(Point2D.Float center, Angle direction, Angle fov, float margin) {
+        Angle halfFov = fov.div(2).abs();
+        Angle rightDir = direction.sub(halfFov).add(DEG90);
+        Point2D.Float rightPoint = rightDir.opposite().at(center, margin);
+        Angle leftDir = direction.add(halfFov).add(DEG270);
+        Point2D.Float leftPoint = leftDir.opposite().at(center, margin);
+        Predicate<Point2D.Float> right = halfPlane(rightPoint, rightDir);
+        Predicate<Point2D.Float> left = halfPlane(leftPoint, leftDir);
+        return fov.negative()
+                ? right.or(left)
+                : right.and(left);
     }
 
     static Predicate<Point2D.Float> polygone(float thickness, Point2D.Float... vertices) {
@@ -168,9 +254,9 @@ public interface GeometryPredicates {
 
     static Predicate<Point2D.Float> segment(Point2D.Float from, Point2D.Float to, float thickness) {
         Angle angle0 = Angle.direction(from, to);
-        Angle angle90 = angle0.add(Angle.DEG90);
+        Angle angle90 = angle0.add(DEG90);
         Angle angle180 = angle0.opposite();
-        Angle angle270 = angle0.add(Angle.DEG270);
+        Angle angle270 = angle0.add(DEG270);
         Point2D.Float p90 = angle270.at(from, thickness / 2);
         Point2D.Float p270 = angle90.at(from, thickness / 2);
         return halfPlane(from, angle0)
