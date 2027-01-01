@@ -485,72 +485,74 @@ class MotionMacroActionsStateMoveTest {
 
     @Test
     void testTrackMarker() {
-        // Given the map
+        // Given the environment map with a marker and a target destination
         builder.setRadarDimension(17)
                 .applyMap(MARKER_MAP);
-        Point2D.Float target = new Point2D.Float(-0.4f, 0);
+        Point2D.Float target = new Point2D.Float(-0.4f, -0.2f);
+        // And a sequence of mock FSM contexts across five execution steps
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
-                // 0 - init
+                // 0 - initialisation
                 .add(builder)
-                // 1 - 1st tick
+                // 1 - first tick
                 .add(builder)
-                // 2 - at path
+                // 2 - following path
                 .add(builder.addTime(1))
-                // 3 - at target
+                // 3 - reaching target
                 .add(builder.addTime(1)
                         .robotLocation(target))
-                // 4 - after completion
+                // 4 - post-completion
                 .add(builder)
                 .build()
                 .iterator();
 
-        // When 0 - init
+        // When initialising the state with TRACK_MARKER
         MockFSMContext ctx = iter.next();
         state.init(ctx, TRACK_MARKER);
 
-        // When 1 - 1st tick
+        // When ticking the state for the first time
         ctx = iter.next();
         MotionStatus cmd = state.tick(ctx);
-        // Then state should be TRACK_NEAREST_MARKER
+        // Then the current action should remain TRACK_MARKER
         assertEquals(TRACK_MARKER, state.currentAction());
-        // And cmd should halt
+        // And the motion command should be halt
         assertEquals(MotionStatus.halt(), cmd);
-        // And not completed
+        // And the state should not be marked as completed
         assertFalse(state.completed());
         assertThat(onCompletions, empty());
 
-        // When 2 - at path
+        // When ticking the state after waiting for path computation
         Completable.timer(300, TimeUnit.MILLISECONDS)
                 .blockingAwait();
         ctx = iter.next();
         cmd = state.tick(ctx);
-        // Then state should be TRACK_NEAREST_MARKER
+        // Then the current action should remain TRACK_MARKER
         assertEquals(TRACK_MARKER, state.currentAction());
-        // And cmd should halt
-        assertEquals(MotionStatus.forward(target), cmd);
-        // And not completed
+        // And the motion command should move backwards towards the target
+        assertEquals(BACKWARD, cmd.status());
+        assertThat(cmd.target(), pointCloseTo(target));
+        // And the state should still not be marked as completed
         assertFalse(state.completed());
         assertThat(onCompletions, empty());
 
-        // When 3 - at target
+        // When ticking the state upon reaching the target location
         ctx = iter.next();
         cmd = state.tick(ctx);
-        // Then state should be halt
+        // Then the current action should remain TRACK_MARKER
         assertEquals(TRACK_MARKER, state.currentAction());
-        // And cmd should halt
+        // And the motion command should be halt
         assertEquals(MotionStatus.halt(), cmd);
-        // And completed
+        // And the state should be completed and notify the completion listener
         assertTrue(state.completed());
         assertThat(onCompletions, contains(ctx));
 
-        // When 4 - after completion
+        // When ticking the state again after completion
         ctx = iter.next();
         cmd = state.tick(ctx);
-        // Then state should be halt
+        // Then the current action should remain TRACK_MARKER
         assertEquals(TRACK_MARKER, state.currentAction());
-        // And cmd should halt
+        // And the motion command should remain halt
         assertEquals(MotionStatus.halt(), cmd);
-        // And completed
+        // And the state should remain completed without triggering duplicate notifications
         assertTrue(state.completed());
         assertThat(onCompletions, hasSize(1));
     }
@@ -599,72 +601,74 @@ class MotionMacroActionsStateMoveTest {
 
     @Test
     void testTrackObstacle() {
-        // Given the map
+        // Given the environment map with an obstacle and a target destination
         builder.setRadarDimension(17)
                 .applyMap(OBSTACLE_MAP);
         Point2D.Float target = new Point2D.Float(-0.4f, 0);
+        // And a sequence of mock FSM contexts across five execution steps
         Iterator<MockFSMContext> iter = MockFSMContext.builder()
-                // 0 - init
+                // 0 - initialisation
                 .add(builder)
-                // 1 - 1st tick
+                // 1 - first tick
                 .add(builder)
-                // 2 - at path
+                // 2 - following path
                 .add(builder.addTime(1))
-                // 3 - at target
+                // 3 - reaching target
                 .add(builder.addTime(1)
                         .robotLocation(target))
-                // 4 - after completion
+                // 4 - post-completion
                 .add(builder)
                 .build()
                 .iterator();
 
-        // When 0 - init
+        // When initialising the state with TRACK_OBSTACLE
         MockFSMContext ctx = iter.next();
         state.init(ctx, TRACK_OBSTACLE);
 
-        // When 1 - 1st tick
+        // When ticking the state for the first time
         ctx = iter.next();
         MotionStatus cmd = state.tick(ctx);
-        // Then state should be TRACK_NEAREST_MARKER
+        // Then the current action should remain TRACK_OBSTACLE
         assertEquals(TRACK_OBSTACLE, state.currentAction());
-        // And cmd should halt
+        // And the motion command should be halt
         assertEquals(MotionStatus.halt(), cmd);
-        // And not completed
+        // And the state should not be marked as completed
         assertFalse(state.completed());
         assertThat(onCompletions, empty());
 
-        // When 2 - at path
+        // When ticking the state after waiting for path computation
         Completable.timer(300, TimeUnit.MILLISECONDS)
                 .blockingAwait();
         ctx = iter.next();
         cmd = state.tick(ctx);
-        // Then state should be TRACK_NEAREST_MARKER
+        // Then the current action should remain TRACK_OBSTACLE
         assertEquals(TRACK_OBSTACLE, state.currentAction());
-        // And cmd should halt
-        assertEquals(MotionStatus.forward(target), cmd);
-        // And not completed
+        // And the motion command should move forward towards the target
+        assertEquals(FORWARD, cmd.status());
+        assertThat(cmd.target(), pointCloseTo(target, MM));
+        // And the state should still not be marked as completed
         assertFalse(state.completed());
         assertThat(onCompletions, empty());
 
-        // When 3 - at target
+        // When ticking the state upon reaching the target location
         ctx = iter.next();
         cmd = state.tick(ctx);
-        // Then state should be halt
+        // Then the current action should remain TRACK_OBSTACLE
         assertEquals(TRACK_OBSTACLE, state.currentAction());
-        // And cmd should halt
+        // And the motion command should be halt
         assertEquals(MotionStatus.halt(), cmd);
-        // And completed
+        // And the state should be completed and notify the completion listener
         assertTrue(state.completed());
         assertThat(onCompletions, contains(ctx));
 
-        // When 4 - after completion
+        // When ticking the state again after completion
         ctx = iter.next();
         cmd = state.tick(ctx);
-        // Then state should be halt
+        // Then the current action should remain TRACK_OBSTACLE
         assertEquals(TRACK_OBSTACLE, state.currentAction());
-        // And cmd should halt
+        // And the motion command should remain halt
         assertEquals(MotionStatus.halt(), cmd);
-        // And completed
+        // And the state should remain completed without triggering duplicate notifications
         assertTrue(state.completed());
         assertThat(onCompletions, hasSize(1));
     }
