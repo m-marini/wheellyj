@@ -38,7 +38,6 @@ import org.mmarini.RandomArgumentsGenerator;
 import org.mmarini.Tuple2;
 
 import java.awt.geom.Point2D;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -50,7 +49,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mmarini.Matchers.*;
 import static org.mmarini.Matchers.closeTo;
-import static org.mmarini.wheelly.TestFunctions.jsonFileArguments;
 import static org.mmarini.wheelly.utils.Angle.fromDeg;
 import static org.mmarini.wheelly.utils.Geometry.*;
 import static org.mmarini.wheelly.utils.Utils.MM;
@@ -59,38 +57,6 @@ class GeometryTest {
 
     public static final long SEED = 1234L;
     public static final int NUM_RANDOM_TEST_CASES = 30;
-
-    static Stream<Arguments> computeFilteredSafePointsDataset() throws IOException {
-        return jsonFileArguments("/org/mmarini/wheelly/apis/GeometryTest/computeFilteredSafePoints.yml")
-                .addPoint("center")
-                .addPoints("vertices")
-                .addPoints("expected")
-                .parse();
-    }
-
-    public static Stream<Arguments> computeInnerVerticesDataset() throws IOException {
-        return jsonFileArguments("/org/mmarini/wheelly/apis/GeometryTest/computeInnerVertices.yml")
-                .addPoint("center")
-                .addPoints("vertices")
-                .addPoints("expected")
-                .parse();
-    }
-
-    public static Stream<Arguments> computeSafePoint1Dataset() throws IOException {
-        return jsonFileArguments("/org/mmarini/wheelly/apis/GeometryTest/computeSafePoint1.yml")
-                .addPoint("center")
-                .addPoints("vertices")
-                .addPoint("expected")
-                .parse();
-    }
-
-    public static Stream<Arguments> computeSafePointDataset() throws IOException {
-        return jsonFileArguments("/org/mmarini/wheelly/apis/GeometryTest/computeSafePoint.yml")
-                .addPoint("center")
-                .addPoints("vertices")
-                .addPoint("expected")
-                .parse();
-    }
 
     public static Stream<Arguments> dataArcPoints() {
         return RandomArgumentsGenerator.create(SEED)
@@ -105,7 +71,7 @@ class GeometryTest {
      * Returns the dataset for test
      * centre, from, directionDeg, expected list
      */
-    public static Stream<Arguments> lineSquareProjectionsDataset() {
+    public static Stream<Arguments> dataLineSquareProjections() {
         return Stream.of(
                 Arguments.arguments(
                         new Point2D.Float(1, 1),
@@ -174,7 +140,7 @@ class GeometryTest {
     }
 
     @Test
-    void computeAllSafePoints() {
+    void testComputeAllSafePoints() {
         // Given ...
         Point2D.Float center = new Point2D.Float(0, 0);
         List<Point2D.Float> vertices = List.of(
@@ -201,7 +167,7 @@ class GeometryTest {
     }
 
     @Test
-    void computeCentroid() {
+    void testComputeCentroid() {
         List<Point2D.Float> vertices = List.of(
                 new Point2D.Float(-1, -1),
                 new Point2D.Float(-1, 1),
@@ -210,71 +176,6 @@ class GeometryTest {
         );
         Point2D.Float result = Geometry.computeCentroid(vertices);
         assertThat(result, pointCloseTo(0.25f, 0, 1e-3f));
-    }
-
-    @ParameterizedTest
-    @MethodSource("computeFilteredSafePointsDataset")
-    void computeFilteredSafePoints(Point2D.Float center, List<Point2D.Float> vertices, List<Point2D.Float> expected) {
-        // Given ...
-
-        // When ...
-        List<Tuple2<Point2D.Float, QVect>> result = Geometry.computeFilteredSafePoints(center, vertices).toList();
-
-        // Then ...
-        assertEquals(expected.size(), result.size());
-        for (int i = 0; i < expected.size(); i++) {
-            assertThat(result.get(i).v1(), pointCloseTo(expected.get(i), 1e-3f));
-        }
-    }
-
-    @ParameterizedTest
-    @MethodSource("computeInnerVerticesDataset")
-    void computeInnerVertices(Point2D.Float center, List<Point2D.Float> vertices, List<Point2D.Float> expected) {
-        // Given ...
-
-        // When ...
-        List<Point2D.Float> result = Geometry.computeInnerVertices(center, vertices).toList();
-
-        // Then ...
-        assertEquals(expected.size(), result.size());
-        for (int i = 0; i < expected.size(); i++) {
-            assertThat(result.get(i), pointCloseTo(expected.get(i), 1e-3f));
-        }
-    }
-
-    @ParameterizedTest
-    @MethodSource("computeSafePointDataset")
-    void computeSafePoint(Point2D.Float center,
-                          List<Point2D.Float> vertices,
-                          Point2D.Float expected) {
-
-        for (Point2D.Float vertex : vertices) {
-            assertThat(vertex.distance(center), lessThanOrEqualTo(3.001));
-        }
-
-        Point2D.Float result = Geometry.computeSafePoint(center, vertices);
-
-        assertThat(result, pointCloseTo(expected, 1e-3f));
-    }
-
-    @ParameterizedTest
-    @MethodSource("computeSafePoint1Dataset")
-    void computeSafePoint1(Point2D.Float center,
-                           List<Point2D.Float> vertices,
-                           Point2D.Float expected) {
-
-        for (Point2D.Float vertex : vertices) {
-            assertThat(vertex.distance(center), lessThanOrEqualTo(3.001));
-        }
-
-        List<Tuple2<Point2D.Float, Angle>> result1 = Geometry.computeAllSafePoints(center, vertices).toList();
-
-        Point2D.Float nearest = result1.getFirst().v1();
-        float minDistance = (float) nearest.distance(center);
-        vertices.stream().skip(1).forEach(p -> assertThat(p.distance(center), lessThanOrEqualTo(3.001 - minDistance)));
-
-        List<Point2D.Float> result3 = Geometry.computeInnerVertices(center, vertices).toList();
-        assertThat(result3, hasSize(10));
     }
 
     @ParameterizedTest
@@ -301,7 +202,7 @@ class GeometryTest {
             "0,1, 1, 90,30, 0,inf",
             "0,1, 1, -90,30, -inf,0",
     })
-    void horizontalIntersectTest(float xq, float yq, float y, float alpha, float dAlpha, String xl, String xr) {
+    void testHorizontalIntersect(float xq, float yq, float y, float alpha, float dAlpha, String xl, String xr) {
         float[] result = Geometry.horizontalArcIntersect(new Point2D.Float(xq, yq), y,
                 fromDeg(alpha), fromDeg(dAlpha));
         if ("inf".equals(xl)) {
@@ -344,7 +245,7 @@ class GeometryTest {
             "0,1, -110,10, -1,1, 0, false, 0,0, 0,0",
             "0,1, 110,10, -1,1, 0, false, 0,0, 0,0",
     })
-    void horizontalIntervalTest(float xq, float yq, float alpha, float dAlpha, float xl, float xr, float y, boolean exists, float xn, float yn, float xf, float yf) {
+    void testHorizontalInterval(float xq, float yq, float alpha, float dAlpha, float xl, float xr, float y, boolean exists, float xn, float yn, float xf, float yf) {
         Tuple2<Point2D.Float, Point2D.Float> result = Geometry.horizontalArcInterval(new Point2D.Float(xq, yq),
                 xl, xr, y,
                 fromDeg(alpha), fromDeg(dAlpha));
@@ -358,8 +259,8 @@ class GeometryTest {
     }
 
     @ParameterizedTest
-    @MethodSource("lineSquareProjectionsDataset")
-    void lineSquareProjectionsTest(Point2D.Float center, Point2D.Float from, int direction, List<Point2D.Float> expected) {
+    @MethodSource("dataLineSquareProjections")
+    void testLineSquareProjections(Point2D.Float center, Point2D.Float from, int direction, List<Point2D.Float> expected) {
         // Given a departure point
         // And the square centre
         // And the square size
@@ -390,7 +291,7 @@ class GeometryTest {
 
             "1,1, 45, 2,2, 0,1.414",
     })
-    void projectLineTest(float xc, float yc, int direction, float xt, float yt, float xp, float yp) {
+    void testProjectLine(float xc, float yc, int direction, float xt, float yt, float xp, float yp) {
         // Given a centre point and a directionDeg
         Point2D.Float center = new Point2D.Float(xc, yc);
         // And a target point
@@ -426,7 +327,7 @@ class GeometryTest {
             "1,-1, 0,0, -45,1, true, 0.5f,-0.5f, -0.5f,0.5f",
             "1,1, 0,0, -135,1, true, 0.5f,0.5f, -0.5f,-0.5f",
     })
-    void squareIntervalTest(float xq, float yq, float xp, float yp, float alpha, float dAlpha, boolean exists,
+    void testSquareInterval(float xq, float yq, float xp, float yp, float alpha, float dAlpha, boolean exists,
                             float xn, float yn, float xf, float yf) {
         float size = 1;
         Tuple2<Point2D.Float, Point2D.Float> result = Geometry.squareArcInterval(
@@ -550,7 +451,7 @@ class GeometryTest {
 
             "1,0, 0, -90,30, -0.577,0.577",
     })
-    void verticalIntersectTest(float xq, float yq, float x, float alpha, float dAlpha, String yr, String yf) {
+    void testVerticalIntersect(float xq, float yq, float x, float alpha, float dAlpha, String yr, String yf) {
         float[] result = Geometry.verticalArcIntersect(new Point2D.Float(xq, yq), x,
                 fromDeg(alpha), fromDeg(dAlpha));
         if ("inf".equals(yr)) {
@@ -593,7 +494,7 @@ class GeometryTest {
             "1,0, -20,10, -1,1, 0, false, 0,0, 2,0",
             "1,0, -160,10, -1,1, 0, false, 0,0, 2,0",
     })
-    void verticalIntervalTest(float xq, float yq, float alpha, float dAlpha, float yr, float yf, float x,
+    void testVerticalInterval(float xq, float yq, float alpha, float dAlpha, float yr, float yf, float x,
                               boolean exists, float xn, float yn, float xft, float yft) {
         Tuple2<Point2D.Float, Point2D.Float> result = Geometry.verticalArcInterval(
                 new Point2D.Float(xq, yq), yr, yf, x,

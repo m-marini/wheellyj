@@ -92,7 +92,6 @@ public interface Matchers {
     }
 
     static Matcher<Float> closeTo(float expected, float range) {
-        requireNonNull(expected);
         return new CustomMatcher<>(format("Value close to %f within +- %f DEG",
                 expected,
                 range)) {
@@ -152,22 +151,22 @@ public interface Matchers {
     }
 
     static Matcher<Point2D> pointCloseTo(float x, float y, float epsilon) {
-        return pointCloseTo(new Point2D.Double(x, y), epsilon);
+        return pointCloseTo(new Point2D.Float(x, y), epsilon);
     }
 
-    static Matcher<Point2D> pointCloseTo(Point2D expected) {
+    static Matcher<Point2D> pointCloseTo(Point2D.Float expected) {
         return pointCloseTo(expected, MM);
     }
 
-    static Matcher<Point2D> pointCloseTo(Point2D expected, float epsilon) {
+    static Matcher<Point2D> pointCloseTo(Point2D.Float expected, float epsilon) {
         requireNonNull(expected);
         return new CustomMatcher<>(format("Point close to %s within +- %f",
                 expected,
                 epsilon)) {
             @Override
             public void describeMismatch(Object item, Description description) {
-                if (item instanceof Point2D) {
-                    float distance = (float) expected.distance((Point2D) item);
+                if (item instanceof Point2D.Float itemFloat) {
+                    float distance = (float) expected.distance(itemFloat);
                     description.appendText("distance between ")
                             .appendValue(item)
                             .appendText(" and ")

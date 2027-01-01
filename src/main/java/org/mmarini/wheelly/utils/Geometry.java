@@ -36,7 +36,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -106,90 +105,6 @@ public interface Geometry {
         }
         int n = vertices.size();
         return new Point2D.Float(x / n, y / n);
-    }
-
-    /**
-     * Returns the filtered safe points and half planes from the vertices
-     * Each safe point is located at same direction of vertex from the centre and at a distance from vertex equals
-     * to the distance of the nearest vertices from centre
-     * and must be contained in all the half planes passing from the safe points and directed orthogonally the
-     * direction from centre
-     *
-     * @param center   the centre
-     * @param vertices the vertices
-     */
-    static Stream<Tuple2<Point2D.Float, QVect>> computeFilteredSafePoints(Point2D.Float center, List<Point2D.Float> vertices) {
-        List<Tuple2<Point2D.Float, Angle>> safePointsDirections = computeAllSafePoints(center, vertices).toList();
-        List<Tuple2<Point2D.Float, QVect>> safePoints = safePointsDirections.stream().map(t -> {
-                    QVect ineq = QVect.line(t.v1(), t.v2().add(DEG90));
-                    return t.v2(ineq);
-                })
-                .toList();
-        Predicate<QVect> exp = safePoints.stream()
-                .<Predicate<QVect>>map(t ->
-                        x ->
-                                t.v2().mmult(x) >= 0)
-                .reduce(Predicate::and)
-                .orElse(null);
-        return Utils.zipWithIndex(safePoints)
-                .filter(p -> p.v1() == 0 || exp.test(QVect.from(p.v2().v1())))
-                .map(Tuple2::v2);
-    }
-
-    /**
-     * Returns the vertices of inner polygon
-     *
-     * @param center   the centre
-     * @param vertices the vertices
-     */
-    static Stream<Point2D.Float> computeInnerVertices(Point2D.Float center, List<Point2D.Float> vertices) {
-        List<Tuple2<Point2D.Float, Angle>> safePointsDirections = computeAllSafePoints(center, vertices).toList();
-        List<Tuple2<Point2D.Float, QVect>> safePoints = safePointsDirections.stream().map(t -> {
-                    QVect ineq = QVect.line(t.v1(), t.v2().add(DEG90));
-                    return t.v2(ineq);
-                })
-                .toList();
-        Predicate<QVect> exp = safePoints.stream()
-                .<Predicate<QVect>>map(t ->
-                        x ->
-                                t.v2().mmult(x) >= -1e-4)
-                .reduce(Predicate::and)
-                .orElse(null);
-        int n = safePoints.size();
-        Stream.Builder<Point2D.Float> pts = Stream.builder();
-        int i = 0;
-        QVect linei = safePoints.getFirst().v2();
-        do {
-            int j = i + 1;
-            do {
-                int jj = j % n;
-                QVect linej = safePoints.get(jj).v2();
-                Point2D.Float p = linei.intersect(linej);
-                if (p != null && exp.test(QVect.from(p))) {
-                    // Add points
-                    pts.add(p);
-                    i = j;
-                    linei = linej;
-                    break;
-                }
-                j++;
-            } while (j <= n);
-            if (j > n) {
-                // ??
-                break;
-            }
-        } while (i < n);
-        return pts.build().distinct();
-    }
-
-    /**
-     * Returns the safe point location
-     *
-     * @param center   the centre
-     * @param vertices the vertices
-     */
-    static Point2D.Float computeSafePoint(Point2D.Float center, List<Point2D.Float> vertices) {
-        return computeCentroid(computeInnerVertices(center, vertices).toList());
     }
 
     /**
