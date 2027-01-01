@@ -143,36 +143,35 @@ class MacroActionsBehaviourTest {
                 new MacroAction(EXPLORE_UNKNOWN_AREA, LOOK_FACE_AT_OBSTACLE_ACTION));
         exploreBehaviour.connect(mockModeller);
     }
-
     @Test
     void testDirectMarkerPathInference() {
-        // Given a map
+        // Given an environment map with a direct marker
         builder.applyMap(DIRECT_MARKER_MAP);
         // And the marker location
         Point2D.Float marker = new Point2D.Float(0, -2);
-        // And the target location
-        Point2D.Float target = new Point2D.Float(0.8f, -2.2f);
-        // robot target head
+        // And the target destination
+        Point2D.Float target = new Point2D.Float(0.0f, -1.2f);
+        // And the expected robot orientation facing the marker from the target
         Angle robotHead = Angle.direction(target, marker).add(HEAD_DIR);
 
-        // When 1st inference
+        // When running the first inference cycle
         RobotCommand cmd = markerBehaviour.decide(builder.buildWorldModel());
-        // Then command should be halt waiting for path
+        // Then the motion command should be halt while waiting for path computation
         assertEquals(MotionStatus.halt(), cmd.motionStatus());
 
-        // When 2nd inference
+        // When running the second inference cycle after the path is built
         Completable.timer(BUILDING_PATH_TIME, TimeUnit.MILLISECONDS).blockingAwait();
         cmd = markerBehaviour.decide(builder.addTime(INFERENCE_INTERVAL).buildWorldModel());
-        // Then command should be backward to target
+        // Then the motion command should move backwards towards the target within tolerance
         assertEquals(BACKWARD, cmd.motionStatus().status());
         assertThat(cmd.motionStatus().target(), pointCloseTo(target, MM));
 
-        // When 3nd inference robot at target
+        // When running the third inference cycle with the robot positioned at the target
         cmd = markerBehaviour.decide(builder.addTime(INFERENCE_INTERVAL)
                 .robotLocation(target)
                 .robotDir(robotHead)
                 .buildWorldModel());
-        // Then command should be backward to target
+        // Then the motion command should be halt upon reaching the destination
         assertEquals(MotionStatus.halt(), cmd.motionStatus());
     }
 }
