@@ -81,6 +81,25 @@ class AvoidingStateTest {
                 .canMoveBackward(canMoveBackward);
     }
 
+    /**
+     * Provides a stream of randomised test arguments representing robot poses and head
+     * orientations for parameterised test cases.
+     *
+     * <ul>
+     *   <li><b>Given:</b> a deterministic {@link RandomArgumentsGenerator} initialised with {@code SEED}.</li>
+     *   <li><b>When:</b> {@code TEST_CASES} parameter sets are generated using uniform distributions for:
+     *     <ul>
+     *       <li>{@code robotX}: values in {@code [-4.0, 4.0]} across 9 discrete steps</li>
+     *       <li>{@code robotY}: values in {@code [-4.0, 4.0]} across 9 discrete steps</li>
+     *       <li>{@code robotDeg}: integer angles in {@code} degrees</li>
+     *       <li>{@code headDeg}: angles in {@code [-90, 90]} degrees across 9 discrete steps</li>
+     *     </ul>
+     *   </li>
+     *   <li><b>Then:</b> a {@link Stream} of {@link Arguments} is returned for test execution.</li>
+     * </ul>
+     *
+     * @return a stream of {@link Arguments} containing {@code (robotX, robotY, robotDeg, headDeg)} tuples
+     */
     static Stream<Arguments> dataBlocked() {
         return RandomArgumentsGenerator.create(SEED)
                 .uniform(-4, 4., 9) // robotX
@@ -246,6 +265,25 @@ class AvoidingStateTest {
         assertThat(commands.headStatus().direction(), angleCloseTo(0));
     }
 
+    /**
+     * Verifies that the state completes with a halt result when a front contact occurs,
+     * the robot steps back with a clear forward path, and then reaches the safe target point.
+     *
+     * <ul>
+     *   <li><b>Given:</b> a robot context initialised at the specified coordinates and orientation,
+     *       with blocked forward movement and active front contact sensors.</li>
+     *   <li><b>When:</b> the state is initialised, entered, stepped once, stepped again after
+     *       moving backwards by {@code STEP2_DISTANCE} (with forward movement now permitted),
+     *       and finally stepped at the resulting safe target location.</li>
+     *   <li><b>Then:</b> a non-null {@link StateResult} matching {@code COMPLETED_HALT_RESULT}
+     *       (no exit transition) is returned.</li>
+     * </ul>
+     *
+     * @param robotX   the initial X coordinate of the robot
+     * @param robotY   the initial Y coordinate of the robot
+     * @param robotDeg the initial orientation angle of the robot in degrees
+     * @param headDeg  the initial head angle in degrees
+     */
     @ParameterizedTest(name = "[{index}] Robot @({0}, {1}) R{2}, head {3} DEG")
     @MethodSource("dataBlocked")
     void testFrontContact3SafePoint(float robotX, float robotY, int robotDeg, int headDeg) {
